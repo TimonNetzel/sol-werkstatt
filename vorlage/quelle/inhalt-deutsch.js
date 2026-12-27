@@ -1,3 +1,4 @@
+const M_ORIGINAL={art:'zitat',wer:'Original von Schulleiterin Kaya',text:'„Ein späterer Beginn hilft den Schülern nur, wenn die Busse später fahren. Das tun sie im Moment nicht.“'};
 const INHALT={
  kennung:'beispiel-deutsch-belege',
  titel:'Trägt der Beleg?',
@@ -63,7 +64,7 @@ const INHALT={
     hilfe:['Welche Sätze kannst du nachprüfen?','Suche eine Zahl und eine Person, die etwas gesagt hat.','Ein ähnlicher Fall: „40 Schüler kauften die Suppe“ ist ein Beleg. „Suppe ist gesund“ ist keiner.'],
     loesung:'Die Umfrage und die Aussage der Schulleiterin lassen sich nachprüfen.'},
    {titel:'Zitat und Original',indikator:2,denkfehler:true,
-    material:[{art:'zitat',wer:'Im Kommentar',text:'„Ein späterer Beginn hilft den Schülern.“'},{art:'zitat',wer:'Original von Schulleiterin Kaya',text:'„Ein späterer Beginn hilft den Schülern nur, wenn die Busse später fahren. Das tun sie im Moment nicht.“'}],
+    material:[{art:'zitat',wer:'Im Kommentar',text:'„Ein späterer Beginn hilft den Schülern.“'},M_ORIGINAL],
     teile:[{art:'auswahl',frage:'Was sagt die Schulleiterin wirklich?',optionen:[
      {text:'Sie ist für den späteren Beginn. Das Zitat ist ja wörtlich.',hinweis:'Die Worte stimmen. Lies aber, was nach „hilft den Schülern“ kommt.'},
      {text:'Sie nennt eine Bedingung, die noch nicht erfüllt ist.',richtig:true},
@@ -84,7 +85,7 @@ const INHALT={
     hilfe:['Was fordert jemand? Was lässt sich nachprüfen?'],
     loesung:'Die Forderung ist die These. Die Umfrage ist der Beleg.'},
    {titel:'Was fehlt?',indikator:2,denkfehler:true,
-    material:[{art:'zitat',wer:'Im Kommentar',text:'„Ein späterer Beginn hilft den Schülern.“'},{art:'zitat',wer:'Original von Schulleiterin Kaya',text:'„Ein späterer Beginn hilft den Schülern nur, wenn die Busse später fahren. Das tun sie im Moment nicht.“'}],
+    material:[{art:'zitat',wer:'Im Kommentar',text:'„Ein späterer Beginn hilft den Schülern.“'},M_ORIGINAL],
     teile:[{art:'text',frage:'Welche Worte fehlen im Kommentar? Wie ändern sie die Aussage?',zeilen:3}],
     hilfe:['Vergleiche beide Zitate Wort für Wort.'],
     loesung:'Es fehlt „nur, wenn die Busse später fahren“. Aus einer Bedingung wird eine klare Zustimmung.'},
@@ -95,7 +96,7 @@ const INHALT={
   ]},
   {id:'weg-c',phase:2,weg:'C',name:'Belege abwägen',schritte:[
    {titel:'Zwei Belege',indikator:2,denkfehler:true,
-    material:[{art:'zitat',wer:'Original von Schulleiterin Kaya',text:'„Ein späterer Beginn hilft den Schülern nur, wenn die Busse später fahren. Das tun sie im Moment nicht.“'},{art:'tabelle',titel:'So lief die Umfrage',kopf:['Frage','Antwort'],zeilen:[['Wie viele Schüler hat die Schule?','600'],['Wie viele wurden befragt?','24'],['Wer wurde befragt?','nur Schüler mit langem Schulweg']]}],
+    material:[M_ORIGINAL,{art:'tabelle',titel:'So lief die Umfrage',kopf:['Frage','Antwort'],zeilen:[['Wie viele Schüler hat die Schule?','600'],['Wie viele wurden befragt?','24'],['Wer wurde befragt?','nur Schüler mit langem Schulweg']]}],
     teile:[{art:'auswahl',mehrere:true,frage:'Welche Einwände stimmen?',optionen:[
      {text:'Im Zitat fehlt eine Bedingung.',richtig:true},
      {text:'Das Zitat ist erfunden.',hinweis:'Die Worte stehen so im Original. Was fehlt?'},

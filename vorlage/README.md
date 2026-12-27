@@ -6,7 +6,8 @@ Die KI füllt nur den Block `INHALT`. Landkarte, Prüfen, Hilfen und Speichern s
 | --- | --- |
 | [vorlage.html](vorlage.html) | alle Fächer ohne Formeln, 62 KB, Beispielstunde Deutsch |
 | [vorlage-formeln.html](vorlage-formeln.html) | Fächer mit Formeln, 496 KB, Beispielstunde Mathematik |
-| [pruefe-inhalt.js](pruefe-inhalt.js) | prüft eine gefüllte Datei: `node pruefe-inhalt.js DATEI.html` |
+| [pruefe-inhalt.js](pruefe-inhalt.js) | prüft den Inhalt einer Stunde: `node pruefe-inhalt.js STUNDE.html` |
+| [pruefen.js](pruefen.js) | spielt eine Stunde durch: `node pruefen.js --datei STUNDE.html`, braucht Playwright |
 
 [Landkarte](ansichten/01-landkarte.png) / [Hinweis zum Fehler](ansichten/02-hinweis-zum-fehler.png) / [Sätze antippen am Handy](ansichten/03-handy-antippen.png) / [Formeln](ansichten/04-mathe-formeln.png) / [Lehreransicht](ansichten/05-lehrkraft.png) / [Landkarte am Handy](ansichten/06-handy-landkarte.png)
 
@@ -39,13 +40,11 @@ node vorlage/pruefen.js --bilder
 node vorlage/pruefen.js --datei STUNDE.html
 ```
 
-Mit `--datei` spielt das Skript eine selbst gefüllte Stunde mit Lernwegen durch.
-
-[pruefen.js](pruefen.js) spielt beide Stunden auf jedem Weg bei 1366, 390 und 340 Pixel Breite durch. Es testet jeden Fehlerhinweis, gesperrten Speicher, einen Rahmen ähnlich wie bei Claude, die Tastatur, alle Zusätze und 29 kaputte Inhalte. Alle 1240 Prüfungen waren am 27.12.2026 in Chromium fehlerfrei.
+[pruefen.js](pruefen.js) spielt beide Stunden auf jedem Weg bei 1366, 390 und 340 Pixel Breite durch. Es testet jeden Fehlerhinweis, gesperrten Speicher, einen Rahmen ähnlich wie bei Claude, die Tastatur, alle Zusätze und 31 kaputte Inhalte. Alle 1291 Prüfungen waren am 27.12.2026 in Chromium fehlerfrei.
 
 Offen:
 
-- ChatGPT hat die Vorlage noch nicht gefüllt. Claude füllte `vorlage.html` am 27.12.2026 zweimal fehlerfrei. `vorlage-formeln.html` ist noch ungetestet.
+- ChatGPT hat die Vorlage noch nicht gefüllt. Claude füllte `vorlage.html` am 27.12.2026 zweimal fehlerfrei. Danach wurden Anleitung und Ansicht verbessert. Mit der neuen Fassung lief noch kein Test in einer KI. `vorlage-formeln.html` ist noch ungetestet.
 - Kein echtes Handy, kein Safari, kein Firefox, keine Klasse.
 - Als Artefakt bei Claude veröffentlicht, dort aber nicht durchgespielt. Nicht als Website bei ChatGPT veröffentlicht.
 - Die Beispielstunden sind erfunden und nicht im Unterricht erprobt.

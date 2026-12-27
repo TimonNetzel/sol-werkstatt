@@ -5,9 +5,13 @@ SOL-VORLAGE. ANLEITUNG FÜR DIE KI
 So gehst du vor:
 1. Ändere nur den Block zwischen INHALT ANFANG und INHALT ENDE. Er enthält eine Beispielstunde. Ersetze sie ganz.
 2. Lass alles darunter, wie es ist. Speichern, Handyansicht, Prüfen und Hilfen sind dort schon getestet.
+   Du musst den festen Teil nicht lesen. Alles Nötige steht in dieser Anleitung.
    Baue die Vorlage nur um, wenn die Lehrkraft das ausdrücklich will.
 3. Prüfe danach den Inhalt: Öffne die Seite mit #pruefung am Ende der Adresse. Beseitige jeden Fehler, lies jeden Hinweis.
-   Mit Node geht es auch so: node pruefe-inhalt.js DATEI.html
+   Hast du Node, prüfen zwei fertige Skripte die Stunde. Schreibe keine eigenen Tests für den festen Teil. Du findest sie unter
+   https://raw.githubusercontent.com/TimonNetzel/sol-werkstatt/main/vorlage/pruefe-inhalt.js und .../vorlage/pruefen.js
+   node pruefe-inhalt.js STUNDE.html prüft den Inhalt.
+   node pruefen.js --datei STUNDE.html spielt die Stunde auf allen Wegen durch. Das braucht Playwright.
 4. Löse jede Aufgabe selbst nach. Die Prüfung sieht nicht, ob eine Lösung fachlich stimmt.
 
 Regeln für Texte:
@@ -16,17 +20,22 @@ Regeln für Texte:
 - Kurze Sätze, direkte Anrede, eine Aufforderung pro Satz. Der Aufgabentext verrät nicht, ob eine Behauptung stimmt.
 - Keine Namen, Noten oder Texte echter Schüler. Kennzeichne erfundene Texte und Zahlen.
 
+Material mehrfach nutzen:
+Kommt ein Text auf mehreren Wegen vor, schreibe ihn nur einmal über INHALT. Der Name beginnt mit M_ und steht dann ohne Anführungszeichen im Material:
+const M_KOMMENTAR={art:'text',titel:'Kommentar',text:'…'};      material:[M_KOMMENTAR,{art:'zitat',…}]
+
 Felder von INHALT:
 kennung     eigener kurzer Name der Stunde, zum Beispiel 'bio-osmose-1'. Darunter speichert der Browser.
 ziel        ein Satz, beginnt mit „Die Schüler …“. Nur die Lehrkraft sieht ihn. fuerDich sagt dasselbe den Schülern.
-indikatoren ein bis vier, je {text, erkennbar}. Aufgaben verweisen mit indikator:1 darauf. Gezählt wird ab 1.
+indikatoren ein bis vier, je {text, erkennbar}. Aufgaben verweisen mit indikator:1 darauf, bei mehreren mit indikator:[1,3]. Gezählt wird ab 1.
 phasen      Verlaufsplan, je {name, min, schueler, lehrkraft, material}. Die Minuten ergeben zusammen zeit.
 wege        Lernwege, je {id, name, fuer}, vom leichten zum schwierigen. Leer lassen, wenn es keine gibt.
 stationen   in der Reihenfolge der Stunde, je {id, phase, name, schritte}. phase zählt ab 0.
             Dazu nach Bedarf: weg:'A', min:4, check:true für den Selbstcheck, abschluss:true für die letzte Station.
             Selbstcheck und Abschluss haben einen Versuch und keine Hilfe.
 schritte    je {titel, text, material, teile, hilfe, loesung, indikator}. hilfe hat höchstens drei Stufen,
-            die letzte zeigt einen ähnlichen Fall. denkfehler:true steht beim Schritt, der den typischen Denkfehler zeigt.
+            die letzte zeigt einen ähnlichen Fall. Die Überschriften „Denkanstoß“, „Erster Schritt“ und „Ähnlicher Fall“
+            setzt die App selbst. Schreibe sie nicht in den Text. Auch „Lösung“ setzt die App. denkfehler:true steht beim Schritt, der den typischen Denkfehler zeigt.
             Teamauftrag: rollen:[{name, auftrag}, …] im Schritt.
 zusatz      lernblatt und lehrkraft lassen sich mit false abschalten.
 aussehen    karte: 'wald', 'kueste', 'berge' oder 'stadt'. haupt und akzent sind dunkle Farben wie '#16233a'.
@@ -42,6 +51,7 @@ Teile einer Aufgabe:
 {art:'zahl', frage:'…', wert:12.5, toleranz:0.1, einheit:'€', fehler:[[25,'Hinweis zu dieser falschen Zahl']]}
 {art:'auswahl', frage:'…', optionen:[{text:'…',richtig:true},{text:'…',hinweis:'…'}], mehrere:false}
 {art:'antippen', frage:'…', saetze:[{text:'…',richtig:true},{text:'…',hinweis:'…'}], fehlt:'…'}
+            Die Sätze stehen hintereinander wie im Text. Für einzelne Aussagen nimm auswahl mit mehrere:true.
 {art:'zuordnen', frage:'…', ziele:['These','Beleg'], karten:[{text:'…',ziel:0,hinweis:'…'}]}   ziel zählt ab 0
 {art:'text', frage:'…', anfang:'…', zeilen:3, merk:true}   die App bewertet freie Texte nicht, merk rahmt den Merkkasten
 {art:'abstimmung', frage:'…', optionen:['Ja','Nein','Weiß nicht']}   ohne Wertung
@@ -171,6 +181,7 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:18px 16px 40px}
 .punkte .fertig{background:#e2f4e9;border-color:#125b34;color:#125b34}.punkte .jetzt{outline:3px solid var(--akzent)}
 .buch.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .buch:not(.zwei){max-width:760px;margin:auto}
+.ansage{margin:0 4px 14px}.ansage.schmal{margin-inline:auto}.ansage p{margin-top:6px;max-width:75ch}
 .material{position:sticky;top:72px}.material>*+*{margin-top:14px}.material h2:first-child{margin-top:0}.material h2+p{margin-top:6px}
 blockquote{background:#edf3fa;border-radius:4px 14px 14px;padding:11px 15px}blockquote b:first-child{display:block;font-size:15px;color:#17607a}
 .karte{background:var(--haupt);color:#f3f6fb;border-radius:16px;padding:15px 17px}.karte>b{color:#ffd56a}.karte p{margin-top:4px}
@@ -204,7 +215,7 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .gut{background:#e2f4e9;color:#0f4d2c}.tipp{background:#fff1ea;color:#7a2a08}.hilfe,.rolle{background:#fff4d1;color:#4f3510}
 .quizkarte{background:var(--haupt);color:#fff;border-radius:16px;padding:24px 20px;font-size:20px;text-align:center;margin:8px 0}
 #fuss{position:sticky;bottom:0;z-index:4}
-#fuss>div{background:#fffffff5;border-top:1px solid var(--rand);padding:8px max(16px,calc((100vw - 1088px)/2)) calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap}
+#fuss>div{background:#fff;border-top:1px solid var(--rand);padding:8px max(16px,calc((100vw - 1088px)/2)) calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap}
 #fuss .haupt{margin-left:auto;min-width:120px}
 .blatt>:first-child{margin-top:0}.lehr h1{margin-top:18px}
 .knoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -250,6 +261,7 @@ dialog h2{margin-top:0}dt{font-weight:750;margin-top:12px}dd{margin:0 0 4px}
 // Prüft einen gefüllten Inhalt. Läuft in der Seite und über pruefe-inhalt.js in Node.
 const TEILARTEN={abstimmung:0,text:0,karten:0,zahl:1,auswahl:1,antippen:1,zuordnen:1};
 const pruefbar=q=>(q.teile||[]).some(t=>TEILARTEN[t.art]);
+const indikatorenVon=q=>[].concat(q.indikator??[]);
 const istAufgabe=q=>pruefbar(q)||(q.teile||[]).some(t=>t.art==='text');
 function pruefeInhalt(I,katexDa){
  const fehler=[],hinweise=[],F=(w,t)=>fehler.push(w+': '+t),H=(w,t)=>hinweise.push(w+': '+t);
@@ -284,8 +296,9 @@ function pruefeInhalt(I,katexDa){
    if(!q.text&&!liste(q.teile).length&&!liste(q.material).length)F(v,'ist leer.');
    if(q.denkfehler)denk++;
    if(istAufgabe(q)){
-    if(!(Number.isInteger(q.indikator)&&ind[q.indikator-1]))F(v,'indikator fehlt. Gezählt wird ab 1.');
-    else{jeInd[q.indikator-1]++;if(s.weg)(jeWeg[s.weg]??=new Set()).add(q.indikator)}
+    const zu=indikatorenVon(q);
+    if(!zu.length||zu.some(n=>!Number.isInteger(n)||!ind[n-1]))F(v,'indikator fehlt oder zeigt auf keinen Eintrag. Gezählt wird ab 1.');
+    else for(const n of new Set(zu)){jeInd[n-1]++;if(s.weg)(jeWeg[s.weg]??=new Set()).add(n)}
     text(v+' loesung',q.loesung);
     if(pruefbar(q)&&!s.check&&!s.abschluss&&!liste(q.hilfe).length)H(v,'hat keine Hilfe.');
    }
@@ -466,7 +479,13 @@ function maleKarte(){
  const h=reihe*R+20,[grund,fleck,deko]=LAND[I.aussehen?.karte]||LAND.wald,v=vorschlag(),dran=brauchtWeg()?null:naechste();
  let bild='<rect width="'+b+'" height="'+h+'" fill="'+grund+'"/>';
  for(let k=0;k<9;k++)bild+='<ellipse cx="'+k*197%b+'" cy="'+(k*131+30)%h+'" rx="'+(60+k%3*30)+'" ry="34" fill="'+fleck+'"/>';
- for(let k=0;k<b*h/5200;k++){const x=16+k*149%(b-32),y=34+k*83%(h-40);if(!knoten.some(n=>Math.abs(n.x-x)<78&&y>n.y-40&&y<n.y+82))bild+=deko(x,y,.8+k%4*.16)}
+ // Bilder stehen weder auf einem Weg noch auf einer Station noch aufeinander.
+ const strasse=kanten.flatMap(([p,q])=>[...Array(25)].map((_,k)=>{const t=k/24,m=t*t*(3-2*t);return [p.x+(q.x-p.x)*m,p.y+(q.y-p.y)*(1.5*t-1.5*t*t+t*t*t)]})),stehen=[];
+ for(let k=0;k<b*h/900;k++){
+  const x=20+k*149%(b-40),y=38+k*83%(h-44),g=.8+k%4*.16;
+  if(knoten.some(n=>Math.abs(n.x-x)<78&&y>n.y-40&&y<n.y+82)||strasse.some(([u,v])=>Math.abs(u-x)<12+18*g&&v>y-36*g-12&&v<y+12)||stehen.some(([u,v])=>Math.abs(u-x)<48&&Math.abs(v-y)<46))continue;
+  stehen.push([x,y]);bild+=deko(x,y,g)
+ }
  const d=kanten.map(([p,q])=>'M'+p.x+' '+p.y+'C'+p.x+' '+(p.y+q.y)/2+' '+q.x+' '+(p.y+q.y)/2+' '+q.x+' '+q.y).join('');
  let nr=0;
  box.style.height=h+'px';
@@ -488,14 +507,15 @@ function stationsseite(){
  const [id,i]=S.ort||[],s=station(id);if(!s?.schritte[i]){S.ort=null;sicht='karte';setTimeout(zeige);return ''}
  const q=s.schritte[i],a=lies(schl(s,i)),p=I.phasen[s.phase],zu=a.ok||a.zu,links=(q.material||[]).length>0;
  const punkte=s.schritte.length>1?'<nav class="punkte" aria-label="Schritte">'+s.schritte.map((x,j)=>knopf(j+1,'schritt',(j===i?'jetzt ':'')+(erledigt(s,j)?'fertig':''),'data-i="'+j+'" aria-label="Schritt '+(j+1)+(erledigt(s,j)?', bearbeitet':'')+'"'+(j===i?' aria-current="step"':''))).join('')+'</nav>':'';
- let r='<h1>'+satz(q.titel)+'</h1>'+(q.text?'<p class="auftrag">'+satz(q.text)+'</p>':'');
+ const kopf='<h1>'+satz(q.titel)+'</h1>'+(q.text?'<p class="auftrag">'+satz(q.text)+'</p>':''),nurLesen=links&&!(q.teile||[]).length&&!q.rollen;
+ let r=links?'':kopf;
  if(q.rollen)r+='<fieldset class="wahl"><legend>Deine Rolle</legend>'+q.rollen.map((x,j)=>'<label><input type="radio" name="rolle" data-feld="rolle" value="'+j+'"'+(a.w.rolle===j?' checked':'')+'><span>'+esc(x.name)+'</span></label>').join('')+'</fieldset><p class="rolle" id="rolle">'+(q.rollen[a.w.rolle]?satz(q.rollen[a.w.rolle].auftrag):'')+'</p>';
  if(s.check)r+='<fieldset class="wahl"><legend>Wie sicher bist du vor dieser Aufgabe?</legend>'+SICHER.map((t,j)=>'<label><input type="radio" name="sicher" data-feld="sicher" value="'+j+'"'+(a.sicher===j?' checked':'')+(zu?' disabled':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>';
  r+=(q.teile||[]).map((t,j)=>teil(t,j,a,zu,s)).join('');
  r+='<div id="meldung" role="status">'+(a.m?'<p class="'+(a.ok?'gut':'tipp')+'">'+satz(a.m)+'</p>':'')+'</div>';
  if(q.loesung&&(zu||a.vergleich))r+='<div class="gut"><b>'+(pruefbar(q)?'Lösung':'So könnte es klingen')+'</b><br>'+satz(q.loesung)+'</div>';
  if(q.hilfe&&!s.check&&!s.abschluss)r+=q.hilfe.slice(0,a.hilfe).map((h,j)=>'<p class="hilfe"><b>'+['Denkanstoß','Erster Schritt','Ähnlicher Fall'][j]+'</b><br>'+satz(h)+'</p>').join('');
- return '<div class="kopfzeile"><div><b>'+esc(s.name)+'</b><small>'+esc(p.name)+', '+p.min+' min</small></div>'+punkte+'</div><div class="buch'+(links?' zwei':'')+'">'+(links?'<section class="blatt material">'+q.material.map(material).join('')+'</section>':'')+'<section class="blatt">'+r+'</section></div>'
+ return '<div class="kopfzeile"><div><b>'+esc(s.name)+'</b><small>'+esc(p.name)+', '+p.min+' min</small></div>'+punkte+'</div>'+(links?'<div class="ansage'+(nurLesen?' schmal':'')+'">'+kopf+'</div>':'')+'<div class="buch'+(links&&!nurLesen?' zwei':'')+'">'+(links?'<section class="blatt material">'+q.material.map(material).join('')+'</section>':'')+(nurLesen?'':'<section class="blatt">'+r+'</section>')+'</div>'
 }
 function material(m){
  if(m.art==='zitat')return '<blockquote>'+(m.wer?'<b>'+esc(m.wer)+'</b>':'')+satz(m.text)+'</blockquote>';
@@ -593,7 +613,7 @@ function lehrkraft(){
   +'<h2>Ziel</h2><p>'+satz(I.ziel)+'</p><p><b>Typischer Denkfehler</b> '+satz(I.denkfehler)+'</p>'
   +'<h2>Verlaufsplan</h2><div class="roll"><table class="plan"><tr><th>Phase</th><th>Schüler</th><th>Lehrkraft</th><th>Material</th></tr>'+I.phasen.map(p=>'<tr><td><b>'+esc(p.name)+'</b><br>'+p.min+' min</td><td>'+satz(p.schueler)+'</td><td>'+satz(p.lehrkraft)+'</td><td>'+satz(p.material)+'</td></tr>').join('')+'</table></div>'
   +'<h2>Wenn die Zeit knapp wird</h2><ol>'+I.zeitnot.map(z=>'<li>'+satz(z)+'</li>').join('')+'</ol>'
-  +'<h2>Aufgaben und Lösungen</h2>'+I.indikatoren.map((x,n)=>'<h3>Indikator '+(n+1)+': '+satz(x.text)+'</h3><p><b>Woran erkennbar</b> '+satz(x.erkennbar)+'</p><div class="roll"><table><tr><th>Station</th><th>Aufgabe</th><th>Lösung</th></tr>'+auf.filter(y=>y.q.indikator===n+1).map(({s,q})=>'<tr><td>'+esc(s.name)+'</td><td><b>'+satz(q.titel)+'</b><br>'+(q.teile||[]).map(t=>satz(t.frage)).join('<br>')+'</td><td>'+(q.teile||[]).map(loesung).filter(Boolean).map(satz).join('<br>')+'<p>'+satz(q.loesung)+'</p></td></tr>').join('')+'</table></div>').join('')+'</section>'
+  +'<h2>Aufgaben und Lösungen</h2>'+I.indikatoren.map((x,n)=>'<h3>Indikator '+(n+1)+': '+satz(x.text)+'</h3><p><b>Woran erkennbar</b> '+satz(x.erkennbar)+'</p><div class="roll"><table><tr><th>Station</th><th>Aufgabe</th><th>Lösung</th></tr>'+auf.filter(y=>indikatorenVon(y.q).includes(n+1)).map(({s,q})=>'<tr><td>'+esc(s.name)+'</td><td><b>'+satz(q.titel)+'</b><br>'+(q.teile||[]).map(t=>satz(t.frage)).join('<br>')+'</td><td>'+(q.teile||[]).map(loesung).filter(Boolean).map(satz).join('<br>')+'<p>'+satz(q.loesung)+'</p></td></tr>').join('')+'</table></div>').join('')+'</section>'
 }
 function uhrInhalt(){
  const p=I.phasen[uhr.p],r=uhr.rest??p.min*60,m=Math.floor(Math.abs(r)/60)+':'+String(Math.abs(r)%60).padStart(2,'0');

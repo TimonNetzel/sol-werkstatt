@@ -1,6 +1,7 @@
 // Prüft einen gefüllten Inhalt. Läuft in der Seite und über pruefe-inhalt.js in Node.
 const TEILARTEN={abstimmung:0,text:0,karten:0,zahl:1,auswahl:1,antippen:1,zuordnen:1};
 const pruefbar=q=>(q.teile||[]).some(t=>TEILARTEN[t.art]);
+const indikatorenVon=q=>[].concat(q.indikator??[]);
 const istAufgabe=q=>pruefbar(q)||(q.teile||[]).some(t=>t.art==='text');
 function pruefeInhalt(I,katexDa){
  const fehler=[],hinweise=[],F=(w,t)=>fehler.push(w+': '+t),H=(w,t)=>hinweise.push(w+': '+t);
@@ -35,8 +36,9 @@ function pruefeInhalt(I,katexDa){
    if(!q.text&&!liste(q.teile).length&&!liste(q.material).length)F(v,'ist leer.');
    if(q.denkfehler)denk++;
    if(istAufgabe(q)){
-    if(!(Number.isInteger(q.indikator)&&ind[q.indikator-1]))F(v,'indikator fehlt. Gezählt wird ab 1.');
-    else{jeInd[q.indikator-1]++;if(s.weg)(jeWeg[s.weg]??=new Set()).add(q.indikator)}
+    const zu=indikatorenVon(q);
+    if(!zu.length||zu.some(n=>!Number.isInteger(n)||!ind[n-1]))F(v,'indikator fehlt oder zeigt auf keinen Eintrag. Gezählt wird ab 1.');
+    else for(const n of new Set(zu)){jeInd[n-1]++;if(s.weg)(jeWeg[s.weg]??=new Set()).add(n)}
     text(v+' loesung',q.loesung);
     if(pruefbar(q)&&!s.check&&!s.abschluss&&!liste(q.hilfe).length)H(v,'hat keine Hilfe.');
    }

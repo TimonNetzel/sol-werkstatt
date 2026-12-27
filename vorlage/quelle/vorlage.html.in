@@ -5,9 +5,13 @@ SOL-VORLAGE. ANLEITUNG FÜR DIE KI
 So gehst du vor:
 1. Ändere nur den Block zwischen INHALT ANFANG und INHALT ENDE. Er enthält eine Beispielstunde. Ersetze sie ganz.
 2. Lass alles darunter, wie es ist. Speichern, Handyansicht, Prüfen und Hilfen sind dort schon getestet.
+   Du musst den festen Teil nicht lesen. Alles Nötige steht in dieser Anleitung.
    Baue die Vorlage nur um, wenn die Lehrkraft das ausdrücklich will.
 3. Prüfe danach den Inhalt: Öffne die Seite mit #pruefung am Ende der Adresse. Beseitige jeden Fehler, lies jeden Hinweis.
-   Mit Node geht es auch so: node pruefe-inhalt.js DATEI.html
+   Hast du Node, prüfen zwei fertige Skripte die Stunde. Schreibe keine eigenen Tests für den festen Teil. Du findest sie unter
+   https://raw.githubusercontent.com/TimonNetzel/sol-werkstatt/main/vorlage/pruefe-inhalt.js und .../vorlage/pruefen.js
+   node pruefe-inhalt.js STUNDE.html prüft den Inhalt.
+   node pruefen.js --datei STUNDE.html spielt die Stunde auf allen Wegen durch. Das braucht Playwright.
 4. Löse jede Aufgabe selbst nach. Die Prüfung sieht nicht, ob eine Lösung fachlich stimmt.
 
 Regeln für Texte:
@@ -16,17 +20,22 @@ Regeln für Texte:
 - Kurze Sätze, direkte Anrede, eine Aufforderung pro Satz. Der Aufgabentext verrät nicht, ob eine Behauptung stimmt.
 - Keine Namen, Noten oder Texte echter Schüler. Kennzeichne erfundene Texte und Zahlen.
 
+Material mehrfach nutzen:
+Kommt ein Text auf mehreren Wegen vor, schreibe ihn nur einmal über INHALT. Der Name beginnt mit M_ und steht dann ohne Anführungszeichen im Material:
+const M_KOMMENTAR={art:'text',titel:'Kommentar',text:'…'};      material:[M_KOMMENTAR,{art:'zitat',…}]
+
 Felder von INHALT:
 kennung     eigener kurzer Name der Stunde, zum Beispiel 'bio-osmose-1'. Darunter speichert der Browser.
 ziel        ein Satz, beginnt mit „Die Schüler …“. Nur die Lehrkraft sieht ihn. fuerDich sagt dasselbe den Schülern.
-indikatoren ein bis vier, je {text, erkennbar}. Aufgaben verweisen mit indikator:1 darauf. Gezählt wird ab 1.
+indikatoren ein bis vier, je {text, erkennbar}. Aufgaben verweisen mit indikator:1 darauf, bei mehreren mit indikator:[1,3]. Gezählt wird ab 1.
 phasen      Verlaufsplan, je {name, min, schueler, lehrkraft, material}. Die Minuten ergeben zusammen zeit.
 wege        Lernwege, je {id, name, fuer}, vom leichten zum schwierigen. Leer lassen, wenn es keine gibt.
 stationen   in der Reihenfolge der Stunde, je {id, phase, name, schritte}. phase zählt ab 0.
             Dazu nach Bedarf: weg:'A', min:4, check:true für den Selbstcheck, abschluss:true für die letzte Station.
             Selbstcheck und Abschluss haben einen Versuch und keine Hilfe.
 schritte    je {titel, text, material, teile, hilfe, loesung, indikator}. hilfe hat höchstens drei Stufen,
-            die letzte zeigt einen ähnlichen Fall. denkfehler:true steht beim Schritt, der den typischen Denkfehler zeigt.
+            die letzte zeigt einen ähnlichen Fall. Die Überschriften „Denkanstoß“, „Erster Schritt“ und „Ähnlicher Fall“
+            setzt die App selbst. Schreibe sie nicht in den Text. Auch „Lösung“ setzt die App. denkfehler:true steht beim Schritt, der den typischen Denkfehler zeigt.
             Teamauftrag: rollen:[{name, auftrag}, …] im Schritt.
 zusatz      lernblatt und lehrkraft lassen sich mit false abschalten.
 aussehen    karte: 'wald', 'kueste', 'berge' oder 'stadt'. haupt und akzent sind dunkle Farben wie '#16233a'.
@@ -42,6 +51,7 @@ Teile einer Aufgabe:
 {art:'zahl', frage:'…', wert:12.5, toleranz:0.1, einheit:'€', fehler:[[25,'Hinweis zu dieser falschen Zahl']]}
 {art:'auswahl', frage:'…', optionen:[{text:'…',richtig:true},{text:'…',hinweis:'…'}], mehrere:false}
 {art:'antippen', frage:'…', saetze:[{text:'…',richtig:true},{text:'…',hinweis:'…'}], fehlt:'…'}
+            Die Sätze stehen hintereinander wie im Text. Für einzelne Aussagen nimm auswahl mit mehrere:true.
 {art:'zuordnen', frage:'…', ziele:['These','Beleg'], karten:[{text:'…',ziel:0,hinweis:'…'}]}   ziel zählt ab 0
 {art:'text', frage:'…', anfang:'…', zeilen:3, merk:true}   die App bewertet freie Texte nicht, merk rahmt den Merkkasten
 {art:'abstimmung', frage:'…', optionen:['Ja','Nein','Weiß nicht']}   ohne Wertung

@@ -8,6 +8,8 @@ const teil=id=>{const a=html.indexOf('<script id="'+id+'">');return a<0?'':html.
 const raum=vm.createContext({});
 let ergebnis;
 try{
+ // Beide Blöcke teilen sich ihre Namen. Ein doppelter Name würde die Seite leer lassen.
+ new vm.Script(teil('inhalt')+'\n'+teil('kern'));
  if(teil('formelsatz'))vm.runInContext('var self=this;'+teil('formelsatz'),raum);
  vm.runInContext(teil('kern').split('// Steuerung der Vorlage.')[0],raum);
  ergebnis=vm.runInContext(teil('inhalt')+'\n;pruefeInhalt(INHALT,typeof katex==="undefined"?undefined:katex)',raum)
