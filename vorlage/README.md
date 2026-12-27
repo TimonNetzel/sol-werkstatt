@@ -36,13 +36,16 @@ Aufgabentypen: Zahl, Auswahl, Satz antippen, Zuordnen, freier Text. Dazu kommen 
 ```sh
 python3 bauen.py
 node vorlage/pruefen.js --bilder
+node vorlage/pruefen.js --datei STUNDE.html
 ```
+
+Mit `--datei` spielt das Skript eine selbst gefüllte Stunde mit Lernwegen durch.
 
 [pruefen.js](pruefen.js) spielt beide Stunden auf jedem Weg bei 1366, 390 und 340 Pixel Breite durch. Es testet jeden Fehlerhinweis, gesperrten Speicher, einen Rahmen ähnlich wie bei Claude, die Tastatur, alle Zusätze und 29 kaputte Inhalte. Alle 1240 Prüfungen waren am 27.12.2026 in Chromium fehlerfrei.
 
 Offen:
 
-- Noch keine KI hat die Vorlage gefüllt. Weder Claude noch ChatGPT.
+- ChatGPT hat die Vorlage noch nicht gefüllt. Claude füllte `vorlage.html` am 27.12.2026 zweimal fehlerfrei. `vorlage-formeln.html` ist noch ungetestet.
 - Kein echtes Handy, kein Safari, kein Firefox, keine Klasse.
-- Nicht als Artefakt bei Claude und nicht als Website bei ChatGPT veröffentlicht.
+- Als Artefakt bei Claude veröffentlicht, dort aber nicht durchgespielt. Nicht als Website bei ChatGPT veröffentlicht.
 - Die Beispielstunden sind erfunden und nicht im Unterricht erprobt.

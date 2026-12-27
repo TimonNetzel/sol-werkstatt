@@ -1,8 +1,9 @@
 // Browserprüfung der Vorlagen. Aufruf: node vorlage/pruefen.js [--bilder]
+// Eine gefüllte Vorlage durchspielen: node vorlage/pruefen.js --datei STUNDE.html
 // Spielt beide Beispielstunden ganz durch, prüft jeden Fehlerhinweis, das Speichern bei gesperrtem Speicher,
 // die Bedienung mit Tastatur, alle Zusätze und ob kaputte Inhalte auffallen.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
-const D=__dirname,DE=path.join(D,'vorlage.html'),MA=path.join(D,'vorlage-formeln.html'),bilder=process.argv.includes('--bilder');
+const D=__dirname,DE=path.join(D,'vorlage.html'),MA=path.join(D,'vorlage-formeln.html'),bilder=process.argv.includes('--bilder'),eigene=process.argv.includes('--datei')?path.resolve(process.argv[process.argv.indexOf('--datei')+1]):null;
 let fails=0,checks=0;const ok=(c,m)=>{checks++;if(!c){fails++;console.log('FEHLER',m)}};
 const GROESSEN=[['Desktop',{width:1366,height:850}],['Handy',{width:390,height:844}],['klein',{width:340,height:640}]];
 // Zahlen der Mathestunde, unabhängig vom Inhalt gerechnet.
@@ -52,7 +53,7 @@ async function durchspielen(b,datei,name,groesse,weg){
     else if(!s.abschluss){
      await tun(p,'pruefen');ok((await p.locator('#meldung').textContent()).includes('alle Teile'),v+' leer');
      ok(await p.locator('#haupt .gut').count()===0,v+' keine Lösung vorab');
-     for(const f of falsche(q)){await antworte(p,q,f);await tun(p,'pruefen');const m=klar(await p.locator('#meldung').textContent());ok(m===klar(f.h),v+' Hinweis zu '+f.m+': '+m)}
+     for(const f of falsche(q)){await antworte(p,q,f);await tun(p,'pruefen');const m=klar(await p.locator('#meldung').textContent());ok(f.h?m===klar(f.h):!!m,v+' Hinweis zu '+f.m+': '+m)}
      for(let h=1;h<=(q.hilfe||[]).length;h++){await tun(p,'hilfe');ok(await p.locator('.hilfe').count()===h,v+' Hilfe '+h)}
      ok(await p.locator('#fuss [data-tun=hilfe]').count()===0,v+' keine weitere Hilfe');
     }else ok(await p.locator('#fuss [data-tun=hilfe]').count()===0,v+' Abschluss ohne Hilfe');
@@ -66,7 +67,7 @@ async function durchspielen(b,datei,name,groesse,weg){
    ok(!await p.locator('.katex-error').count(),v+' Formeln');
    await tun(p,'weiter');
   }
-  if(s.check){await p.evaluate(()=>zurKarte());ok((await p.locator('.phasen .jetzt b').textContent())===I.phasen[2].name,w+' Phase bei der Wegwahl');await p.evaluate(()=>{sicht='vorschlag';zeige()});ok(await p.locator('.weg.vor').getAttribute('data-w')===I.wege.at(-1).id,w+' Vorschlag nach drei richtigen Antworten');await p.locator('.weg[data-w="'+weg+'"]').click()}
+  if(s.check){await p.evaluate(()=>zurKarte());ok((await p.locator('.phasen .jetzt b').textContent())===I.phasen[I.stationen.find(x=>x.weg).phase].name,w+' Phase bei der Wegwahl');await p.evaluate(()=>{sicht='vorschlag';zeige()});ok(await p.locator('.weg.vor').getAttribute('data-w')===I.wege.at(-1).id,w+' Vorschlag nach drei richtigen Antworten');await p.locator('.weg[data-w="'+weg+'"]').click()}
   else if(!s.abschluss)await p.locator('[data-tun=weiterlernen]').click();
  }
  ok((await p.locator('#haupt').textContent()).includes('alle Stationen bearbeitet'),w+' fertig');
@@ -199,7 +200,8 @@ async function fotos(b){
 (async()=>{
  const b=await chromium.launch();
  try{
-  await Promise.all([
+  if(eigene){const p=await seite(b,eigene,GROESSEN[0][1]),W=await p.evaluate(()=>INHALT.wege.map(w=>w.id));await p.context().close();await Promise.all(GROESSEN.flatMap(([n,g])=>W.map(w=>durchspielen(b,eigene,n,g,w))))}
+  else   await Promise.all([
    ...GROESSEN.flatMap(([n,g])=>['A','B','C'].map(w=>durchspielen(b,DE,n,g,w))),...GROESSEN.flatMap(([n,g])=>['A','B'].map(w=>durchspielen(b,MA,n,g,w))),
    wege(b),speicher(b),zusaetze(b),(async()=>kaputt())()]);
   if(bilder)await fotos(b);
