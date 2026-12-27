@@ -143,6 +143,7 @@ const de=x=>String(x).replace('.',',');
    await p.locator('input[name=zeit][value="'+zeit+'"]').evaluate(e=>{if(!e.checked)e.click()});z=await auftrag();
    ok(z.includes(drin)&&!z.includes(raus)&&z.includes('Löse zum Schluss allein')===(zeit==='45'),name+' Abschluss bei '+zeit);
   }
+  ok(await p.locator('#einwaende dt').count()===6&&await p.evaluate(()=>document.querySelector('.auftakt a.leise').hash==='#einwaende'&&!/\p{Extended_Pictographic}/u.test(document.body.innerText)),name+' Einwände da, keine Emojis');
   // Mitnehmen: Auftrag und Schritte passen immer zur gewählten KI.
   for(const [knopf,ki,andere,wort] of [['#kiWechsel','ChatGPT','Claude','@Sites'],['input[name=ki][value=claude]','Claude','ChatGPT','Artefakt']]){
    await p.locator(knopf).evaluate(e=>e.click());
@@ -163,7 +164,7 @@ const de=x=>String(x).replace('.',',');
   ok((await p.locator('#listeStand').textContent()).startsWith('Alles geprüft'),name+' Liste fertig');
   await p.locator('#liste label').first().click();ok(await p.locator('#listeStand').textContent()==='Noch ein Punkt.',name+' Liste offen');
   if(name!=='Desktop')ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.pult')).visibility==='hidden'),name+' Leiste verdeckt Mitnehmen nicht');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('a[href^="vorlage/"]')].length)===4&&['vorlage','vorlage-formeln'].every(f=>require('fs').existsSync(dir+'/vorlage/'+f+'.html')),name+' Vorlagen liegen bereit');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('a[href^="vorlage/"]')].length)===5&&['vorlage.html','vorlage-formeln.html','lernblatt-deutsch.pdf'].every(f=>require('fs').existsSync(dir+'/vorlage/'+f)),name+' Vorlagen liegen bereit');
   await p.locator('#mitnehmen a[href="beispiel-deutsch.html"]').click();await p.waitForLoadState();ok((await p.title()).includes('Beleg')&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Beispielstunde öffnet sich');
   // Erleben: beide Wege, einmal mit und einmal ohne Fehler, danach der Blick dahinter.
   await p.goto('file://'+dir+'/index.html');

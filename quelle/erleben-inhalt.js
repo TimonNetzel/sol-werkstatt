@@ -87,7 +87,7 @@ const INHALT={
   ]},
   {id:'abschluss',phase:3,name:'Abschluss',min:2,abschluss:true,schritte:[
    {titel:'Welcher Akku?',text:'Arbeite allein. Du hast einen Versuch.',indikator:[1,2,3],
-    material:[{art:'karte',kopf:'Werbung für Handy A',text:'Jonas will sein neues Handy zwei Jahre lang nutzen.',urteil:'„Unser Akku hält länger als der von Handy B.“'},
+    material:[{art:'karte',stil:'werbung',kopf:'Werbung für Handy A',text:'Jonas will sein neues Handy zwei Jahre lang nutzen.',urteil:'„Unser Akku hält länger als der von Handy B.“'},
      {art:'tabelle',titel:'So lange hält eine Ladung (Zahlen erfunden)',kopf:['Alter','Handy A','Handy B'],zeilen:[['neu','30 Stunden','26 Stunden'],['nach 1 Jahr','21 Stunden','23 Stunden'],['nach 2 Jahren','14 Stunden','20 Stunden']]}],
     teile:[
      {art:'auswahl',frage:'Stimmt die Werbung?',optionen:[

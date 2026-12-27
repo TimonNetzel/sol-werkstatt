@@ -15,8 +15,8 @@ const AUSWAHL={mathe:{alltag:'spiel',beruf:'maschine'},wirtschaft:{alltag:'handy
 // Angaben für den Auftrag. Die Vorschau zeigt sie nicht.
 const SCHWERPUNKTE=['Wirtschaft','Technik','Gesundheit','Soziales'];
 const BEZUG={
- alltag:{genauer:'zum Beispiel Basketball oder Musik',hinweis:'Leer lassen geht auch. Dann schlägt die KI etwas vor.'},
- beruf:{genauer:'zum Beispiel Pflege, Blutdruck messen',hinweis:'Hier passt auch ein anderer Schwerpunkt, zum Beispiel Gestaltung. Die KI listet auf, was du fachlich prüfen sollst.'}
+ alltag:{genauer:'Basketball oder Musik',hinweis:'Leer lassen geht auch. Dann schlägt die KI etwas vor.'},
+ beruf:{genauer:'Pflege, Blutdruck messen',hinweis:'Hier passt auch ein anderer Schwerpunkt, zum Beispiel Gestaltung. Die KI listet auf, was du fachlich prüfen sollst.'}
 };
 
 const SAETZE={
@@ -44,7 +44,7 @@ const BEISPIELE={
   thema:'Binomialverteilung, mindestens k',einstieg:'die Statistik eines Handyspiels',probe:'Kostprobe aus dem Alltag',
   satz:'Viele in der Klasse spielen am Handy. Nimm ein Event als Beispiel.',
   szene:'Lukas zeigt Mia in der Pause sein Handyspiel. Ein neues Event startet.',
-  karte:{kopf:'📱 Event-Statistik',ziel:'Sammle mindestens 2 seltene Gegenstände in 20 Ziehungen.',werte:[['Drop-Rate je Ziehung','10 %'],['Deine Chance','$P(X = 2) ≈ 28,5 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
+  karte:{stil:'app',kopf:'Event-Statistik',ziel:'Sammle mindestens 2 seltene Gegenstände in 20 Ziehungen.',werte:[['Drop-Rate je Ziehung','10 %'],['Deine Chance','$P(X = 2) ≈ 28,5 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
   tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
   frage:'Wie groß ist die Chance auf mindestens 2 seltene Gegenstände?',einheit:'%',wert:60.8,tol:0.15,
   fehler:[[28.5,'Das ist die Chance auf genau 2. Welche Anzahlen gehören noch zu „mindestens 2“?'],[39.2,'Du hast 0 und 1 addiert. Das ist das Gegenteil des Ziels. Was fehlt bis 100 %?'],[32.3,'Du hast auch die 2 abgezogen. Erreicht Lukas mit genau 2 Gegenständen sein Ziel?'],[87.8,'Du hast nur die 0 abgezogen. Reicht ein einziger Gegenstand für das Ziel?']],
@@ -57,7 +57,7 @@ const BEISPIELE={
   thema:'Binomialverteilung, mindestens k',einstieg:'der Prüfbericht einer Maschine',probe:'Kostprobe aus der Technik',
   satz:'Meine Klasse lernt im Schwerpunkt Technik. Nimm einen Prüfbericht aus der Werkstatt.',
   szene:'Mia macht eine Ausbildung in einer Metallwerkstatt. Sie prüft 20 Teile aus einer alten Maschine.',
-  karte:{kopf:'⚙️ Prüfbericht',ziel:'Prüfe 20 Teile. Stoppe die Maschine ab 2 fehlerhaften Teilen.',werte:[['Ausschuss je Teil','10 %'],['Maschine stoppt','$P(X = 2) ≈ 28,5 %$']],urteil:'Ein Stopp ist unwahrscheinlich.'},
+  karte:{stil:'dokument',kopf:'Prüfbericht',ziel:'Prüfe 20 Teile. Stoppe die Maschine ab 2 fehlerhaften Teilen.',werte:[['Ausschuss je Teil','10 %'],['Maschine stoppt','$P(X = 2) ≈ 28,5 %$']],urteil:'Ein Stopp ist unwahrscheinlich.'},
   tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
   frage:'Wie wahrscheinlich sind mindestens 2 fehlerhafte Teile?',einheit:'%',wert:60.8,tol:0.15,
   fehler:[[28.5,'Das gilt für genau 2 fehlerhafte Teile. Welche Anzahlen gehören noch zu „mindestens 2“?'],[39.2,'Du hast 0 und 1 addiert. Dann läuft die Maschine weiter. Was fehlt bis 100 %?'],[32.3,'Du hast auch die 2 abgezogen. Stoppt Mia die Maschine bei genau 2 fehlerhaften Teilen?'],[87.8,'Du hast nur die 0 abgezogen. Reicht ein einziges fehlerhaftes Teil für den Stopp?']],
@@ -70,7 +70,7 @@ const BEISPIELE={
   thema:'Vertragskosten vergleichen',einstieg:'eine Werbung für einen Handyvertrag',probe:'Kostprobe aus dem Alltag',
   satz:'Viele in der Klasse wollen ein neues Handy. Nimm eine Vertragswerbung.',
   szene:'Mia braucht ein neues Handy. Lukas schickt ihr diese Werbung.',
-  karte:{kopf:'📣 Vertragswerbung',ziel:'Das neue Handy für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommst du es nirgends.'},
+  karte:{stil:'werbung',kopf:'Vertragswerbung',ziel:'Das neue Handy für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommst du es nirgends.'},
   tabelle:['Mias Alternative','Preis',[['Handy kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
   frage:'Wie viel Euro beträgt der Unterschied nach 24 Monaten?',einheit:'€',wert:220,tol:0.5,
   fehler:[[180,'Fast. Lies die Werbung noch einmal. Welcher Preis fällt nur einmal an?'],[25,'Das ist der Unterschied für einen Monat. Der Vertrag läuft 24 Monate.'],[600,'Du hast nur die Monatspreise verglichen. Welche einmaligen Kosten gibt es auf beiden Seiten?'],[640,'Bei der Alternative fehlt noch ein Preis. Woher kommt das Handy?'],[1000,'Das ist der Gesamtpreis der Werbung. Was kostet Mias Alternative?'],[780,'Das ist der Gesamtpreis von Mias Alternative. Was kostet die Werbung?']],
@@ -83,7 +83,7 @@ const BEISPIELE={
   thema:'Vertragskosten vergleichen',einstieg:'eine Werbung an einen Pflegedienst',probe:'Kostprobe aus der Pflege',
   satz:'Meine Klasse lernt im Schwerpunkt Gesundheit. Nimm eine Werbung an einen Pflegedienst.',
   szene:'Jonas macht eine Ausbildung bei einem Pflegedienst. Das Team braucht ein Tablet für die Pflegeberichte.',
-  karte:{kopf:'📣 Werbung für Betriebe',ziel:'Das neue Tablet für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommen Sie es nirgends.'},
+  karte:{stil:'werbung',kopf:'Werbung für Betriebe',ziel:'Das neue Tablet für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommen Sie es nirgends.'},
   tabelle:['Alternative','Preis',[['Tablet kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
   frage:'Wie viel Euro beträgt der Unterschied nach 24 Monaten?',einheit:'€',wert:220,tol:0.5,
   fehler:[[180,'Fast. Lies die Werbung noch einmal. Welcher Preis fällt nur einmal an?'],[25,'Das ist der Unterschied für einen Monat. Der Vertrag läuft 24 Monate.'],[600,'Du hast nur die Monatspreise verglichen. Welche einmaligen Kosten gibt es auf beiden Seiten?'],[640,'Bei der Alternative fehlt noch ein Preis. Woher kommt das Tablet?'],[1000,'Das ist der Gesamtpreis der Werbung. Was kostet die Alternative?'],[780,'Das ist der Gesamtpreis der Alternative. Was kostet die Werbung?']],

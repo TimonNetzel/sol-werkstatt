@@ -5,6 +5,7 @@
 <h1><span>Diese Stunde gehört dir.</span> <span>Bau sie um.</span></h1>
 <p>Deine Schüler prüfen eine Behauptung aus Alltag oder Beruf. Du bestimmst Fach, Bezug, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
 <p class="zuerst"><a class="haupt" href="erleben.html">Erst als Schüler erleben</a> <span>Kurze Stunde, etwa 10 Minuten</span></p>
+<p><a class="leise" href="#einwaende">Skeptisch? Lies zuerst die Einwände.</a></p>
 <p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach oder Beruf fehlt? Trage es hier ein.</button></p>
 </div></section>
 <main class="breit">
@@ -23,6 +24,18 @@
 </section>
 </div>
 <div id="ende">
+<section class="einwaende" id="einwaende">
+<h2>Skeptisch? Gut so.</h2>
+<p>Diese Einwände sind berechtigt. Hier steht, was die Werkstatt dazu bietet und was offen bleibt.</p>
+<dl>
+<div><dt>„Die KI plant meinen Unterricht.“</dt><dd>Du legst Fach, Thema und auf Wunsch auch das Ziel fest. Der Auftrag verlangt zuerst einen Plan mit allen Aufgaben und Lösungen. Gebaut wird erst nach deinem Ja.</dd></div>
+<div><dt>„Das sieht doch alles gleich aus.“</dt><dd>Die Hülle bleibt gleich, wie bei einem Schulbuch. Texte, Aufgaben und Beispiele gehören zu deinem Thema. Was dir nicht gefällt, lässt du ändern.</dd></div>
+<div><dt>„Die KI macht Fehler.“</dt><dd>Das stimmt. Prüfe deshalb jede Aufgabe selbst. Alle Lösungen stehen im Plan und später in der Lehreransicht.</dd></div>
+<div><dt>„Dann denkt die KI statt der Schüler.“</dt><dd>In der Stunde arbeitet keine KI mit. Eigene Texte bewertet die App nicht. Darüber sprechen die Schüler miteinander.</dd></div>
+<div><dt>„Noch mehr Zeit am Bildschirm.“</dt><dd>Jede Aufgabe gibt es auch auf Papier, mit Material und Schreiblinien. <a href="vorlage/lernblatt-deutsch.pdf">Lernblatt in Deutsch ansehen</a></dd></div>
+<div><dt>„Das spart mir keine Zeit.“</dt><dd>Das wissen wir noch nicht. In zwei Tests stand die App nach 4 bis 7 Minuten. Wie lange du zum Prüfen brauchst, ist nicht gemessen. Auch ob Schüler damit mehr lernen, ist offen.</dd></div>
+</dl>
+</section>
 <section class="auftrag" id="auftrag">
 <h2>Dein Auftrag für Claude oder ChatGPT</h2>
 <p>Er enthält alles, was du oben eingestellt hast. Trage dein Fach und dein Thema ein und kopiere ihn. Alles andere ist freiwillig. Das geht mit jedem Fach.</p>

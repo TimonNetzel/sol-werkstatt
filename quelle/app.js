@@ -44,16 +44,16 @@ function zeigeKarte(){
 function zeigeAufgabe(){
  const x=beispiel(),k=x.karte;
  el('gkopf').textContent=fachname();
- el('tAufgabe').innerHTML='<p class="probe">'+x.probe+'</p><p>'+x.szene+'</p><div class="spalten eng"><div class="behauptung"><b class="kk">'+k.kopf+'</b><p class="ziel">'+k.ziel+'</p><div class="werte">'+k.werte.map(([a,b])=>'<div><small>'+a+'</small><b>'+tex(b)+'</b></div>').join('')+'</div><p class="urteil">'+k.urteil+'</p></div>'
+ el('tAufgabe').innerHTML='<p class="probe">'+x.probe+'</p><p>'+x.szene+'</p><div class="spalten eng"><div class="behauptung '+k.stil+'"><b class="kk">'+k.kopf+'</b><p class="ziel">'+k.ziel+'</p><div class="werte">'+k.werte.map(([a,b])=>'<div><small>'+a+'</small><b>'+tex(b)+'</b></div>').join('')+'</div><p class="urteil">'+k.urteil+'</p></div>'
   +'<table><tr><th>'+tex(x.tabelle[0])+'</th><th>'+tex(x.tabelle[1])+'</th></tr>'+x.tabelle[2].map(z=>'<tr>'+z.map(c=>'<td>'+tex(/^[\d,]+$/.test(c)?'$'+c+'$':c)+'</td>').join('')+'</tr>').join('')+'</table></div>'
   +'<fieldset class="abstimmung"><legend>Stimmt das? Was vermutest du?</legend>'+['Ja','Nein','Weiß nicht'].map(t=>'<label><input type="radio" name="tipp" value="'+t+'"'+(schueler.tipp===t?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>'
 }
 function zeigeHilfe(){
  const x=beispiel(),viel=wahl.hilfe==='viel',max=viel?3:1,st=Math.min(schueler.stufe,max);
  el('tHilfe').innerHTML='<label class="frage" for="zahl">'+x.frage+'</label><div class="rechnen"><input id="zahl" inputmode="decimal" autocomplete="off" value="'+esc(schueler.zahl)+'"><b>'+x.einheit+'</b><button class="haupt" id="pruefen">Prüfen</button>'
-  +(st<max?'<button class="neben" id="mehrHilfe">💡 '+(viel?'Hilfe '+(st+1)+' von 3':'Denkanstoß')+'</button>':'')+'</div>'
+  +(st<max?'<button class="neben" id="mehrHilfe">'+(viel?'Hilfe '+(st+1)+' von 3':'Denkanstoß')+'</button>':'')+'</div>'
   +'<div role="status">'+(schueler.meldung?'<p class="meldung '+(schueler.gut?'gut':'')+'">'+tex(schueler.meldung)+'</p>':'')+'</div>'
-  +x.stufen.slice(0,st).map(s=>'<p class="stufe">💡 '+tex(s)+'</p>').join('')
+  +x.stufen.slice(0,st).map(s=>'<p class="stufe">'+tex(s)+'</p>').join('')
   +(viel?'<dl class="woerter">'+x.woerter.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl>':'')
 }
 function zeigeText(){

@@ -147,10 +147,10 @@ function stationsseite(){
 }
 function material(m){
  if(m.art==='zitat')return '<blockquote>'+(m.wer?'<b>'+esc(m.wer)+'</b>':'')+satz(m.text)+'</blockquote>';
- if(m.art==='karte')return '<div class="karte"><b>'+satz(m.kopf)+'</b><p>'+satz(m.text)+'</p>'+(m.werte?'<div class="werte">'+m.werte.map(([a,b])=>'<div><small>'+satz(a)+'</small>'+satz(b)+'</div>').join('')+'</div>':'')+(m.urteil?'<p class="urteil">'+satz(m.urteil)+'</p>':'')+'</div>';
+ if(m.art==='karte')return '<div class="karte '+(m.stil||'dokument')+'"><b>'+satz(m.kopf)+'</b><p>'+satz(m.text)+'</p>'+(m.werte?'<div class="werte">'+m.werte.map(([a,b])=>'<div><small>'+satz(a)+'</small>'+satz(b)+'</div>').join('')+'</div>':'')+(m.urteil?'<p class="urteil">'+satz(m.urteil)+'</p>':'')+'</div>';
  if(m.art==='tabelle')return '<div class="roll"><table>'+(m.titel?'<caption>'+satz(m.titel)+'</caption>':'')+'<tr>'+m.kopf.map(z=>'<th>'+satz(z)+'</th>').join('')+'</tr>'+m.zeilen.map(z=>'<tr>'+z.map(c=>'<td>'+satz(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
  if(m.art==='bild')return '<figure role="img" aria-label="'+esc(m.alt)+'">'+(m.svg||'<img src="'+esc(m.daten)+'" alt="">')+(m.unter?'<figcaption>'+satz(m.unter)+'</figcaption>':'')+'</figure>';
- return (m.titel?'<h2>'+satz(m.titel)+'</h2>':'')+'<p>'+satz(m.text)+'</p>'
+ return m.titel?'<div class="lesetext"><h2>'+satz(m.titel)+'</h2><p>'+satz(m.text)+'</p></div>':'<p class="quelle">'+satz(m.text)+'</p>'
 }
 function teil(t,j,a,zu,s){
  const w=a.w[j],aus=zu?' disabled':'',falsch=a.bad===j&&!zu?' falsch':'',id='t'+j,kopf='<legend>'+satz(t.frage)+'</legend>',d=' data-j="'+j+'"';
@@ -212,17 +212,56 @@ function pruefe(){
 
 // ---------- Lernblatt ----------
 const imRahmen=(()=>{try{return self!==top}catch{return true}})();
-function eintraege(leer){
- return STATIONEN.filter(s=>leer||!s.weg||s.weg===S.weg).map(s=>({s,z:s.schritte.flatMap((q,i)=>(q.teile||[]).map((t,j)=>{
+// Freie Texte und Tipps zum Kopieren.
+function eintraege(){
+ return meinWeg().map(s=>({s,z:s.schritte.flatMap((q,i)=>(q.teile||[]).map((t,j)=>{
   const a=lies(schl(s,i));
-  if(t.art==='text')return {f:t.frage,merk:t.merk,w:leer?'':a.w[j]||(a.w['p'+j]?'Steht auf meinem Papier.':''),n:t.zeilen||3};
-  if(t.art==='abstimmung')return {f:t.frage,w:leer?'':t.optionen[a.w[j]]??'',n:1,o:t.optionen};
+  if(t.art==='text')return {f:t.frage,w:a.w[j]||(a.w['p'+j]?'Steht auf meinem Papier.':'')};
+  if(t.art==='abstimmung')return {f:t.frage,w:t.optionen[a.w[j]]??''};
  }).filter(Boolean))})).filter(x=>x.z.length)
 }
-function lernblatt(leer=false){
- return '<section class="blatt schmal druck"><h1>'+esc(I.titel)+'</h1><p class="name">Name:</p><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+'</p>'
-  +eintraege(leer).map(({s,z})=>'<h2>'+esc(s.name)+'</h2>'+z.map(x=>'<div class="feld'+(x.merk?' merk':'')+'"><b>'+satz(x.f)+'</b>'+(x.w?'<p class="wert">'+esc(x.w)+'</p>':leer&&x.o?'<p>'+x.o.map(o=>'☐ '+esc(o)).join(' &nbsp; ')+'</p>':'<div class="linien">'+'<i></i>'.repeat(Math.max(2,x.n))+'</div>')+'</div>').join('')).join('')
-  +(leer?'':'<div class="knoepfe">'+(imRahmen?'<p class="klein">Drucken geht hier nicht. Kopiere deine Texte und füge sie in ein Dokument ein.</p>':knopf('Drucken','drucken','haupt'))+knopf('Texte kopieren','kopieren','neben')+'<span id="kopiert" role="status"></span></div>')+'</section>'
+// Jede Aufgabe steht mit Auftrag und Material auf dem Blatt. So klappt die Stunde auch ohne Gerät.
+const kasten=an=>'<i class="kasten">'+(an?'✕':'')+'</i>';
+const linien=n=>'<div class="linien">'+'<i></i>'.repeat(n)+'</div>';
+function papierteil(t,j,a,rechnen){
+ const w=a.w[j],f='<p class="pfrage">'+satz(t.frage||'')+'</p>',zeile=(an,h)=>'<li>'+kasten(an)+'<span>'+satz(h)+'</span></li>';
+ if(t.art==='zahl')return f+(rechnen?'<div class="platz">Rechenweg</div>':'')+'<p class="pzahl"><span>'+esc(w??'')+'</span> '+satz(t.einheit||'')+'</p>';
+ if(t.art==='text')return f+(w?'<p class="wert">'+esc(w)+'</p>':a.w['p'+j]?'<p class="wert">Steht auf meinem Papier.</p>':(t.anfang?'<p class="phinweis">Satzanfang: „'+satz(t.anfang)+'“</p>':'')+linien(Math.max(2,t.zeilen||3)));
+ if(t.art==='karten')return (t.frage?f:'')+'<p class="phinweis">Fragt euch gegenseitig.</p>'+t.karten.map(k=>'<p>'+satz(k[0])+'</p>'+linien(1)).join('');
+ if(t.art==='abstimmung')return f+'<ul class="kreuze quer">'+t.optionen.map((o,m)=>zeile(w===m,o)).join('')+'</ul>';
+ if(t.art==='zuordnen')return f+'<div class="roll"><table class="pwahl"><tr><th></th>'+t.ziele.map(z=>'<th>'+satz(z)+'</th>').join('')+'</tr>'+t.karten.map((k,m)=>'<tr><td>'+satz(k.text)+'</td>'+t.ziele.map((z,n)=>'<td>'+kasten(w?.[m]===n)+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ if(t.art==='antippen')return f+'<p class="phinweis">Unterstreiche die passenden Sätze.</p><p class="psaetze">'+t.saetze.map((o,m)=>(w||[]).includes(m)?'<u>'+satz(o.text)+'</u>':satz(o.text)).join(' ')+'</p>';
+ return f+(t.mehrere?'<p class="phinweis">Mehrere Antworten sind möglich.</p>':'')+'<ul class="kreuze'+(t.optionen.every(o=>o.text.length<27)?' quer':'')+'">'+t.optionen.map((o,m)=>zeile(t.mehrere?(w||[]).includes(m):w===m,o.text)).join('')+'</ul>'
+}
+// leer druckt ein unausgefülltes Blatt. Sonst erscheint das eigene Blatt mit allen Einträgen.
+function papier(liste,leer){
+ const da=new Map(),nr={};let gruppe=null;
+ return liste.map(s=>{
+  // Vor und nach dem Lernweg beginnt eine neue Seite. Beides passt auf Vorderseite und Rückseite.
+  const g=STATIONEN.slice(0,STATIONEN.indexOf(s)).filter(x=>x.weg&&!s.weg).length,neueSeite=leer&&gruppe!==null&&g!==gruppe;gruppe=g;if(neueSeite)da.clear();
+  return '<h2'+(neueSeite?' class="seite"':'')+'>'+esc(s.name)+(s.abschluss?' <small>allein und ohne Hilfe</small>':'')+'</h2>'+(s.check?'<div class="check">':'')+s.schritte.map((q,i)=>{
+   const a=leer?{w:{}}:lies(schl(s,i)),v=s.weg||'',z=v+(nr[v]=(nr[v]||0)+1),merk=(q.teile||[]).some(t=>t.merk);
+   const stoff=(q.material||[]).map(m=>{const k=JSON.stringify(m);if(da.has(k))return {alt:da.get(k)};da.set(k,z);return {neu:material(m)}}),alt=[...new Set(stoff.map(x=>x.alt).filter(Boolean))];
+   return '<section class="aufgabe'+(merk?' merk':'')+'"><h3><b>'+z+'</b> '+satz(q.titel)+'</h3>'+(q.text?'<p>'+satz(q.text)+'</p>':'')
+    +(alt.length?'<p class="phinweis">Du brauchst dazu das Material aus Aufgabe '+alt.join(' und ')+'.</p>':'')+(stoff.some(x=>x.neu)?'<div class="stoff">'+stoff.map(x=>x.neu||'').join('')+'</div>':'')
+    +(q.rollen?'<ul class="kreuze">'+q.rollen.map((r,j)=>'<li>'+kasten(a.w.rolle===j)+'<span><b>'+esc(r.name)+'</b> '+satz(r.auftrag)+'</span></li>').join('')+'</ul>':'')
+    +(s.check?'<ul class="kreuze quer"><li>Ich bin</li>'+SICHER.map((x,j)=>'<li>'+kasten(a.sicher===j)+x.toLowerCase()+'</li>').join('')+'</ul>':'')
+    +(q.teile||[]).map((t,j)=>papierteil(t,j,a,leer&&!s.check)).join('')+'</section>'
+  }).join('')+(s.check?'</div>':'')
+ }).join('')
+}
+const blattkopf=(fuer='')=>'<div class="blattkopf"><h1>'+esc(I.titel)+'</h1><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+(fuer?', '+esc(fuer):'')+'</p><p class="name"><span>Name</span><span>Datum</span></p></div>';
+const BLAETTER=WEGE.length?['alle',...WEGE.map(w=>w.id)]:['alle'];
+function leeresBlatt(welches){
+ return (welches==='satz'?BLAETTER:[welches]).map(b=>{
+  const w=WEGE.find(x=>x.id===b),worte=w?[]:I.woerter||[];
+  return '<section class="blatt schmal papierblatt">'+blattkopf(w?w.name:WEGE.length?'für alle':'')+(w?'<p>'+satz(w.fuer)+'</p>':'')+papier(STATIONEN.filter(s=>w?s.weg===w.id:!s.weg),true)
+   +(worte.length?'<dl class="pworte">'+worte.map(([x,y])=>'<div><dt>'+satz(x)+'</dt><dd>'+satz(y)+'</dd></div>').join('')+'</dl>':'')+'</section>'
+ }).join('')
+}
+function lernblatt(){
+ return '<section class="blatt schmal papierblatt">'+blattkopf(WEGE.find(w=>w.id===S.weg)?.name)+papier(STATIONEN.filter(s=>!s.weg||s.weg===S.weg),false)
+  +'<div class="knoepfe">'+(imRahmen?'<p class="klein">Drucken geht hier nicht. Kopiere deine Texte und füge sie in ein Dokument ein.</p>':knopf('Drucken','drucken','haupt'))+knopf('Texte kopieren','kopieren','neben')+'<span id="kopiert" role="status"></span></div></section>'
 }
 async function kopiere(){
  const t=I.titel+'\n\n'+eintraege().map(({s,z})=>s.name+'\n'+z.map(x=>x.f+'\n'+(x.w||'(leer)')).join('\n\n')).join('\n\n');
@@ -235,7 +274,8 @@ const uhr={p:0,rest:null,laeuft:null};
 const loesung=t=>t.art==='zahl'?zahlText(t.wert)+(t.einheit?' '+t.einheit:''):t.art==='zuordnen'?t.karten.map(k=>k.text+' → '+t.ziele[k.ziel]).join('\n'):TEILARTEN[t.art]?(t.saetze||t.optionen).filter(o=>o.richtig).map(o=>o.text).join('\n'):'';
 function lehrkraft(){
  const auf=STATIONEN.flatMap(s=>s.schritte.filter(istAufgabe).map(q=>({s,q})));
- return '<section class="blatt lehr"><div class="knoepfe"><a class="neben" href="#karte">Zur Schüleransicht</a>'+(imRahmen?'<span class="klein">Zum Drucken die HTML-Datei auf dem eigenen Computer öffnen.</span>':knopf('Plan drucken','drucken','neben')+(ZUSATZ.lernblatt===false?'':knopf('Leeres Lernblatt drucken','leerdruck','neben')))+'</div>'
+ return '<section class="blatt lehr"><div class="knoepfe"><a class="neben" href="#karte">Zur Schüleransicht</a>'+(imRahmen?'<span class="klein">Zum Drucken die HTML-Datei auf dem eigenen Computer öffnen.</span>':knopf('Plan drucken','drucken','neben')+(BLAETTER.length>1||ZUSATZ.lernblatt===false?'':knopf('Leeres Lernblatt drucken','leerdruck','neben','data-b="alle"')))+'</div>'
+  +(imRahmen||BLAETTER.length<2||ZUSATZ.lernblatt===false?'':'<div class="knoepfe papierwahl"><b>Lernblatt auf Papier</b>'+[...BLAETTER.map(b=>[b,WEGE.find(w=>w.id===b)?.name||'Für alle']),['satz','Alles zusammen']].map(([b,n])=>knopf(esc(n),'leerdruck','neben','data-b="'+esc(b)+'"')).join('')+'<p class="klein">„Für alle“ verteilst du zu Beginn. Sein Wegblatt holt sich jeder nach dem Selbstcheck.</p></div>')
   +'<h1>'+esc(I.titel)+'</h1><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+', '+I.zeit+' Minuten. Diese Seite zeigt alle Lösungen.</p>'
   +'<div class="uhr" id="uhr">'+uhrInhalt()+'</div>'
   +'<h2>Ziel</h2><p>'+satz(I.ziel)+'</p><p><b>Typischer Denkfehler</b> '+satz(I.denkfehler)+'</p>'
@@ -277,7 +317,7 @@ const TUN={
  uhr:()=>{uhrSchalten();malUhr('uhr')},
  phase:b=>{const lief=uhr.laeuft;if(lief)uhrSchalten();uhr.p+=+b.dataset.d;uhr.rest=null;if(lief)uhrSchalten();malUhr('uhr')},
  gross:()=>{$('uhr').classList.toggle('gross');malUhr('gross')},
- leerdruck:()=>{const alt=$('haupt').innerHTML;$('haupt').innerHTML=lernblatt(true);print();$('haupt').innerHTML=alt}
+ leerdruck:b=>{const alt=$('haupt').innerHTML;$('haupt').innerHTML=leeresBlatt(b.dataset.b);print();$('haupt').innerHTML=alt}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tun]');if(b)TUN[b.dataset.tun](b)});
 document.addEventListener('input',e=>{

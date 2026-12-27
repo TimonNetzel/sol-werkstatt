@@ -15,7 +15,7 @@ So gehst du vor:
 4. Löse jede Aufgabe selbst nach. Die Prüfung sieht nicht, ob eine Lösung fachlich stimmt.
 
 Regeln für Texte:
-- Kein HTML. **fett** und \n für eine neue Zeile gehen. Formeln stehen als LaTeX zwischen Dollarzeichen.
+- Keine Emojis. Kein HTML. **fett** und \n für eine neue Zeile gehen. Formeln stehen als LaTeX zwischen Dollarzeichen.
   Schreibe jeden Rückstrich doppelt, zum Beispiel '$\\frac{1}{2} \\cdot x$'. Formeln brauchen die Datei vorlage-formeln.html.
 - Kurze Sätze, direkte Anrede, eine Aufforderung pro Satz. Der Aufgabentext verrät nicht, ob eine Behauptung stimmt.
 - Keine Namen, Noten oder Texte echter Schüler. Kennzeichne erfundene Texte und Zahlen.
@@ -41,9 +41,10 @@ zusatz      lernblatt und lehrkraft lassen sich mit false abschalten.
 aussehen    karte: 'wald', 'kueste', 'berge' oder 'stadt'. haupt und akzent sind dunkle Farben wie '#16233a'.
 
 Material:
-{art:'text', titel:'…', text:'…'}
+{art:'text', titel:'…', text:'…'}   ohne titel steht der Text klein darunter, zum Beispiel als Quelle
 {art:'zitat', wer:'Mia', text:'„…“'}
-{art:'karte', kopf:'…', text:'…', werte:[['Preis','40 €']], urteil:'…'}
+{art:'karte', kopf:'…', text:'…', werte:[['Preis','40 €']], urteil:'…', stil:'dokument'}
+            stil: 'dokument' für Bericht, Formular oder Aushang, 'werbung' für Anzeigen, 'app' für einen Bildschirm
 {art:'tabelle', titel:'…', kopf:['a','b'], zeilen:[['1','2']]}
 {art:'bild', svg:'<svg …>', alt:'Beschreibung'}   oder daten:'data:image/…' statt svg
 
@@ -56,6 +57,9 @@ Teile einer Aufgabe:
 {art:'text', frage:'…', anfang:'…', zeilen:3, merk:true}   die App bewertet freie Texte nicht, merk rahmt den Merkkasten
 {art:'abstimmung', frage:'…', optionen:['Ja','Nein','Weiß nicht']}   ohne Wertung
 {art:'karten', frage:'…', karten:[['Frage','Antwort']]}   Quiz zu zweit
+
+Lernblatt: Die App druckt jede Aufgabe mit Auftrag und Material, ein Blatt für alle und eines je Weg. Es entsteht aus INHALT.
+Jede Aufgabe muss deshalb auch auf Papier verständlich sein. Schreibe nicht „tippe“ oder „klicke“.
 
 Ansichten: #lehrkraft zeigt Uhr, Verlaufsplan und Lösungen. #pruefung zeigt die Prüfung des Inhalts.
 Die Lösungen stehen auch in der Schülerdatei. Wer den Quelltext liest, findet sie.
@@ -153,7 +157,7 @@ const INHALT={
   ]},
   {id:'abschluss',phase:3,name:'Abschluss',min:2,abschluss:true,schritte:[
    {titel:'Welcher Akku?',text:'Arbeite allein. Du hast einen Versuch.',indikator:[1,2,3],
-    material:[{art:'karte',kopf:'Werbung für Handy A',text:'Jonas will sein neues Handy zwei Jahre lang nutzen.',urteil:'„Unser Akku hält länger als der von Handy B.“'},
+    material:[{art:'karte',stil:'werbung',kopf:'Werbung für Handy A',text:'Jonas will sein neues Handy zwei Jahre lang nutzen.',urteil:'„Unser Akku hält länger als der von Handy B.“'},
      {art:'tabelle',titel:'So lange hält eine Ladung (Zahlen erfunden)',kopf:['Alter','Handy A','Handy B'],zeilen:[['neu','30 Stunden','26 Stunden'],['nach 1 Jahr','21 Stunden','23 Stunden'],['nach 2 Jahren','14 Stunden','20 Stunden']]}],
     teile:[
      {art:'auswahl',frage:'Stimmt die Werbung?',optionen:[
@@ -180,7 +184,7 @@ h1,h2,h3,p,fieldset,figure,blockquote{margin:0;padding:0;border:0;min-width:0}
 h1{font-size:clamp(25px,3.4vw,34px);line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:21px;line-height:1.25;margin-top:22px}h3{font-size:18px;margin-top:18px}
 button,input,textarea{font:inherit;color:inherit}
-button,.neben{cursor:pointer;border:0;background:none;min-height:44px;padding:8px 14px;border-radius:12px;font-weight:700;text-decoration:none;display:inline-block}
+button,.neben{cursor:pointer;border:0;background:none;min-height:44px;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;display:inline-block}
 button:hover{background:#e3e9f1}
 :focus-visible,:focus-visible+span{outline:3px solid #2f7fd0;outline-offset:2px}
 main:focus{outline:0}
@@ -195,21 +199,21 @@ header b{margin-right:auto;line-height:1.2}
 header button{padding:8px 11px}header button:hover,header [aria-current=true]{background:#ffffff26}
 .balken{background:#fff1ea;color:#7a2a08;padding:10px 16px;text-align:center}
 main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:18px 16px 40px}
-.blatt{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 2px 10px #14202e17}
+.blatt{background:#fff;border-radius:10px;padding:22px 24px;box-shadow:0 2px 10px #14202e17}
 .blatt>*+p,.blatt>*+.teil,.blatt>button,.knoepfe{margin-top:14px}
 .schmal{max-width:760px;margin:auto}
 .start{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
 .ende{text-align:center;margin-top:16px}
 .phasen{list-style:none;margin:20px 0 0;padding:0}
 .phasen li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #e3e9f1}
-.phasen .jetzt{background:#fff4d1;border-radius:10px}
-.land{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #14202e17}
+.phasen .jetzt{background:#fff4d1;border-radius:6px}
+.land{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #14202e17}
 .land svg{position:absolute;inset:0;width:100%;height:100%}
 .rand,.pfad{fill:none;stroke-linecap:round}.rand{stroke:#6b4a2f;stroke-width:20}.pfad{stroke:#fdf0cf;stroke-width:15}
 .pin,.pin:hover{position:absolute;transform:translate(-50%,-26px);display:grid;justify-items:center;gap:3px;padding:0;background:none;max-width:31%;width:max-content;line-height:1.2}
 .pin i{font-style:normal;font-size:19px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#fff;border:4px solid #fff;box-shadow:0 3px 0 #6b4a2f}
 .pin:hover i{filter:brightness(.94)}
-.pin span{background:#fff;border-radius:10px;padding:3px 9px;font-size:15px;box-shadow:0 1px 3px #14202e40;overflow-wrap:anywhere;hyphens:auto}
+.pin span{background:#fff;border-radius:6px;padding:3px 9px;font-size:15px;box-shadow:0 1px 3px #14202e40;overflow-wrap:anywhere;hyphens:auto}
 .pin small{display:block;font-size:13px;font-weight:600;color:var(--leise)}
 .pin.dran i{background:var(--gold)}.pin.vor i{box-shadow:0 0 0 4px var(--gold)}
 .pin.fertig i{background:#125b34;color:#fff}.pin.fremd i{background:#dfe5ec;color:var(--leise)}
@@ -227,24 +231,31 @@ main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:18px 16px 40px}
 .buch:not(.zwei){max-width:760px;margin:auto}
 .ansage{margin:0 4px 14px}.ansage.schmal{margin-inline:auto}.ansage p{margin-top:6px;max-width:75ch}
 .material{position:sticky;top:72px}.material>*+*{margin-top:14px}.material h2:first-child{margin-top:0}.material h2+p{margin-top:6px}
-blockquote{background:#edf3fa;border-radius:4px 14px 14px;padding:11px 15px}blockquote b:first-child{display:block;font-size:15px;color:#17607a}
-.karte{background:var(--haupt);color:#f3f6fb;border-radius:16px;padding:15px 17px}.karte>b{color:#ffd56a}.karte p{margin-top:4px}
-.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
-.werte div{background:#ffffff1c;border-radius:10px;padding:8px 11px;font-weight:700}.werte small{display:block;font-weight:400}
-.karte .urteil{display:inline-block;margin-top:12px;background:#fff;color:var(--ink);border-radius:10px;padding:5px 11px;font-weight:700}
+/* Material sieht aus wie ein Dokument und nicht wie die App. */
+blockquote,.lesetext{font-family:Charter,"Bitstream Charter",Cambria,Georgia,serif;font-size:1.06em}
+blockquote{border-left:4px solid #93a3b8;padding:3px 0 3px 15px}blockquote b:first-child{display:block;font:700 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--leise)}
+.lesetext{border:1px solid var(--rand);border-top:4px solid var(--ink);padding:12px 16px 14px}.lesetext h2{font-size:1.25em}.lesetext p{margin-top:4px}
+.quelle{font-size:15px;color:var(--leise)}
+.karte{border:1px solid #93a3b8;background:#fff;padding:14px 16px}.karte>b{display:block;font-size:1.12em}.karte p{margin-top:4px}
+.dokument>b{border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:8px}
+.werbung{border:0;background:#ffdf6b;color:#241a00;text-align:center;padding:20px 18px}.werbung>b{font-size:1.5em;line-height:1.15}
+.app{border:0;border-radius:18px;background:var(--haupt);color:#f3f6fb}
+.werte{margin-top:8px}.werte div{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #cfd7e2;font-weight:700}.werte small{font-size:1em;font-weight:400}
+.werbung .werte{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px}.werbung .werte div{display:block;border:0;font-size:1.25em}.werbung .werte small{display:block;font-size:15px}.app .werte div{border-color:#ffffff40}
+.karte .urteil{margin-top:10px;font-weight:700}.dokument .urteil{border-top:2px solid var(--ink);padding-top:8px}.werbung .urteil{font-size:1.12em}
 .roll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:8px}
 th,td{border:1px solid #becddd;padding:7px 10px;text-align:left;vertical-align:top}th{background:#e8f0f8}caption{text-align:left;color:var(--leise);font-size:15px}
 figure svg,figure img{display:block;max-width:100%;height:auto;margin:auto}figcaption{font-size:15px;color:var(--leise)}
 .auftrag{font-size:18px}
 .teil{display:block}.teil>label:first-child,.frage,legend{font-weight:700;padding:0;margin-bottom:6px}
 .teil>label:first-child{display:block}
-input.zahl,textarea{border:2px solid #93a3b8;border-radius:11px;background:#fff;padding:9px 12px}
+input.zahl,textarea{border:2px solid #93a3b8;border-radius:7px;background:#fff;padding:9px 12px}
 textarea{display:block;width:100%;resize:vertical;field-sizing:content;min-height:84px}
 .zeile{display:flex;align-items:center;gap:8px}.zahl{width:140px;font-size:19px;min-height:48px}
 .falsch input.zahl{border-color:var(--akzent)}
 .papier{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--haupt);flex:none}
-.optionen label{display:flex;gap:11px;align-items:center;min-height:48px;padding:8px 14px;border:2px solid var(--rand);border-radius:12px;margin-top:8px;cursor:pointer}
+.optionen label{display:flex;gap:11px;align-items:center;min-height:48px;padding:8px 14px;border:2px solid var(--rand);border-radius:8px;margin-top:8px;cursor:pointer}
 .optionen label:has(:checked){border-color:#17607a;background:#e8f4fc}
 .wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.wahl legend{margin-bottom:6px}
 .wahl input,.saetze input{position:absolute;opacity:0;width:1px;height:1px}.wahl label,.saetze label{position:relative;cursor:pointer}
@@ -255,20 +266,33 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(-
 .saetze span{border-bottom:2px dashed #93a3b8;padding:3px 2px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .saetze label:hover span{background:#eef3f9}.saetze :checked+span{background:#ffe08a;border-bottom:2px solid #8a5a00;font-weight:650}
 :disabled+span{cursor:default}
-.gut,.tipp,.hilfe,.rolle:not(:empty){border-radius:12px;padding:10px 15px;margin-top:12px!important}
+.gut,.tipp,.hilfe,.rolle:not(:empty){border-radius:8px;padding:10px 15px;margin-top:12px!important}
 .gut{background:#e2f4e9;color:#0f4d2c}.tipp{background:#fff1ea;color:#7a2a08}.hilfe,.rolle{background:#fff4d1;color:#4f3510}
-.quizkarte{background:var(--haupt);color:#fff;border-radius:16px;padding:24px 20px;font-size:20px;text-align:center;margin:8px 0}
+.quizkarte{background:var(--haupt);color:#fff;border-radius:8px;padding:24px 20px;font-size:20px;text-align:center;margin:8px 0}
 #fuss{position:sticky;bottom:0;z-index:4}
 #fuss>div{background:#fff;border-top:1px solid var(--rand);padding:8px max(16px,calc((100vw - 1088px)/2)) calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap}
 #fuss .haupt{margin-left:auto;min-width:120px}
 .blatt>:first-child{margin-top:0}.lehr h1{margin-top:18px}
 .knoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-dialog{border:0;border-radius:18px;padding:24px;width:min(560px,calc(100vw - 28px));color:var(--ink)}dialog::backdrop{background:#0b1524a8}
+dialog{border:0;border-radius:10px;padding:24px;width:min(560px,calc(100vw - 28px));color:var(--ink)}dialog::backdrop{background:#0b1524a8}
 dialog h2{margin-top:0}dt{font-weight:750;margin-top:12px}dd{margin:0 0 4px}
-.feld{border:1.5px solid #becddd;border-radius:12px;padding:10px 14px;margin-top:10px;break-inside:avoid}.merk{border:3px solid var(--gold)}
-.wert{white-space:pre-wrap}.linien{padding-bottom:10px}.linien i{display:block;height:2.1em;border-bottom:1px solid #93a3b8}
-.name{border-bottom:1px solid #93a3b8;max-width:340px;margin-top:16px}
-.uhr{background:var(--haupt);color:#fff;border-radius:16px;padding:16px 20px;margin-top:16px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center}
+/* Lernblatt: am Bildschirm und auf Papier gleich aufgebaut */
+.blattkopf{display:grid;grid-template-columns:1fr auto;gap:2px 24px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:12px}.blattkopf .klein{grid-column:1}
+.name{grid-column:2;grid-row:1/3;display:grid;gap:14px;width:230px}.name span{border-bottom:1px solid #6b7a90;font-size:15px}
+.papierblatt h2{margin-top:20px}.stoff .lesetext h2{margin-top:0}.papierblatt h2 small{font-weight:400;font-size:15px;color:var(--leise)}.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 26px}.check>:last-child:nth-child(odd){grid-column:1/-1}.check .quer{gap:0 13px;font-size:15px}
+.platz{height:7.2em;border:1px solid var(--rand);padding:3px 8px;font-size:15px;color:var(--leise)}
+.aufgabe{margin-top:12px;break-inside:avoid}.aufgabe h3{margin:0;font-size:17px}.aufgabe h3 b{display:inline-block;min-width:1.2em;margin-right:.3em}.aufgabe>p,.aufgabe>ul,.aufgabe>table{margin-top:5px}
+.merk{border:3px solid var(--gold);padding:12px 14px}
+.stoff{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px 18px;margin:8px 0 10px;align-items:start}.stoff .quelle{align-self:end}.stoff svg,.stoff img{max-height:190px}
+.pfrage{font-weight:650}.phinweis{font-size:15px;color:var(--leise)}.psaetze{line-height:1.9}.psaetze u{text-decoration-thickness:2px;text-underline-offset:4px}
+.pzahl span{display:inline-block;min-width:130px;min-height:1.7em;border-bottom:1px solid #6b7a90;text-align:center;font-weight:700}
+.kreuze{list-style:none;padding:0;margin:0}.kreuze li{display:flex;gap:10px;align-items:flex-start;padding:3px 0}.quer{display:flex;flex-wrap:wrap;gap:0 22px}
+.kasten{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--ink);font:700 14px/1 system-ui,sans-serif;margin-top:.25em}
+.pwahl{width:auto}.pwahl td:not(:first-child),.pwahl th:not(:first-child){text-align:center;min-width:62px}.pwahl td{vertical-align:middle}.pwahl .kasten{margin-top:0;vertical-align:middle}
+.wert{white-space:pre-wrap;border-left:3px solid var(--rand);padding-left:12px}.linien i{display:block;height:2em;border-bottom:1px solid #93a3b8}
+.pworte{border-top:1px solid var(--rand);margin:22px 0 0;padding-top:4px;font-size:15px}.pworte div{margin-top:5px}.pworte dt,.pworte dd{display:inline;margin:0 6px 0 0}
+.papierwahl{margin-top:12px}.papierwahl p{flex-basis:100%;margin:0!important}
+.uhr{background:var(--haupt);color:#fff;border-radius:8px;padding:16px 20px;margin-top:16px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center}
 .uhr>div:first-child b{font-size:22px;display:block}.uhr strong{font-size:44px;font-variant-numeric:tabular-nums}.uhr .drueber{color:#ffb38a;font-size:30px}.uhr .knoepfe{grid-column:1/-1}
 .uhr.gross{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;align-content:center;padding:6vw;font-size:clamp(22px,3.4vw,46px)}
 .uhr.gross>div:first-child b{font-size:1.5em}.uhr.gross strong{font-size:3em}.uhr.gross .knoepfe{font-size:17px}
@@ -279,15 +303,22 @@ dialog h2{margin-top:0}dt{font-weight:750;margin-top:12px}dd{margin:0 0 4px}
  .uhr{grid-template-columns:1fr}
 }
 @media(max-width:480px){
+ .blattkopf{grid-template-columns:1fr}.name{grid-column:1;grid-row:auto;width:auto}.pwahl td:not(:first-child),.pwahl th:not(:first-child){min-width:0}.pwahl th,.pwahl td{padding:6px 5px;font-size:15px}
  header>div{padding-inline:10px}header button{padding:8px 7px;font-size:15px}header b{font-size:15px}
  #fuss>div{padding-inline:10px}#fuss button{padding-inline:11px;font-size:15px}#fuss .haupt{min-width:0;flex:1 0 auto}
  .pin span{font-size:14px;padding:3px 6px}
 }
 @media print{
- @page{size:A4;margin:14mm}
+ @page{size:A4;margin:12mm 14mm}
  header,#fuss,.knoepfe,.balken,.uhr{display:none!important}
  body{background:#fff;font-size:11pt}main{padding:0;max-width:none}.blatt{box-shadow:none;padding:0;max-width:none}
- .plan{min-width:0}h2,h3{break-after:avoid}tr{break-inside:avoid}tr:first-child{break-after:avoid}
+ .plan{min-width:0}h1{font-size:19pt}h2{font-size:13pt}h2,h3{break-after:avoid}
+ .papierblatt{font-size:10.2pt;line-height:1.4}.papierblatt h2{margin-top:12pt}.papierblatt h2.seite{break-before:page;margin-top:0}.papierblatt+.papierblatt{break-before:page}
+ .aufgabe{margin-top:8pt}.aufgabe h3{font-size:11pt}.klein,.phinweis,.quelle,.name span,.pworte,blockquote b:first-child{font-size:9.5pt}
+ .check .quer{font-size:9.5pt}
+ .karte,.karte *{background:#fff!important;color:#000!important}.karte{border:1.2pt solid #000}.app{border-radius:10pt}th{background:none}.merk{border:1.6pt solid #000}
+ .lesetext,.karte{padding:7pt 10pt}.stoff{gap:7pt 14pt;margin:5pt 0 6pt}td,th{padding:4pt 7pt}
+tr{break-inside:avoid}tr:first-child{break-after:avoid}
 }
 @media(prefers-reduced-motion:no-preference){.pin.dran i{animation:puls 2s 3}@keyframes puls{50%{transform:scale(1.1)}}}
 </style>
@@ -349,6 +380,7 @@ function pruefeInhalt(I,katexDa){
    liste(q.material).forEach((m,j)=>{
     const a=v+' Material '+(j+1);
     if(!['text','zitat','karte','tabelle','bild'].includes(m.art))F(a,'Die Art '+m.art+' gibt es nicht.');
+    if(m.art==='karte'&&m.stil&&!['dokument','werbung','app'].includes(m.stil))F(a,'Den Stil '+m.stil+' gibt es nicht.');
     if(m.art==='bild'){text(a+' alt',m.alt);if(!m.svg&&!/^data:image\//.test(m.daten||''))F(a,'braucht svg oder daten mit data:image.')}
     if(m.art==='tabelle'&&liste(m.zeilen).some(z=>z.length!==liste(m.kopf).length))F(a,'Eine Zeile hat nicht so viele Zellen wie der Kopf.');
    });
@@ -561,10 +593,10 @@ function stationsseite(){
 }
 function material(m){
  if(m.art==='zitat')return '<blockquote>'+(m.wer?'<b>'+esc(m.wer)+'</b>':'')+satz(m.text)+'</blockquote>';
- if(m.art==='karte')return '<div class="karte"><b>'+satz(m.kopf)+'</b><p>'+satz(m.text)+'</p>'+(m.werte?'<div class="werte">'+m.werte.map(([a,b])=>'<div><small>'+satz(a)+'</small>'+satz(b)+'</div>').join('')+'</div>':'')+(m.urteil?'<p class="urteil">'+satz(m.urteil)+'</p>':'')+'</div>';
+ if(m.art==='karte')return '<div class="karte '+(m.stil||'dokument')+'"><b>'+satz(m.kopf)+'</b><p>'+satz(m.text)+'</p>'+(m.werte?'<div class="werte">'+m.werte.map(([a,b])=>'<div><small>'+satz(a)+'</small>'+satz(b)+'</div>').join('')+'</div>':'')+(m.urteil?'<p class="urteil">'+satz(m.urteil)+'</p>':'')+'</div>';
  if(m.art==='tabelle')return '<div class="roll"><table>'+(m.titel?'<caption>'+satz(m.titel)+'</caption>':'')+'<tr>'+m.kopf.map(z=>'<th>'+satz(z)+'</th>').join('')+'</tr>'+m.zeilen.map(z=>'<tr>'+z.map(c=>'<td>'+satz(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
  if(m.art==='bild')return '<figure role="img" aria-label="'+esc(m.alt)+'">'+(m.svg||'<img src="'+esc(m.daten)+'" alt="">')+(m.unter?'<figcaption>'+satz(m.unter)+'</figcaption>':'')+'</figure>';
- return (m.titel?'<h2>'+satz(m.titel)+'</h2>':'')+'<p>'+satz(m.text)+'</p>'
+ return m.titel?'<div class="lesetext"><h2>'+satz(m.titel)+'</h2><p>'+satz(m.text)+'</p></div>':'<p class="quelle">'+satz(m.text)+'</p>'
 }
 function teil(t,j,a,zu,s){
  const w=a.w[j],aus=zu?' disabled':'',falsch=a.bad===j&&!zu?' falsch':'',id='t'+j,kopf='<legend>'+satz(t.frage)+'</legend>',d=' data-j="'+j+'"';
@@ -626,17 +658,56 @@ function pruefe(){
 
 // ---------- Lernblatt ----------
 const imRahmen=(()=>{try{return self!==top}catch{return true}})();
-function eintraege(leer){
- return STATIONEN.filter(s=>leer||!s.weg||s.weg===S.weg).map(s=>({s,z:s.schritte.flatMap((q,i)=>(q.teile||[]).map((t,j)=>{
+// Freie Texte und Tipps zum Kopieren.
+function eintraege(){
+ return meinWeg().map(s=>({s,z:s.schritte.flatMap((q,i)=>(q.teile||[]).map((t,j)=>{
   const a=lies(schl(s,i));
-  if(t.art==='text')return {f:t.frage,merk:t.merk,w:leer?'':a.w[j]||(a.w['p'+j]?'Steht auf meinem Papier.':''),n:t.zeilen||3};
-  if(t.art==='abstimmung')return {f:t.frage,w:leer?'':t.optionen[a.w[j]]??'',n:1,o:t.optionen};
+  if(t.art==='text')return {f:t.frage,w:a.w[j]||(a.w['p'+j]?'Steht auf meinem Papier.':'')};
+  if(t.art==='abstimmung')return {f:t.frage,w:t.optionen[a.w[j]]??''};
  }).filter(Boolean))})).filter(x=>x.z.length)
 }
-function lernblatt(leer=false){
- return '<section class="blatt schmal druck"><h1>'+esc(I.titel)+'</h1><p class="name">Name:</p><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+'</p>'
-  +eintraege(leer).map(({s,z})=>'<h2>'+esc(s.name)+'</h2>'+z.map(x=>'<div class="feld'+(x.merk?' merk':'')+'"><b>'+satz(x.f)+'</b>'+(x.w?'<p class="wert">'+esc(x.w)+'</p>':leer&&x.o?'<p>'+x.o.map(o=>'☐ '+esc(o)).join(' &nbsp; ')+'</p>':'<div class="linien">'+'<i></i>'.repeat(Math.max(2,x.n))+'</div>')+'</div>').join('')).join('')
-  +(leer?'':'<div class="knoepfe">'+(imRahmen?'<p class="klein">Drucken geht hier nicht. Kopiere deine Texte und füge sie in ein Dokument ein.</p>':knopf('Drucken','drucken','haupt'))+knopf('Texte kopieren','kopieren','neben')+'<span id="kopiert" role="status"></span></div>')+'</section>'
+// Jede Aufgabe steht mit Auftrag und Material auf dem Blatt. So klappt die Stunde auch ohne Gerät.
+const kasten=an=>'<i class="kasten">'+(an?'✕':'')+'</i>';
+const linien=n=>'<div class="linien">'+'<i></i>'.repeat(n)+'</div>';
+function papierteil(t,j,a,rechnen){
+ const w=a.w[j],f='<p class="pfrage">'+satz(t.frage||'')+'</p>',zeile=(an,h)=>'<li>'+kasten(an)+'<span>'+satz(h)+'</span></li>';
+ if(t.art==='zahl')return f+(rechnen?'<div class="platz">Rechenweg</div>':'')+'<p class="pzahl"><span>'+esc(w??'')+'</span> '+satz(t.einheit||'')+'</p>';
+ if(t.art==='text')return f+(w?'<p class="wert">'+esc(w)+'</p>':a.w['p'+j]?'<p class="wert">Steht auf meinem Papier.</p>':(t.anfang?'<p class="phinweis">Satzanfang: „'+satz(t.anfang)+'“</p>':'')+linien(Math.max(2,t.zeilen||3)));
+ if(t.art==='karten')return (t.frage?f:'')+'<p class="phinweis">Fragt euch gegenseitig.</p>'+t.karten.map(k=>'<p>'+satz(k[0])+'</p>'+linien(1)).join('');
+ if(t.art==='abstimmung')return f+'<ul class="kreuze quer">'+t.optionen.map((o,m)=>zeile(w===m,o)).join('')+'</ul>';
+ if(t.art==='zuordnen')return f+'<div class="roll"><table class="pwahl"><tr><th></th>'+t.ziele.map(z=>'<th>'+satz(z)+'</th>').join('')+'</tr>'+t.karten.map((k,m)=>'<tr><td>'+satz(k.text)+'</td>'+t.ziele.map((z,n)=>'<td>'+kasten(w?.[m]===n)+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ if(t.art==='antippen')return f+'<p class="phinweis">Unterstreiche die passenden Sätze.</p><p class="psaetze">'+t.saetze.map((o,m)=>(w||[]).includes(m)?'<u>'+satz(o.text)+'</u>':satz(o.text)).join(' ')+'</p>';
+ return f+(t.mehrere?'<p class="phinweis">Mehrere Antworten sind möglich.</p>':'')+'<ul class="kreuze'+(t.optionen.every(o=>o.text.length<27)?' quer':'')+'">'+t.optionen.map((o,m)=>zeile(t.mehrere?(w||[]).includes(m):w===m,o.text)).join('')+'</ul>'
+}
+// leer druckt ein unausgefülltes Blatt. Sonst erscheint das eigene Blatt mit allen Einträgen.
+function papier(liste,leer){
+ const da=new Map(),nr={};let gruppe=null;
+ return liste.map(s=>{
+  // Vor und nach dem Lernweg beginnt eine neue Seite. Beides passt auf Vorderseite und Rückseite.
+  const g=STATIONEN.slice(0,STATIONEN.indexOf(s)).filter(x=>x.weg&&!s.weg).length,neueSeite=leer&&gruppe!==null&&g!==gruppe;gruppe=g;if(neueSeite)da.clear();
+  return '<h2'+(neueSeite?' class="seite"':'')+'>'+esc(s.name)+(s.abschluss?' <small>allein und ohne Hilfe</small>':'')+'</h2>'+(s.check?'<div class="check">':'')+s.schritte.map((q,i)=>{
+   const a=leer?{w:{}}:lies(schl(s,i)),v=s.weg||'',z=v+(nr[v]=(nr[v]||0)+1),merk=(q.teile||[]).some(t=>t.merk);
+   const stoff=(q.material||[]).map(m=>{const k=JSON.stringify(m);if(da.has(k))return {alt:da.get(k)};da.set(k,z);return {neu:material(m)}}),alt=[...new Set(stoff.map(x=>x.alt).filter(Boolean))];
+   return '<section class="aufgabe'+(merk?' merk':'')+'"><h3><b>'+z+'</b> '+satz(q.titel)+'</h3>'+(q.text?'<p>'+satz(q.text)+'</p>':'')
+    +(alt.length?'<p class="phinweis">Du brauchst dazu das Material aus Aufgabe '+alt.join(' und ')+'.</p>':'')+(stoff.some(x=>x.neu)?'<div class="stoff">'+stoff.map(x=>x.neu||'').join('')+'</div>':'')
+    +(q.rollen?'<ul class="kreuze">'+q.rollen.map((r,j)=>'<li>'+kasten(a.w.rolle===j)+'<span><b>'+esc(r.name)+'</b> '+satz(r.auftrag)+'</span></li>').join('')+'</ul>':'')
+    +(s.check?'<ul class="kreuze quer"><li>Ich bin</li>'+SICHER.map((x,j)=>'<li>'+kasten(a.sicher===j)+x.toLowerCase()+'</li>').join('')+'</ul>':'')
+    +(q.teile||[]).map((t,j)=>papierteil(t,j,a,leer&&!s.check)).join('')+'</section>'
+  }).join('')+(s.check?'</div>':'')
+ }).join('')
+}
+const blattkopf=(fuer='')=>'<div class="blattkopf"><h1>'+esc(I.titel)+'</h1><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+(fuer?', '+esc(fuer):'')+'</p><p class="name"><span>Name</span><span>Datum</span></p></div>';
+const BLAETTER=WEGE.length?['alle',...WEGE.map(w=>w.id)]:['alle'];
+function leeresBlatt(welches){
+ return (welches==='satz'?BLAETTER:[welches]).map(b=>{
+  const w=WEGE.find(x=>x.id===b),worte=w?[]:I.woerter||[];
+  return '<section class="blatt schmal papierblatt">'+blattkopf(w?w.name:WEGE.length?'für alle':'')+(w?'<p>'+satz(w.fuer)+'</p>':'')+papier(STATIONEN.filter(s=>w?s.weg===w.id:!s.weg),true)
+   +(worte.length?'<dl class="pworte">'+worte.map(([x,y])=>'<div><dt>'+satz(x)+'</dt><dd>'+satz(y)+'</dd></div>').join('')+'</dl>':'')+'</section>'
+ }).join('')
+}
+function lernblatt(){
+ return '<section class="blatt schmal papierblatt">'+blattkopf(WEGE.find(w=>w.id===S.weg)?.name)+papier(STATIONEN.filter(s=>!s.weg||s.weg===S.weg),false)
+  +'<div class="knoepfe">'+(imRahmen?'<p class="klein">Drucken geht hier nicht. Kopiere deine Texte und füge sie in ein Dokument ein.</p>':knopf('Drucken','drucken','haupt'))+knopf('Texte kopieren','kopieren','neben')+'<span id="kopiert" role="status"></span></div></section>'
 }
 async function kopiere(){
  const t=I.titel+'\n\n'+eintraege().map(({s,z})=>s.name+'\n'+z.map(x=>x.f+'\n'+(x.w||'(leer)')).join('\n\n')).join('\n\n');
@@ -649,7 +720,8 @@ const uhr={p:0,rest:null,laeuft:null};
 const loesung=t=>t.art==='zahl'?zahlText(t.wert)+(t.einheit?' '+t.einheit:''):t.art==='zuordnen'?t.karten.map(k=>k.text+' → '+t.ziele[k.ziel]).join('\n'):TEILARTEN[t.art]?(t.saetze||t.optionen).filter(o=>o.richtig).map(o=>o.text).join('\n'):'';
 function lehrkraft(){
  const auf=STATIONEN.flatMap(s=>s.schritte.filter(istAufgabe).map(q=>({s,q})));
- return '<section class="blatt lehr"><div class="knoepfe"><a class="neben" href="#karte">Zur Schüleransicht</a>'+(imRahmen?'<span class="klein">Zum Drucken die HTML-Datei auf dem eigenen Computer öffnen.</span>':knopf('Plan drucken','drucken','neben')+(ZUSATZ.lernblatt===false?'':knopf('Leeres Lernblatt drucken','leerdruck','neben')))+'</div>'
+ return '<section class="blatt lehr"><div class="knoepfe"><a class="neben" href="#karte">Zur Schüleransicht</a>'+(imRahmen?'<span class="klein">Zum Drucken die HTML-Datei auf dem eigenen Computer öffnen.</span>':knopf('Plan drucken','drucken','neben')+(BLAETTER.length>1||ZUSATZ.lernblatt===false?'':knopf('Leeres Lernblatt drucken','leerdruck','neben','data-b="alle"')))+'</div>'
+  +(imRahmen||BLAETTER.length<2||ZUSATZ.lernblatt===false?'':'<div class="knoepfe papierwahl"><b>Lernblatt auf Papier</b>'+[...BLAETTER.map(b=>[b,WEGE.find(w=>w.id===b)?.name||'Für alle']),['satz','Alles zusammen']].map(([b,n])=>knopf(esc(n),'leerdruck','neben','data-b="'+esc(b)+'"')).join('')+'<p class="klein">„Für alle“ verteilst du zu Beginn. Sein Wegblatt holt sich jeder nach dem Selbstcheck.</p></div>')
   +'<h1>'+esc(I.titel)+'</h1><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+', '+I.zeit+' Minuten. Diese Seite zeigt alle Lösungen.</p>'
   +'<div class="uhr" id="uhr">'+uhrInhalt()+'</div>'
   +'<h2>Ziel</h2><p>'+satz(I.ziel)+'</p><p><b>Typischer Denkfehler</b> '+satz(I.denkfehler)+'</p>'
@@ -691,7 +763,7 @@ const TUN={
  uhr:()=>{uhrSchalten();malUhr('uhr')},
  phase:b=>{const lief=uhr.laeuft;if(lief)uhrSchalten();uhr.p+=+b.dataset.d;uhr.rest=null;if(lief)uhrSchalten();malUhr('uhr')},
  gross:()=>{$('uhr').classList.toggle('gross');malUhr('gross')},
- leerdruck:()=>{const alt=$('haupt').innerHTML;$('haupt').innerHTML=lernblatt(true);print();$('haupt').innerHTML=alt}
+ leerdruck:b=>{const alt=$('haupt').innerHTML;$('haupt').innerHTML=leeresBlatt(b.dataset.b);print();$('haupt').innerHTML=alt}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tun]');if(b)TUN[b.dataset.tun](b)});
 document.addEventListener('input',e=>{
@@ -725,7 +797,7 @@ zeige();
 .dahinter{margin-bottom:20px}
 .dahinter dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 28px;margin:12px 0 0}
 .dahinter dt{margin-top:8px}
-.dahinter a.haupt{border-radius:12px;min-height:44px;padding-block:8px;font-weight:700;text-decoration:none}
+.dahinter a.haupt{border-radius:8px;min-height:44px;padding-block:8px;font-weight:700;text-decoration:none}
 @media print{.gast{display:none}}
 </style>
 <script>

@@ -16,60 +16,64 @@ button{cursor:pointer;border:0}
 .kopf{background:var(--nav);color:#fff}
 .kopf .breit{display:flex;align-items:center;gap:12px;min-height:54px}
 .entwurf{background:var(--gold);color:#241a00;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700}
-.auftakt{background:linear-gradient(160deg,#16233a,#24406a);color:#fff;padding:34px 0 84px}
+.auftakt{background:var(--nav);color:#fff;padding:34px 0 84px}
 .auftakt h1{font-size:clamp(29px,4.4vw,48px);}
 .auftakt h1 span{display:inline-block}
 .auftakt p{margin-top:12px;max-width:62ch;color:#e6edf6;font-size:18px}
 .zuerst{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.zuerst .haupt{color:#fff;text-decoration:none;display:inline-grid;place-items:center}.zuerst span{font-size:15px;color:#c9d6e6}
 .vorab{display:none}
 .bank{display:grid;grid-template-columns:350px minmax(0,1fr);gap:22px;align-items:start;margin-top:-56px}
-.pult{position:sticky;top:16px;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(20,32,46,.16);padding:16px}
-.satz{background:var(--nav);color:#fff;border-radius:14px;padding:12px 16px;min-height:128px}
+.pult{position:sticky;top:16px;background:#fff;border-radius:10px;box-shadow:0 8px 28px rgba(20,32,46,.16);padding:16px}
+.satz{background:var(--nav);color:#fff;border-radius:8px;padding:12px 16px;min-height:128px}
 .satz small{display:block;color:#ffd56a;font-weight:700;font-size:14px;margin-bottom:4px}
 .satz q{font-weight:650;quotes:"„" "“"}
 .satz span{color:#c9d6e6}
 .regler{display:grid;gap:12px;margin:14px 0 12px}
 legend{font-weight:750;padding:0;margin-bottom:5px}
-.paar{display:grid;grid-template-columns:1fr 1fr;background:#dfe6f0;border-radius:13px;padding:4px}
+.paar{display:grid;grid-template-columns:1fr 1fr;background:#dfe6f0;border-radius:8px;padding:4px}
 .paar label{display:block;cursor:pointer}
 .paar input,.abstimmung input{position:absolute;opacity:0;width:1px;height:1px}
-.paar span{display:grid;place-items:center;min-height:44px;border-radius:10px;font-weight:700;color:#3a4a60}
+.paar span{display:grid;place-items:center;min-height:44px;border-radius:6px;font-weight:700;color:#3a4a60}
 .paar :checked+span{background:#fff;color:var(--akzent);box-shadow:var(--schatten)}
 .paar label:hover :not(:checked)+span{background:#eef3f9}
 :focus-visible+span{outline:3px solid #2f7fd0;outline-offset:1px}
 .ehrlich{font-size:14px;color:var(--soft)}
 
-.geraet{background:var(--nav);border-radius:22px;box-shadow:0 8px 28px rgba(20,32,46,.16);border:7px solid var(--nav);overflow:hidden}
+.geraet{background:var(--nav);border-radius:12px;box-shadow:0 8px 28px rgba(20,32,46,.16);border:7px solid var(--nav);overflow:hidden}
 .leiste{background:var(--nav);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 14px 10px}
 .leiste span{font-size:14px;color:#c9d6e6}
 .teil{background:#fff;padding:16px 20px;position:relative}
 .teil+.teil{border-top:1px solid #e3e9f1}
 #tKarte{padding:0}
 .neu{animation:neu 2.4s ease-out}
-@keyframes neu{0%,45%{background:#ffe9a8;box-shadow:inset 6px 0 0 var(--gold)}100%{background:#fff;box-shadow:inset 6px 0 0 transparent}}
+@keyframes neu{0%,45%{background:#fff8e1;box-shadow:inset 6px 0 0 var(--gold)}100%{background:#fff;box-shadow:inset 6px 0 0 transparent}}
 #tKarte.neu .landkarte{animation:karte 1.6s ease-out}
 @keyframes karte{0%,40%{box-shadow:inset 0 0 0 6px var(--gold)}100%{box-shadow:inset 0 0 0 0 var(--gold)}}
 .landkarte{position:relative;background:#d8ecbb;overflow:hidden}
 .landkarte svg{position:absolute;inset:0;width:100%;height:100%}
 .station{position:absolute;transform:translate(-50%,-24px);background:none;padding:0;display:grid;justify-items:center;gap:3px;min-width:92px}
 .station i{font-style:normal;font-weight:800;font-size:18px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#e3e9f1;border:4px solid #fff;box-shadow:0 3px 0 #6b4a2f}
-.station span{background:#fff;border-radius:9px;padding:0 9px;font-weight:750;font-size:15px;line-height:1.45;white-space:nowrap}
+.station span{background:#fff;border-radius:6px;padding:0 9px;font-weight:750;font-size:15px;line-height:1.45;white-space:nowrap}
 .station small{font-weight:600;color:var(--soft);margin-left:5px;font-size:13px}
 .station[aria-pressed=true] i{background:var(--gold)}
 .phase{padding:12px 20px;background:#fff}
 
 .spalten{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .spalten.eng{grid-template-columns:3fr 2fr;gap:16px;margin:12px 0;align-items:center}
-.behauptung{background:var(--nav);color:#f3f6fb;border-radius:16px;padding:14px 16px}
+/* Material sieht aus wie ein echtes Dokument: Bericht, Werbung oder Bildschirm. */
+.behauptung{border:1px solid #93a3b8;background:#fff;padding:14px 16px}
+.dokument .kk{border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:8px}
+.werbung{border:0;background:#ffdf6b;color:#241a00;text-align:center;padding:18px 16px}
+.app{border:0;border-radius:18px;background:var(--nav);color:#f3f6fb}
 .probe{color:var(--akzent);font-weight:750;font-size:15px;margin-bottom:2px}
-.kk{color:#ffd56a;font-size:15px}
+.kk{display:block;font-size:16px}.app .kk{color:#ffd56a}
 .ziel{font-weight:700;font-size:18px;line-height:1.35;margin:4px 0 10px}
-.werte{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.werte>div{background:#ffffff14;border-radius:10px;padding:8px 10px}
-.werte small{display:block;color:#c9d6e6;font-size:13px;line-height:1.3}
+.werte>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;border-top:1px solid #cfd7e2;padding:6px 0}.app .werte>div{border-color:#ffffff40}
+.werbung .werte{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}.werbung .werte>div{display:block;border:0;padding:0}.werbung .ziel{font-size:22px}
+.werte small{font-size:15px}.werbung .werte small{display:block}
 .werte b{font-size:17px}
 .werte .katex{font-size:1em}
-.urteil{display:inline-block;margin-top:10px;background:var(--akzent);border-radius:10px;padding:5px 11px;font-weight:700}
+.urteil{margin-top:6px;font-weight:700}.dokument .urteil,.app .urteil{border-top:2px solid;padding-top:8px}.werbung .urteil{margin-top:10px;font-size:18px}
 table{border-collapse:collapse;width:100%;max-width:300px;margin:auto}
 th,td{border:1px solid #becddd;padding:5px 12px;text-align:left}
 td:last-child,th:last-child{text-align:right;white-space:nowrap}
@@ -81,18 +85,18 @@ th{background:#e8f4fc;font-size:15px}
 .abstimmung :checked+span{border-color:var(--blau);background:#e8f4fc;color:var(--blau)}
 .frage{display:block;font-weight:750;font-size:18px;line-height:1.35}
 .rechnen{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-input[type=text],textarea,#zahl{border:2px solid var(--rand);border-radius:11px;padding:9px 12px;background:#fff;width:100%}
+input[type=text],textarea,#zahl{border:2px solid var(--rand);border-radius:7px;padding:9px 12px;background:#fff;width:100%}
 #zahl{width:120px;font-size:19px;min-height:48px}
 textarea{display:block;resize:vertical}
-.haupt{background:var(--akzent);color:#fff;border-radius:13px;font-weight:800;min-height:48px;padding:8px 20px;box-shadow:0 2px 0 #8f2f08}
+.haupt{background:var(--akzent);color:#fff;border-radius:8px;font-weight:800;min-height:48px;padding:8px 20px;box-shadow:0 2px 0 #8f2f08}
 .haupt:hover{background:#a43509}
-.neben{background:#fff4d1;color:#5a3d12;border-radius:13px;font-weight:750;min-height:48px;padding:8px 16px}
+.neben{background:#fff4d1;color:#5a3d12;border-radius:8px;font-weight:750;min-height:48px;padding:8px 16px}
 .neben:hover{background:#ffe9a8}
-.meldung,.stufe{border-radius:12px;padding:10px 14px;margin-top:10px;background:#fff1ea;color:#7a2a08}
+.meldung,.stufe{border-radius:8px;padding:10px 14px;margin-top:10px;background:#fff1ea;color:#7a2a08}
 .meldung.gut{background:#e2f4e9;color:#125b34}
 .stufe{background:#fff4d1;color:#4f3510}
 .woerter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.woerter>div{background:#edf3fa;border-radius:12px;padding:8px 14px}
+.woerter>div{background:#edf3fa;border-radius:8px;padding:8px 14px}
 .woerter dt{font-weight:800}
 .woerter dd{font-size:15px;line-height:1.4}
 .anfang{color:var(--blau);font-weight:650;margin-top:6px}
@@ -112,12 +116,12 @@ textarea{display:block;resize:vertical}
 .eigenes textarea{field-sizing:content;min-height:78px}
 #fIndikatoren{min-height:128px}
 .eigenes .klein{margin-top:-8px}
-.felder details{background:#fff;border-radius:13px;box-shadow:var(--schatten);padding:0 14px}
+.felder details{background:#fff;border-radius:8px;box-shadow:var(--schatten);padding:0 14px}
 .felder summary{cursor:pointer;font-weight:750;padding:10px 0;min-height:44px}
 .felder details[open]{padding-bottom:14px}
 .felder details p+p{margin-top:8px}
 .felder details ul{margin:2px 0 0;padding-left:20px}
-.zettel pre{font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:16px;box-shadow:var(--schatten);padding:18px 20px;max-height:620px;overflow:auto;margin-bottom:14px}
+.zettel pre{font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:8px;box-shadow:var(--schatten);padding:18px 20px;max-height:620px;overflow:auto;margin-bottom:14px}
 .zettel .klein{margin-top:10px;min-height:1.5em}
 
 @media(max-width:899px){
@@ -125,7 +129,7 @@ textarea{display:block;resize:vertical}
  .breit{padding-inline:14px}
  .auftakt{padding:22px 0 26px}.auftakt p{font-size:16px}
  .bank{grid-template-columns:1fr;margin-top:14px}
- .pult{position:fixed;inset:auto 0 0;z-index:10;border-radius:18px 18px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(20,32,46,.22)}
+ .pult{position:fixed;inset:auto 0 0;z-index:10;border-radius:10px 10px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(20,32,46,.22)}
  /* Leiste weicht der Tastatur und dem Auftrag. Sie kommt verzögert zurück, damit kein Tipp auf „Prüfen“ verloren geht. */
  .pult{transition:transform .2s .3s,visibility 0s .3s}
  .pult.weg,body:has(#zahl:focus,textarea:focus,input[type=text]:focus) .pult{transform:translateY(105%);visibility:hidden;transition:transform .2s,visibility 0s .2s}
@@ -161,6 +165,14 @@ textarea{display:block;resize:vertical}
 .kopf nav{margin-left:auto;display:flex;gap:22px}
 .kopf a{color:#fff;font-weight:700;padding:10px 0}
 a{color:var(--blau)}
+.einwaende{margin:44px 0 0}
+.einwaende h2{font-size:clamp(24px,3vw,32px)}
+.einwaende>p{margin-top:8px;max-width:70ch}
+.einwaende dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 32px;margin-top:20px}
+.einwaende dl>div{border-top:2px solid var(--ink);padding-top:10px}
+.einwaende dt{font-size:19px;font-weight:750;line-height:1.3}
+.einwaende dd{margin-top:6px}
+.auftakt a.leise{color:#fff;font-weight:650;padding:10px 0;font-size:16px}
 .mitnehmen{margin:0 0 64px}
 .mitnehmen h2{font-size:clamp(24px,3vw,32px)}
 .mitnehmen h3{margin:0 0 6px;font-size:22px;line-height:1.2}
@@ -175,22 +187,22 @@ a{color:var(--blau)}
 .tipp{margin-top:10px!important;color:var(--soft);font-size:16px}
 figure{margin:0}
 figcaption{font-size:14px;color:var(--soft);margin-top:6px}
-blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;padding:12px 16px;font-weight:650}
-.fenster{background:#fff;border:7px solid var(--nav);border-radius:18px;padding:14px;display:grid;gap:8px;font-size:15px;box-shadow:var(--schatten)}
+blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:8px;padding:12px 16px;font-weight:650}
+.fenster{background:#fff;border:7px solid var(--nav);border-radius:10px;padding:14px;display:grid;gap:8px;font-size:15px;box-shadow:var(--schatten)}
 .fenster i{font-style:normal;background:var(--grund);border-radius:99px;padding:5px 14px;color:var(--soft)}
-.fenster span,.fenster em{border:2px solid var(--rand);border-radius:10px;padding:7px 12px}
+.fenster span,.fenster em{border:2px solid var(--rand);border-radius:6px;padding:7px 12px}
 .fenster .wahl{border-color:var(--akzent);background:#fff1ea;font-weight:750;color:#7a2a08}
 .fenster em{font-style:normal;justify-self:end;background:var(--nav);border-color:var(--nav);color:#fff;font-weight:700}
-.chat p{background:var(--grund);border-radius:12px;padding:7px 12px;justify-self:start;max-width:86%}
+.chat p{background:var(--grund);border-radius:8px;padding:7px 12px;justify-self:start;max-width:86%}
 .chat .du{background:#dcebf5;justify-self:end}
 .bilder{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.bilder img{display:block;width:100%;height:auto;border-radius:14px;border:4px solid var(--nav)}
-.weitere{grid-column:1/-1;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:var(--schatten)}
+.bilder img{display:block;width:100%;height:auto;border-radius:8px;border:4px solid var(--nav)}
+.weitere{grid-column:1/-1;background:#fff;border-radius:8px;padding:14px 18px;box-shadow:var(--schatten)}
 .weitere li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:8px 0}
 .weitere li+li{border-top:1px solid #e3e9f1}
 .weitere .neben{flex:none}
 .weitere .klein{min-height:1.5em}
-.probe-liste{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:var(--schatten);display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.probe-liste{background:#fff;border-radius:10px;padding:18px 20px;box-shadow:var(--schatten);display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
 .probe-liste legend{float:left;grid-column:1/-1;font-size:20px;margin:0}
 .probe-liste label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
 .probe-liste input{width:22px;height:22px;flex:none;accent-color:#125b34}
@@ -202,10 +214,10 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
  .schritte>li{grid-template-columns:minmax(0,1fr);padding:0 0 34px 56px}
  .schritte>li::before{width:44px;height:44px}
  .schritte>li:not(:last-child)::after{left:14px}
- .probe-liste,.fakten{grid-template-columns:minmax(0,1fr)}
+ .probe-liste,.fakten,.einwaende dl{grid-template-columns:minmax(0,1fr)}
  .weitere{padding:12px 14px}
 }
-@media(max-width:560px){.weitere li{align-items:flex-start;flex-direction:column;gap:6px}.bilder{gap:8px}.bilder img{border-width:3px;border-radius:10px}}
+@media(max-width:560px){.weitere li{align-items:flex-start;flex-direction:column;gap:6px}.bilder{gap:8px}.bilder img{border-width:3px;border-radius:6px}}
 </style></head>
 <body>
 <header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span><nav aria-label="Teile der Werkstatt"><a href="erleben.html">Erleben</a><a href="#umbauen">Umbauen</a><a href="#mitnehmen">Mitnehmen</a></nav></div></header>
@@ -213,6 +225,7 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
 <h1><span>Diese Stunde gehört dir.</span> <span>Bau sie um.</span></h1>
 <p>Deine Schüler prüfen eine Behauptung aus Alltag oder Beruf. Du bestimmst Fach, Bezug, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
 <p class="zuerst"><a class="haupt" href="erleben.html">Erst als Schüler erleben</a> <span>Kurze Stunde, etwa 10 Minuten</span></p>
+<p><a class="leise" href="#einwaende">Skeptisch? Lies zuerst die Einwände.</a></p>
 <p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach oder Beruf fehlt? Trage es hier ein.</button></p>
 </div></section>
 <main class="breit">
@@ -231,6 +244,18 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
 </section>
 </div>
 <div id="ende">
+<section class="einwaende" id="einwaende">
+<h2>Skeptisch? Gut so.</h2>
+<p>Diese Einwände sind berechtigt. Hier steht, was die Werkstatt dazu bietet und was offen bleibt.</p>
+<dl>
+<div><dt>„Die KI plant meinen Unterricht.“</dt><dd>Du legst Fach, Thema und auf Wunsch auch das Ziel fest. Der Auftrag verlangt zuerst einen Plan mit allen Aufgaben und Lösungen. Gebaut wird erst nach deinem Ja.</dd></div>
+<div><dt>„Das sieht doch alles gleich aus.“</dt><dd>Die Hülle bleibt gleich, wie bei einem Schulbuch. Texte, Aufgaben und Beispiele gehören zu deinem Thema. Was dir nicht gefällt, lässt du ändern.</dd></div>
+<div><dt>„Die KI macht Fehler.“</dt><dd>Das stimmt. Prüfe deshalb jede Aufgabe selbst. Alle Lösungen stehen im Plan und später in der Lehreransicht.</dd></div>
+<div><dt>„Dann denkt die KI statt der Schüler.“</dt><dd>In der Stunde arbeitet keine KI mit. Eigene Texte bewertet die App nicht. Darüber sprechen die Schüler miteinander.</dd></div>
+<div><dt>„Noch mehr Zeit am Bildschirm.“</dt><dd>Jede Aufgabe gibt es auch auf Papier, mit Material und Schreiblinien. <a href="vorlage/lernblatt-deutsch.pdf">Lernblatt in Deutsch ansehen</a></dd></div>
+<div><dt>„Das spart mir keine Zeit.“</dt><dd>Das wissen wir noch nicht. In zwei Tests stand die App nach 4 bis 7 Minuten. Wie lange du zum Prüfen brauchst, ist nicht gemessen. Auch ob Schüler damit mehr lernen, ist offen.</dd></div>
+</dl>
+</section>
 <section class="auftrag" id="auftrag">
 <h2>Dein Auftrag für Claude oder ChatGPT</h2>
 <p>Er enthält alles, was du oben eingestellt hast. Trage dein Fach und dein Thema ein und kopiere ihn. Alles andere ist freiwillig. Das geht mit jedem Fach.</p>
@@ -307,8 +332,8 @@ const AUSWAHL={mathe:{alltag:'spiel',beruf:'maschine'},wirtschaft:{alltag:'handy
 // Angaben für den Auftrag. Die Vorschau zeigt sie nicht.
 const SCHWERPUNKTE=['Wirtschaft','Technik','Gesundheit','Soziales'];
 const BEZUG={
- alltag:{genauer:'zum Beispiel Basketball oder Musik',hinweis:'Leer lassen geht auch. Dann schlägt die KI etwas vor.'},
- beruf:{genauer:'zum Beispiel Pflege, Blutdruck messen',hinweis:'Hier passt auch ein anderer Schwerpunkt, zum Beispiel Gestaltung. Die KI listet auf, was du fachlich prüfen sollst.'}
+ alltag:{genauer:'Basketball oder Musik',hinweis:'Leer lassen geht auch. Dann schlägt die KI etwas vor.'},
+ beruf:{genauer:'Pflege, Blutdruck messen',hinweis:'Hier passt auch ein anderer Schwerpunkt, zum Beispiel Gestaltung. Die KI listet auf, was du fachlich prüfen sollst.'}
 };
 
 const SAETZE={
@@ -336,7 +361,7 @@ const BEISPIELE={
   thema:'Binomialverteilung, mindestens k',einstieg:'die Statistik eines Handyspiels',probe:'Kostprobe aus dem Alltag',
   satz:'Viele in der Klasse spielen am Handy. Nimm ein Event als Beispiel.',
   szene:'Lukas zeigt Mia in der Pause sein Handyspiel. Ein neues Event startet.',
-  karte:{kopf:'📱 Event-Statistik',ziel:'Sammle mindestens 2 seltene Gegenstände in 20 Ziehungen.',werte:[['Drop-Rate je Ziehung','10 %'],['Deine Chance','$P(X = 2) ≈ 28,5 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
+  karte:{stil:'app',kopf:'Event-Statistik',ziel:'Sammle mindestens 2 seltene Gegenstände in 20 Ziehungen.',werte:[['Drop-Rate je Ziehung','10 %'],['Deine Chance','$P(X = 2) ≈ 28,5 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
   tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
   frage:'Wie groß ist die Chance auf mindestens 2 seltene Gegenstände?',einheit:'%',wert:60.8,tol:0.15,
   fehler:[[28.5,'Das ist die Chance auf genau 2. Welche Anzahlen gehören noch zu „mindestens 2“?'],[39.2,'Du hast 0 und 1 addiert. Das ist das Gegenteil des Ziels. Was fehlt bis 100 %?'],[32.3,'Du hast auch die 2 abgezogen. Erreicht Lukas mit genau 2 Gegenständen sein Ziel?'],[87.8,'Du hast nur die 0 abgezogen. Reicht ein einziger Gegenstand für das Ziel?']],
@@ -349,7 +374,7 @@ const BEISPIELE={
   thema:'Binomialverteilung, mindestens k',einstieg:'der Prüfbericht einer Maschine',probe:'Kostprobe aus der Technik',
   satz:'Meine Klasse lernt im Schwerpunkt Technik. Nimm einen Prüfbericht aus der Werkstatt.',
   szene:'Mia macht eine Ausbildung in einer Metallwerkstatt. Sie prüft 20 Teile aus einer alten Maschine.',
-  karte:{kopf:'⚙️ Prüfbericht',ziel:'Prüfe 20 Teile. Stoppe die Maschine ab 2 fehlerhaften Teilen.',werte:[['Ausschuss je Teil','10 %'],['Maschine stoppt','$P(X = 2) ≈ 28,5 %$']],urteil:'Ein Stopp ist unwahrscheinlich.'},
+  karte:{stil:'dokument',kopf:'Prüfbericht',ziel:'Prüfe 20 Teile. Stoppe die Maschine ab 2 fehlerhaften Teilen.',werte:[['Ausschuss je Teil','10 %'],['Maschine stoppt','$P(X = 2) ≈ 28,5 %$']],urteil:'Ein Stopp ist unwahrscheinlich.'},
   tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
   frage:'Wie wahrscheinlich sind mindestens 2 fehlerhafte Teile?',einheit:'%',wert:60.8,tol:0.15,
   fehler:[[28.5,'Das gilt für genau 2 fehlerhafte Teile. Welche Anzahlen gehören noch zu „mindestens 2“?'],[39.2,'Du hast 0 und 1 addiert. Dann läuft die Maschine weiter. Was fehlt bis 100 %?'],[32.3,'Du hast auch die 2 abgezogen. Stoppt Mia die Maschine bei genau 2 fehlerhaften Teilen?'],[87.8,'Du hast nur die 0 abgezogen. Reicht ein einziges fehlerhaftes Teil für den Stopp?']],
@@ -362,7 +387,7 @@ const BEISPIELE={
   thema:'Vertragskosten vergleichen',einstieg:'eine Werbung für einen Handyvertrag',probe:'Kostprobe aus dem Alltag',
   satz:'Viele in der Klasse wollen ein neues Handy. Nimm eine Vertragswerbung.',
   szene:'Mia braucht ein neues Handy. Lukas schickt ihr diese Werbung.',
-  karte:{kopf:'📣 Vertragswerbung',ziel:'Das neue Handy für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommst du es nirgends.'},
+  karte:{stil:'werbung',kopf:'Vertragswerbung',ziel:'Das neue Handy für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommst du es nirgends.'},
   tabelle:['Mias Alternative','Preis',[['Handy kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
   frage:'Wie viel Euro beträgt der Unterschied nach 24 Monaten?',einheit:'€',wert:220,tol:0.5,
   fehler:[[180,'Fast. Lies die Werbung noch einmal. Welcher Preis fällt nur einmal an?'],[25,'Das ist der Unterschied für einen Monat. Der Vertrag läuft 24 Monate.'],[600,'Du hast nur die Monatspreise verglichen. Welche einmaligen Kosten gibt es auf beiden Seiten?'],[640,'Bei der Alternative fehlt noch ein Preis. Woher kommt das Handy?'],[1000,'Das ist der Gesamtpreis der Werbung. Was kostet Mias Alternative?'],[780,'Das ist der Gesamtpreis von Mias Alternative. Was kostet die Werbung?']],
@@ -375,7 +400,7 @@ const BEISPIELE={
   thema:'Vertragskosten vergleichen',einstieg:'eine Werbung an einen Pflegedienst',probe:'Kostprobe aus der Pflege',
   satz:'Meine Klasse lernt im Schwerpunkt Gesundheit. Nimm eine Werbung an einen Pflegedienst.',
   szene:'Jonas macht eine Ausbildung bei einem Pflegedienst. Das Team braucht ein Tablet für die Pflegeberichte.',
-  karte:{kopf:'📣 Werbung für Betriebe',ziel:'Das neue Tablet für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommen Sie es nirgends.'},
+  karte:{stil:'werbung',kopf:'Werbung für Betriebe',ziel:'Das neue Tablet für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommen Sie es nirgends.'},
   tabelle:['Alternative','Preis',[['Tablet kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
   frage:'Wie viel Euro beträgt der Unterschied nach 24 Monaten?',einheit:'€',wert:220,tol:0.5,
   fehler:[[180,'Fast. Lies die Werbung noch einmal. Welcher Preis fällt nur einmal an?'],[25,'Das ist der Unterschied für einen Monat. Der Vertrag läuft 24 Monate.'],[600,'Du hast nur die Monatspreise verglichen. Welche einmaligen Kosten gibt es auf beiden Seiten?'],[640,'Bei der Alternative fehlt noch ein Preis. Woher kommt das Tablet?'],[1000,'Das ist der Gesamtpreis der Werbung. Was kostet die Alternative?'],[780,'Das ist der Gesamtpreis der Alternative. Was kostet die Werbung?']],
@@ -471,16 +496,16 @@ function zeigeKarte(){
 function zeigeAufgabe(){
  const x=beispiel(),k=x.karte;
  el('gkopf').textContent=fachname();
- el('tAufgabe').innerHTML='<p class="probe">'+x.probe+'</p><p>'+x.szene+'</p><div class="spalten eng"><div class="behauptung"><b class="kk">'+k.kopf+'</b><p class="ziel">'+k.ziel+'</p><div class="werte">'+k.werte.map(([a,b])=>'<div><small>'+a+'</small><b>'+tex(b)+'</b></div>').join('')+'</div><p class="urteil">'+k.urteil+'</p></div>'
+ el('tAufgabe').innerHTML='<p class="probe">'+x.probe+'</p><p>'+x.szene+'</p><div class="spalten eng"><div class="behauptung '+k.stil+'"><b class="kk">'+k.kopf+'</b><p class="ziel">'+k.ziel+'</p><div class="werte">'+k.werte.map(([a,b])=>'<div><small>'+a+'</small><b>'+tex(b)+'</b></div>').join('')+'</div><p class="urteil">'+k.urteil+'</p></div>'
   +'<table><tr><th>'+tex(x.tabelle[0])+'</th><th>'+tex(x.tabelle[1])+'</th></tr>'+x.tabelle[2].map(z=>'<tr>'+z.map(c=>'<td>'+tex(/^[\d,]+$/.test(c)?'$'+c+'$':c)+'</td>').join('')+'</tr>').join('')+'</table></div>'
   +'<fieldset class="abstimmung"><legend>Stimmt das? Was vermutest du?</legend>'+['Ja','Nein','Weiß nicht'].map(t=>'<label><input type="radio" name="tipp" value="'+t+'"'+(schueler.tipp===t?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>'
 }
 function zeigeHilfe(){
  const x=beispiel(),viel=wahl.hilfe==='viel',max=viel?3:1,st=Math.min(schueler.stufe,max);
  el('tHilfe').innerHTML='<label class="frage" for="zahl">'+x.frage+'</label><div class="rechnen"><input id="zahl" inputmode="decimal" autocomplete="off" value="'+esc(schueler.zahl)+'"><b>'+x.einheit+'</b><button class="haupt" id="pruefen">Prüfen</button>'
-  +(st<max?'<button class="neben" id="mehrHilfe">💡 '+(viel?'Hilfe '+(st+1)+' von 3':'Denkanstoß')+'</button>':'')+'</div>'
+  +(st<max?'<button class="neben" id="mehrHilfe">'+(viel?'Hilfe '+(st+1)+' von 3':'Denkanstoß')+'</button>':'')+'</div>'
   +'<div role="status">'+(schueler.meldung?'<p class="meldung '+(schueler.gut?'gut':'')+'">'+tex(schueler.meldung)+'</p>':'')+'</div>'
-  +x.stufen.slice(0,st).map(s=>'<p class="stufe">💡 '+tex(s)+'</p>').join('')
+  +x.stufen.slice(0,st).map(s=>'<p class="stufe">'+tex(s)+'</p>').join('')
   +(viel?'<dl class="woerter">'+x.woerter.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl>':'')
 }
 function zeigeText(){

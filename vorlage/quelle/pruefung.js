@@ -48,6 +48,7 @@ function pruefeInhalt(I,katexDa){
    liste(q.material).forEach((m,j)=>{
     const a=v+' Material '+(j+1);
     if(!['text','zitat','karte','tabelle','bild'].includes(m.art))F(a,'Die Art '+m.art+' gibt es nicht.');
+    if(m.art==='karte'&&m.stil&&!['dokument','werbung','app'].includes(m.stil))F(a,'Den Stil '+m.stil+' gibt es nicht.');
     if(m.art==='bild'){text(a+' alt',m.alt);if(!m.svg&&!/^data:image\//.test(m.daten||''))F(a,'braucht svg oder daten mit data:image.')}
     if(m.art==='tabelle'&&liste(m.zeilen).some(z=>z.length!==liste(m.kopf).length))F(a,'Eine Zeile hat nicht so viele Zellen wie der Kopf.');
    });

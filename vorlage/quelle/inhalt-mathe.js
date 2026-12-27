@@ -20,7 +20,7 @@ const INHALT={
  stationen:[
   {id:'auftakt',phase:0,name:'Auftakt',schritte:[
    {titel:'Das Angebot',text:'Mia sieht dieses Schild im Schaufenster. Stimme ab.',
-    material:[{art:'karte',kopf:'Jacke im Angebot',text:'Letzte Woche haben wir den Preis um 20 % erhöht. Heute senken wir ihn um 20 %.',werte:[['Alter Preis','50 €'],['Rabatt heute','20 %']],urteil:'Du zahlst wieder den alten Preis.'},{art:'text',text:'Laden und Preise sind erfunden.'}],
+    material:[{art:'karte',stil:'werbung',kopf:'Jacke im Angebot',text:'Letzte Woche haben wir den Preis um 20 % erhöht. Heute senken wir ihn um 20 %.',werte:[['Alter Preis','50 €'],['Rabatt heute','20 %']],urteil:'Du zahlst wieder den alten Preis.'},{art:'text',text:'Laden und Preise sind erfunden.'}],
     teile:[{art:'abstimmung',frage:'Stimmt das Schild?',optionen:['Ja','Nein','Weiß nicht']},{art:'text',frage:'Schreibt zwei eigene Fragen auf.',zeilen:3}],
     indikator:2,loesung:'Zum Beispiel: Wie teuer war die Jacke nach der Erhöhung? Wovon nimmt der Laden die 20 % Rabatt?'}
   ]},

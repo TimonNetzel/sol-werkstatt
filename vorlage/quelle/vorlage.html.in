@@ -15,7 +15,7 @@ So gehst du vor:
 4. Löse jede Aufgabe selbst nach. Die Prüfung sieht nicht, ob eine Lösung fachlich stimmt.
 
 Regeln für Texte:
-- Kein HTML. **fett** und \n für eine neue Zeile gehen. Formeln stehen als LaTeX zwischen Dollarzeichen.
+- Keine Emojis. Kein HTML. **fett** und \n für eine neue Zeile gehen. Formeln stehen als LaTeX zwischen Dollarzeichen.
   Schreibe jeden Rückstrich doppelt, zum Beispiel '$\\frac{1}{2} \\cdot x$'. Formeln brauchen die Datei vorlage-formeln.html.
 - Kurze Sätze, direkte Anrede, eine Aufforderung pro Satz. Der Aufgabentext verrät nicht, ob eine Behauptung stimmt.
 - Keine Namen, Noten oder Texte echter Schüler. Kennzeichne erfundene Texte und Zahlen.
@@ -41,9 +41,10 @@ zusatz      lernblatt und lehrkraft lassen sich mit false abschalten.
 aussehen    karte: 'wald', 'kueste', 'berge' oder 'stadt'. haupt und akzent sind dunkle Farben wie '#16233a'.
 
 Material:
-{art:'text', titel:'…', text:'…'}
+{art:'text', titel:'…', text:'…'}   ohne titel steht der Text klein darunter, zum Beispiel als Quelle
 {art:'zitat', wer:'Mia', text:'„…“'}
-{art:'karte', kopf:'…', text:'…', werte:[['Preis','40 €']], urteil:'…'}
+{art:'karte', kopf:'…', text:'…', werte:[['Preis','40 €']], urteil:'…', stil:'dokument'}
+            stil: 'dokument' für Bericht, Formular oder Aushang, 'werbung' für Anzeigen, 'app' für einen Bildschirm
 {art:'tabelle', titel:'…', kopf:['a','b'], zeilen:[['1','2']]}
 {art:'bild', svg:'<svg …>', alt:'Beschreibung'}   oder daten:'data:image/…' statt svg
 
@@ -56,6 +57,9 @@ Teile einer Aufgabe:
 {art:'text', frage:'…', anfang:'…', zeilen:3, merk:true}   die App bewertet freie Texte nicht, merk rahmt den Merkkasten
 {art:'abstimmung', frage:'…', optionen:['Ja','Nein','Weiß nicht']}   ohne Wertung
 {art:'karten', frage:'…', karten:[['Frage','Antwort']]}   Quiz zu zweit
+
+Lernblatt: Die App druckt jede Aufgabe mit Auftrag und Material, ein Blatt für alle und eines je Weg. Es entsteht aus INHALT.
+Jede Aufgabe muss deshalb auch auf Papier verständlich sein. Schreibe nicht „tippe“ oder „klicke“.
 
 Ansichten: #lehrkraft zeigt Uhr, Verlaufsplan und Lösungen. #pruefung zeigt die Prüfung des Inhalts.
 Die Lösungen stehen auch in der Schülerdatei. Wer den Quelltext liest, findet sie.

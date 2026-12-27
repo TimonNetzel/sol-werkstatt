@@ -5,5 +5,5 @@
 .dahinter{margin-bottom:20px}
 .dahinter dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 28px;margin:12px 0 0}
 .dahinter dt{margin-top:8px}
-.dahinter a.haupt{border-radius:12px;min-height:44px;padding-block:8px;font-weight:700;text-decoration:none}
+.dahinter a.haupt{border-radius:8px;min-height:44px;padding-block:8px;font-weight:700;text-decoration:none}
 @media print{.gast{display:none}}

@@ -25,6 +25,10 @@ Die Stunde füllt die unveränderte [Vorlage](vorlage/README.md). Der gelbe Balk
 
 Quelle der Zahlen: Roediger und Karpicke, 2006, Experiment 1, [Psychological Science 17, Seite 249 bis 255](https://doi.org/10.1111/j.1467-9280.2006.01693.x). Die Zahlen im Selbstcheck und im Abschluss sind erfunden und so gekennzeichnet.
 
+## Einwände
+
+Der Abschnitt „Skeptisch? Gut so.“ antwortet auf sechs Vorbehalte gegen KI im Unterricht. Er nennt auch, was offen ist: Zeitersparnis und Lernwirkung sind nicht gemessen. Die Vorbehalte sind angenommen und nicht erfragt.
+
 ## Bezug: Alltag oder Beruf
 
 Beide Beispiele eines Fachs rechnen mit denselben Zahlen. So ändert sich nur die Situation, nicht das Ziel. Beim Auftrag kommt bei „Beruf“ ein Schwerpunkt dazu: Wirtschaft, Technik, Gesundheit oder Soziales. Das freie Feld „Genauer“ nimmt auch andere Schwerpunkte oder eine Lebenswelt wie Basketball auf. Schwerpunkt und freies Feld ändern nur den Auftrag, nicht die Vorschau.
@@ -64,7 +68,7 @@ Preise und Knopfnamen stammen vom 27.12.2026:
 
 ## Prüfstand
 
-[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren und beide Wege durch „Erleben“. Dazu kommen Bezug und Schwerpunkt im Auftrag. Alle 968 Prüfungen waren am 27.12.2026 fehlerfrei.
+[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren und beide Wege durch „Erleben“. Dazu kommen Bezug und Schwerpunkt im Auftrag. Alle 971 Prüfungen waren am 27.12.2026 fehlerfrei.
 
 Offen bleiben:
 

@@ -186,11 +186,33 @@ async function zusaetze(b){
   ok(!p.errs.length,'Zusätze '+p.errs);await p.context().close()
  }));
  const p=await seite(b,lege(mitInhalt(DE,I=>{I.ziel='x'})),GROESSEN[0][1]);ok(await p.locator('#befund').isVisible(),'Fehler steht oben auf der Seite');await p.locator('#befund a').click();await p.waitForTimeout(60);ok((await p.locator('#haupt').textContent()).includes('Fehler'),'Prüfseite');await p.context().close();
- // Druck
- for(const [f,h] of [[DE,'lernblatt'],[MA,'plan']]){
-  const q=await seite(b,f,GROESSEN[0][1]);if(h==='plan')await q.evaluate(()=>{location.hash='lehrkraft'});else await q.evaluate(()=>{$('haupt').innerHTML=lernblatt(true)});await q.waitForTimeout(80);
-  const pdf=await q.pdf({preferCSSPageSize:true}),s=(pdf.toString('latin1').match(/\/Type \/Page\b/g)||[]).length;ok(s>=1&&s<=4,'Druck '+h+' '+s+' Seiten');if(h==='lernblatt')ok(await q.locator('.linien i').count()===22,'Schreiblinien '+await q.locator('.linien i').count());if(bilder)fs.writeFileSync(path.join(tmp,h+'.pdf'),pdf);await q.context().close()
- }
+ // Druck: Plan und Lernblätter. Jede Aufgabe steht mit Material auf dem Blatt, aber keine Lösung und kein Hinweis.
+ const seiten=async q=>((await q.pdf({preferCSSPageSize:true})).toString('latin1').match(/\/Type \/Page\b/g)||[]).length;
+ {const q=await seite(b,MA,GROESSEN[0][1]);await q.evaluate(()=>{location.hash='lehrkraft'});await q.waitForTimeout(80);const s=await seiten(q);ok(s>=1&&s<=4,'Druck Plan '+s+' Seiten');await q.context().close()}
+ await Promise.all([DE,MA].map(async f=>{
+  const q=await seite(b,f,GROESSEN[0][1]),w='Lernblatt '+path.basename(f),I=await q.evaluate(()=>INHALT);
+  // Drucken abfangen und das Blatt festhalten, das in diesem Moment auf der Seite steht.
+  await q.evaluate(()=>{window.print=()=>{window.gedruckt=$('haupt').innerHTML};location.hash='lehrkraft'});await q.waitForTimeout(80);
+  ok(await q.locator('[data-tun=leerdruck]').count()===I.wege.length+2,w+' Knöpfe');
+  for(const k of ['alle',...I.wege.map(x=>x.id),'satz']){
+   await q.evaluate(()=>{window.gedruckt=''});await q.locator('[data-tun=leerdruck][data-b="'+k+'"]').click();ok(await q.locator('.uhr').count()===1,w+' '+k+' danach wieder Lehreransicht');
+   const r=await q.evaluate(()=>{const d=document.createElement('div');d.innerHTML=window.gedruckt;const n=s=>d.querySelectorAll(s).length;return {text:d.textContent.replace(/\s+/g,' '),aufgaben:n('.aufgabe'),linien:n('.linien i'),kreuz:[...d.querySelectorAll('.kasten')].some(x=>x.textContent),namen:n('.name')}});
+   const st=I.stationen.filter(s=>k==='satz'||(k==='alle'?!s.weg:s.weg===k)),q2=st.flatMap(s=>s.schritte),teile=q2.flatMap(x=>x.teile||[]);
+   ok(r.aufgaben===q2.length&&r.namen===(k==='satz'?I.wege.length+1:1),w+' '+k+' alle Aufgaben');
+   ok(r.linien===teile.filter(t=>t.art==='text').reduce((s,t)=>s+(t.zeilen||3),0)&&!r.kreuz,w+' '+k+' Schreiblinien '+r.linien);
+   const roh=x=>x.replace(/\*\*/g,'').replace(/\s+/g,' '),ohne=x=>!x.includes('$');
+   const soll=[...q2.flatMap(x=>[x.titel,x.text,...(x.material||[]).flatMap(m=>[m.text,m.kopf&&!Array.isArray(m.kopf)?m.kopf:null])]),...teile.flatMap(t=>[t.frage,...(t.optionen||t.saetze||t.karten||[]).map(o=>o.text)])].filter(x=>x&&ohne(x));
+   for(const x of soll)if(!r.text.includes(roh(x)))ok(false,w+' '+k+' fehlt: '+x);
+   const nie=[...q2.flatMap(x=>[x.loesung,...(x.hilfe||[])]),...teile.flatMap(t=>[...(t.optionen||t.saetze||t.karten||[]).map(o=>o.hinweis),...(t.fehler||[]).map(z=>z[1])])].filter(x=>x&&ohne(x)&&!soll.includes(x));
+   const leck=nie.filter(x=>r.text.includes(roh(x)));ok(!leck.length,w+' '+k+' verrät nichts: '+leck);
+   await q.evaluate(()=>{window.alt=$('haupt').innerHTML;$('haupt').innerHTML=window.gedruckt});const s=await seiten(q);await q.evaluate(()=>{$('haupt').innerHTML=window.alt});
+   ok(s===(k==='alle'?2:k==='satz'?I.wege.length+2:1),w+' '+k+' '+s+' Seiten')
+  }
+  // Das eigene Blatt zeigt die Antworten des Schülers.
+  await q.evaluate(()=>{S=neu();S.weg='A';const s=STATIONEN.find(x=>x.check);akte(s.id+'.0').sicher=1;sicht='lernblatt';location.hash='karte'});await q.waitForTimeout(80);await q.evaluate(()=>{sicht='lernblatt';zeige()});
+  ok((await q.locator('.kasten').allTextContents()).filter(Boolean).length===1&&await q.locator('.aufgabe h3 b').allTextContents().then(x=>x.includes('A1')&&!x.includes('B1')),w+' eigenes Blatt');
+  await q.setViewportSize(GROESSEN[2][1]);ok(await passt(q),w+' am kleinen Handy');ok(!q.errs.length,w+' '+q.errs);await q.context().close()
+ }));
 }
 async function fotos(b){
  const O=path.join(D,'ansichten');fs.mkdirSync(O,{recursive:true});
@@ -201,6 +223,9 @@ async function fotos(b){
   foto('03-handy-antippen.png',DE,H,()=>{geh('weg-a');akte('weg-a.0').w[0]=[2];pruefe()}),
   foto('04-mathe-formeln.png',MA,T,()=>{geh('weg-b');akte('weg-b.0').w[0]='0,96';pruefe()}),
   foto('05-lehrkraft.png',DE,{width:1280,height:1100},()=>{location.hash='lehrkraft'}),
+  foto('07-auftakt-material.png',DE,T,()=>geh('auftakt')),
+  // Musterblatt für die Werkstatt, so wie es aus der Lehreransicht kommt.
+  (async()=>{const p=await b.newPage();await p.goto('file://'+DE);await p.evaluate(()=>{$('haupt').innerHTML=leeresBlatt('satz')});await p.pdf({path:path.join(D,'lernblatt-deutsch.pdf'),preferCSSPageSize:true});await p.close()})(),
   foto('06-handy-landkarte.png',MA,H,()=>{for(const k of ['auftakt','selbstcheck'])S.fertig[k]=true;zeige();scrollTo(0,420)})])
 }
 (async()=>{
