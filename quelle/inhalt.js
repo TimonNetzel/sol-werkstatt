@@ -19,11 +19,12 @@ const SAETZE={
 };
 
 // Zeiten aus einer SOL-Lernwoche in Mathematik, dort in Stunde 1 und 2.
+// allein: Text der Phase, wenn es keine Gegenprobe gibt. Dann prüft die Sicherung das Ziel.
 const STUNDE=[
  {name:'Auftakt',min:7,text:'Lies die Behauptung. Stimme ab. Formuliert zu zweit zwei eigene Fragen.'},
  {name:'Selbstcheck',min:5,text:'Schätze dich ein und löse drei kurze Aufgaben. Danach bekommst du eine Empfehlung.'},
  {name:'Lernweg',min:23,text:'Wähle deinen Weg. Prüfe die Behauptung mit eigenen Belegen. Erkläre sie deinem Partner.'},
- {name:'Sicherung',min:10,text:'Vergleicht eure Antworten. Schreibe deinen Merkkasten selbst.'}
+ {name:'Sicherung',min:10,text:'Vergleicht eure Antworten. Schreibe deinen Merkkasten selbst.',allein:'Vergleicht eure Antworten. Schreibe deinen Merkkasten selbst. Löse zum Schluss allein eine kurze neue Aufgabe.'}
 ];
 const DOPPEL=[
  {name:'Training',min:28,text:'Wähle deinen Schwerpunkt. Übe an neuen Beispielen. Nimm Hilfe, wenn du sie brauchst.'},
@@ -91,7 +92,7 @@ const KI={
   oeffnen:'Öffne <a href="https://claude.ai/code">claude.ai/code</a> und melde dich an. Klicke unter dem Eingabefeld auf das Menü für Repositories. Wähle dort „No repository“.',
   oeffnenHinweis:'Ein Repository ist eine Ablage für Programmierer. Du brauchst hier keine.',
   adresse:'claude.ai/code',menue:['Select repository',['No repository']],
-  einfuegenHinweis:'In unserem Test kamen die Fragen nach 17 Sekunden. Der Ablauf stand nach knapp 2 Minuten, die App nach weiteren gut 4 Minuten.',
+  einfuegenHinweis:'In unserem Test kamen die Fragen nach 17 Sekunden. Der Ablauf stand nach knapp 2 Minuten, die App nach weiteren gut 4 Minuten. Der Auftrag war damals kürzer, ohne Ziel und Verlaufsplan.',
   teilen:'Öffne die fertige Seite und klicke auf „Share“. Wähle „Anyone with the link“. Kopiere den Link für deine Klasse.',
   teilenHinweis:'Laut Anleitung öffnen Schüler den Link ohne Konto und ohne Anmeldung.',
   fenster:['Share',['Only you','Anyone with the link']],

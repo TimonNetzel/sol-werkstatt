@@ -1,9 +1,9 @@
-// Browserprüfung der SOL-Werkstatt. Aufruf: node pruefen.js [Ordner] [--bilder]
+// Browserprüfung der SOL-Werkstatt. Aufruf: node pruefen.js [Ordner] [--bilder | --nur-bilder]
 // Rechnet jede Aufgabe unabhängig nach, prüft jede typische Fehleingabe und alle 16 Einstellungen
 // am Desktop und am Handy.
 const {chromium}=require('playwright');
 const path=require('path');
-const dir=path.resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))||__dirname),bilder=process.argv.includes('--bilder');
+const dir=path.resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))||__dirname),nurBilder=process.argv.includes('--nur-bilder'),bilder=nurBilder||process.argv.includes('--bilder');
 let fails=0,checks=0;
 const ok=(c,msg)=>{checks++;if(!c){fails++;console.log('FEHLER',msg)}};
 const nk=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
@@ -20,9 +20,9 @@ const TAB={spiel:[0,1,2,3].map(k=>bin(20,.1,k)),korb:[7,8,9,10].map(k=>bin(10,.7
 const de=x=>String(x).replace('.',',');
 
 (async()=>{
- const b=await chromium.launch();
- await Promise.all([['Desktop',{width:1366,height:850}],['Handy',{width:390,height:844}],['klein',{width:340,height:640}]].map(async([name,groesse])=>{
-  const ctx=await b.newContext({viewport:groesse,permissions:['clipboard-read','clipboard-write'],hasTouch:name!=='Desktop'});
+ // Jede Größe bekommt einen eigenen Browser. Sonst überschreiben sich die Läufe gegenseitig die Zwischenablage.
+ if(!nurBilder)await Promise.all([['Desktop',{width:1366,height:850}],['Handy',{width:390,height:844}],['klein',{width:340,height:640}]].map(async([name,groesse])=>{
+  const b=await chromium.launch(),ctx=await b.newContext({viewport:groesse,permissions:['clipboard-read','clipboard-write'],hasTouch:name!=='Desktop'});
   const p=await ctx.newPage(),errs=[];
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()!=='log')errs.push(m.text())});
   await p.goto('file://'+dir+'/index.html');
@@ -74,6 +74,8 @@ const de=x=>String(x).replace('.',',');
    await p.locator('#pruefen').click();await p.waitForTimeout(700);ok(!await frei()&&await p.locator('.meldung').count()===1,name+' Prüfen wirkt, Leiste kommt zurück');
    await p.locator('#kopieren').scrollIntoViewIfNeeded();await p.waitForTimeout(500);ok(await frei(),name+' Leiste weicht dem Auftrag');
   }
+  ok(!await p.locator('#fWunsch').isVisible()&&!await p.locator('#fGruppe').isVisible()&&await p.locator('#fThema').isVisible(),name+' nur Fach und Thema offen');
+  await p.locator('#mehr summary').click();
   await p.locator('#fThema').fill('Angebot und Nachfrage');await p.locator('#fWunsch').fill('Ein Plakat <b>');
   await p.locator('#kopieren').click();
   const t=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');
@@ -97,6 +99,27 @@ const de=x=>String(x).replace('.',',');
   }
   await p.locator('input[name=fach][value=mathe]').evaluate(e=>e.click());await p.locator('#fFach').fill('Mathe');ok((await auftrag()).includes('Fach: Mathematik')&&(await auftrag()).includes('Binomial'),name+' Mathe ist Mathematik');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Auftrag ohne Überbreite');
+  // Ziel, Indikatoren und Verlaufsplan. Beide Wege, leere und eingefügte Angaben, beide Zeiten.
+  const knopf=(n,v)=>p.locator('.paar label:has(input[name='+n+'][value="'+v+'"])').click();
+  let z=await auftrag();
+  ok(z.includes('- Schlage mir beides vor.')&&!z.includes('Mein Ziel')&&!await p.locator('#fZiel').isVisible(),name+' KI schlägt Ziel vor');
+  ok(z.indexOf('a) Ziel, Indikatoren')>0&&z.indexOf('a) Ziel, Indikatoren')<z.indexOf('b) Verlaufsplan als Tabelle: Phase mit Zeit, Tun der Schüler, Tun der Lehrkraft, Material')&&z.indexOf('b) Verlaufsplan')<z.indexOf('Baue erst nach meinem Ja'),name+' Reihenfolge Ziel, Verlauf, Ja, Bau');
+  ok(['Indikator, Aufgabe, Lösung, woran','Jede Aufgabe gehört zu einem Indikator','Alle Lernwege führen zum selben Ziel','Typischer Denkfehler: Schlage mir einen vor','Plan für Zeitnot'].every(s=>z.includes(s)),name+' didaktische Vorgaben');
+  await knopf('zielweg','ich');z=await auftrag();
+  ok(z.includes('- Schlage mir beides vor.')&&await p.locator('#fZiel').isVisible(),name+' leere Felder: KI schlägt vor');
+  await p.locator('#fZiel').fill('Die Schüler beurteilen,\nob ein Beleg trägt.');z=await auftrag();
+  ok(z.includes('Mein Ziel: Die Schüler beurteilen, ob ein Beleg trägt.\n')&&z.includes('Meine Indikatoren: Schlage mir welche vor')&&z.includes('Ändere nichts ohne mein Ja.'),name+' nur Ziel');
+  await p.locator('#fIndikatoren').fill('\u2022 Sie unterscheiden These und Beleg.\n\n2. Sie vergleichen 3 Zitate.\n3 Belege nennen sie.');z=await auftrag();
+  ok(z.includes('  1. Sie unterscheiden These und Beleg.\n  2. Sie vergleichen 3 Zitate.\n  3. 3 Belege nennen sie.\n'),name+' Indikatoren als Liste');
+  await p.locator('#fZiel').fill('');ok((await auftrag()).includes('Mein Ziel: Schlage mir eines vor'),name+' nur Indikatoren');
+  await p.locator('#fFehler').fill('Zitat gilt als Beweis');ok((await auftrag()).includes('Typischer Denkfehler: Zitat gilt als Beweis\n'),name+' eigener Denkfehler');
+  await p.locator('.felder details').first().locator('summary').click();
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&![...document.querySelectorAll('.felder *')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&!e.matches('input[type=radio],textarea'))),name+' Felder ohne Überbreite');
+  await knopf('zielweg','ki');ok(!(await auftrag()).includes('Sie unterscheiden These'),name+' zurück zum Vorschlag der KI');
+  for(const [zeit,drin,raus] of [['45','höchstens 4 Minuten','Gegenprobe'],['90','Sie ist die Gegenprobe','höchstens 4 Minuten']]){
+   await p.locator('input[name=zeit][value="'+zeit+'"]').evaluate(e=>{if(!e.checked)e.click()});z=await auftrag();
+   ok(z.includes(drin)&&!z.includes(raus)&&z.includes('Löse zum Schluss allein')===(zeit==='45'),name+' Abschluss bei '+zeit);
+  }
   // Mitnehmen: Auftrag und Schritte passen immer zur gewählten KI.
   for(const [knopf,ki,andere,wort] of [['#kiWechsel','ChatGPT','Claude','@Sites'],['input[name=ki][value=claude]','Claude','ChatGPT','Artefakt']]){
    await p.locator(knopf).evaluate(e=>e.click());
@@ -116,9 +139,10 @@ const de=x=>String(x).replace('.',',');
   if(name!=='Desktop')ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.pult')).visibility==='hidden'),name+' Leiste verdeckt Mitnehmen nicht');
   await p.locator('#mitnehmen a[href="beispiel-deutsch.html"]').click();await p.waitForLoadState();ok((await p.title()).includes('Beleg')&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Beispielstunde öffnet sich');
   ok(!errs.length,name+' Konsole: '+errs.join(' | '));
-  await ctx.close();
+  await b.close();
  }));
  if(bilder){
+  const b=await chromium.launch();
   const foto=async(datei,groesse,tun,ganz)=>{
    const p=await b.newPage({viewport:groesse,deviceScaleFactor:2});await p.goto('file://'+dir+'/index.html');
    if(tun)await tun(p,(id,v)=>p.locator('.paar label:has(input[name="'+id+'"][value="'+v+'"])').click());
@@ -131,8 +155,13 @@ const de=x=>String(x).replace('.',',');
   fotos.push(foto('05-handy-aufgabe.png',H,async(p,s)=>{await s('kontext','korb')}));
   const teil=(datei,groesse,ki)=>(async()=>{const p=await b.newPage({viewport:groesse,deviceScaleFactor:2});await p.goto('file://'+dir+'/index.html');await p.locator('input[name=ki][value='+ki+']').evaluate(e=>e.click());await p.waitForTimeout(500);await p.addStyleTag({content:'.pult{display:none}'});await p.locator('#mitnehmen').screenshot({path:dir+'/ansichten/'+datei});await p.close()})();
   fotos.push(teil('06-mitnehmen-claude.png',D,'claude'),teil('07-mitnehmen-handy-chatgpt.png',H,'chatgpt'));
-  await Promise.all(fotos);
+  const ziel=(datei,groesse,ich)=>(async()=>{const p=await b.newPage({viewport:groesse,deviceScaleFactor:2});await p.goto('file://'+dir+'/index.html');await p.addStyleTag({content:'.pult{display:none}.zettel pre{max-height:none!important}'});
+   await p.locator('#fFach').fill('Deutsch');await p.locator('#fThema').fill('Belege in einem Kommentar prüfen');
+   if(ich){await p.locator('input[name=zielweg][value=ich]').evaluate(e=>e.click());await p.locator('#fZiel').fill('Die Schüler beurteilen, ob ein Beleg die These eines Kommentars trägt.');await p.locator('#fIndikatoren').fill('Die Schüler unterscheiden These und Beleg im Text.\nSie vergleichen ein gekürztes Zitat mit dem Original.\nSie begründen ihr Urteil mit einer Textstelle.')}
+   await p.evaluate(()=>document.activeElement.blur());
+   await p.locator('#auftrag').screenshot({path:dir+'/ansichten/'+datei});await p.close()})();
+  fotos.push(ziel('08-auftrag-ki-schlaegt-vor.png',D,false),ziel('09-auftrag-ich-gebe-ein.png',D,true),ziel('10-auftrag-handy.png',H,true));
+  await Promise.all(fotos);await b.close()
  }
- await b.close();
  console.log(checks+' Prüfungen, '+fails+' Fehler');process.exit(fails?1:0)
 })();

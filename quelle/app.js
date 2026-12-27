@@ -5,12 +5,12 @@ const texCode=t=>t.replace(/≈/g,'\\approx ').replace(/\*/g,'\\cdot ').replace(
 const tex=h=>String(h).replace(/\$([^$]+)\$/g,(m,f)=>katex.renderToString(texCode(f),{throwOnError:false,output:'html'})).replace(/(\d) ([%€])/g,'$1&nbsp;$2');
 
 const wahl={fach:'mathe',kontext:'spiel',hilfe:'wenig',zeit:'45'};
-let station=0,schueler,ki='claude';
+let station=0,schueler,ki='claude',zielweg='ki';
 const neuerSchueler=()=>({tipp:'',zahl:'',stufe:0,meldung:'',gut:false,text:''});
 schueler=neuerSchueler();
 
 const beispiel=()=>BEISPIELE[wahl.kontext];
-const phasen=()=>wahl.zeit==='90'?[...STUNDE,...DOPPEL]:STUNDE;
+const phasen=()=>wahl.zeit==='90'?[...STUNDE,...DOPPEL]:STUNDE.map(q=>q.allein?{...q,text:q.allein}:q);
 const fachname=()=>wahl.fach==='mathe'?'Mathematik':'Wirtschaft';
 
 function zeigeRegler(){
@@ -80,8 +80,17 @@ function pruefe(){
 
 // Ein eigenes Fach steht nur im Auftrag. „Mathe“ und „Mathematik“ gelten als dasselbe Fach.
 function anderesFach(){const f=el('fFach').value.trim().toLowerCase();return !!f&&f!==fachname().toLowerCase()&&!(wahl.fach==='mathe'&&f==='mathe')}
+// Aufzählungszeichen aus einer eingefügten Liste fallen weg.
+const zeilen=t=>t.split('\n').map(z=>z.replace(/^\s*(?:[\p{P}\p{S}]|\d+[.)])\s+/u,'').trim()).filter(Boolean);
+function zielTeil(ziel,indikatoren){
+ const form=['Ziel und Indikatoren:','- Das Ziel ist genau ein Satz mit einem Operator. Er beginnt mit „Die Schüler …“.','- Dazu gehören ein bis vier Indikatoren. Jeder beschreibt etwas, das ich im Unterricht sehen oder hören kann.'];
+ if(!ziel&&!indikatoren.length)return [...form,'- Schlage mir beides vor.'];
+ return [...form,'- Mein Ziel: '+(ziel||'Schlage mir eines vor, das zu meinen Indikatoren passt.'),
+  ...(indikatoren.length?['- Meine Indikatoren:',...indikatoren.map((z,i)=>'  '+(i+1)+'. '+z)]:['- Meine Indikatoren: Schlage mir welche vor, die zu meinem Ziel passen.']),
+  '- Prüfe, ob meine Angaben diese Form haben und beobachtbar sind. Schlage mir Änderungen vor. Ändere nichts ohne mein Ja.']
+}
 function prompt(){
- const x=beispiel(),p=phasen(),v=id=>el(id).value.trim(),wunsch=v('fWunsch'),fremd=anderesFach();
+ const x=beispiel(),p=phasen(),v=id=>el(id).value.trim(),wunsch=v('fWunsch'),fremd=anderesFach(),eigenesZiel=zielweg==='ich',doppel=wahl.zeit==='90';
  // Das Beispiel der Vorschau passt nur zum Thema der Vorschau.
  const eigen=fremd||(v('fThema')&&v('fThema')!==x.thema),welt=KONTEXTE[wahl.fach].find(([k])=>k===wahl.kontext)[1];
  return ['Baue mit mir eine Unterrichtsstunde zum selbstorganisierten Lernen als Web-App.','',
@@ -91,8 +100,15 @@ function prompt(){
   'Zeit: '+(wahl.zeit==='90'?'Doppelstunde, 90 Minuten':'Einzelstunde, 45 Minuten'),
   'Einstieg: Die Schüler prüfen eine Behauptung aus ihrem Alltag. '+(eigen?'Schlage mir drei Behauptungen vor, die zu Fach und Thema passen. Eine davon kommt aus der Lebenswelt „'+welt+'“.':'Mein Beispiel dafür ist '+x.einstieg+'.')+' Der Aufgabentext verrät nicht, ob sie stimmt.',
   'Hilfe: '+(wahl.hilfe==='viel'?'Drei Stufen je Aufgabe, dazu Worterklärungen und ein Satzanfang für freie Texte. Die letzte Stufe zeigt einen ähnlichen Fall, nicht die Lösung.':'Ein kurzer Denkanstoß je Aufgabe.'),
+  'Typischer Denkfehler: '+(v('fFehler')||'Schlage mir einen vor, der zum Thema passt.'),
   ...(wunsch?['Mein Wunsch: '+wunsch]:[]),'',
+  ...zielTeil(eigenesZiel?zeilen(v('fZiel')).join(' '):'',eigenesZiel?zeilen(v('fIndikatoren')):[]),'',
   'Ablauf:',...p.map((q,i)=>(i+1)+'. '+q.name+', '+q.min+' Minuten. '+q.text),'',
+  'Das gilt für alle Aufgaben:',
+  '- Jede Aufgabe gehört zu einem Indikator. Zu jedem Indikator gibt es mindestens eine Aufgabe.',
+  '- Alle Lernwege führen zum selben Ziel. Sie unterscheiden sich in Hilfe und Anspruch.',
+  '- Mindestens eine Aufgabe macht den typischen Denkfehler sichtbar. Der Hinweis in der App greift ihn auf.',
+  '- Die letzte Aufgabe prüft das Ziel an einem neuen Beispiel. Jeder löst sie allein und ohne Hilfe. '+(doppel?'Sie ist die Gegenprobe.':'Sie gehört in die Sicherung und dauert höchstens 4 Minuten. Der Lernweg wird dafür nicht kürzer.'),'',
   'So arbeitet die App:',
   '- Eine einzige HTML-Datei. Sie läuft ohne Internet am Handy und am Computer.',
   '- Eine Landkarte zeigt alle Stationen.',
@@ -101,10 +117,19 @@ function prompt(){
   '- Einträge bleiben im Browser. Keine Anmeldung und keine Namen.','',
   'So arbeitest du mit mir:',
   '1. Stelle mir zuerst höchstens drei Fragen.',
-  '2. Zeige mir den Ablauf mit allen Aufgaben und Lösungen. Baue erst nach meinem Ja.',
-  '3. Löse jede Aufgabe selbst nach und teste die App am Handy und am Computer.',
-  '4. '+KI[ki].schluss,
-  '5. Nenne mir am Ende, was du nicht geprüft hast.'].join('\n')
+  '2. Zeige mir dann den Plan in dieser Reihenfolge:',
+  '   a) Ziel, Indikatoren und typischer Denkfehler',
+  '   b) Verlaufsplan als Tabelle: Phase mit Zeit, Tun der Schüler, Tun der Lehrkraft, Material',
+  '   c) Aufgaben als Tabelle: Indikator, Aufgabe, Lösung, woran ich den Indikator erkenne',
+  '   d) Plan für Zeitnot: was zuerst wegfällt. Die letzte Aufgabe bleibt.',
+  '3. Baue erst nach meinem Ja.',
+  '4. Löse jede Aufgabe selbst nach und teste die App am Handy und am Computer.',
+  '5. '+KI[ki].schluss,
+  '6. Nenne mir am Ende, was du nicht geprüft hast.'].join('\n')
+}
+function zeigeZielweg(){
+ const ich=zielweg==='ich';el('eigenes').hidden=!ich;
+ el('zielText').textContent=ich?'Die KI prüft deine Angaben. Sie ändert nichts ohne dein Ja.':'Du bekommst zuerst Ziel, Indikatoren und Verlaufsplan. Gebaut wird nach deinem Ja.'
 }
 function zeigeAuftrag(){el('fFach').placeholder=fachname();el('fThema').placeholder=anderesFach()?'zum Beispiel das Thema deiner nächsten Stunde':beispiel().thema;el('prompt').textContent=prompt();el('kopiert').textContent=''}
 
@@ -160,12 +185,13 @@ document.addEventListener('change',e=>{
  if(REGLER.some(r=>r.id===t.name))stelle(t.name,t.value);
  else if(t.name==='tipp')schueler.tipp=t.value;
  else if(t.name==='ki')waehleKi(t.value);
+ else if(t.name==='zielweg'){zielweg=t.value;zeigeZielweg();zeigeAuftrag()}
  else if(t.closest('#liste'))zeigeListe()
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='zahl')schueler.zahl=e.target.value;
  else if(e.target.id==='antwort')schueler.text=e.target.value;
- else if(/^f(Fach|Thema|Gruppe|Wunsch)$/.test(e.target.id))zeigeAuftrag()
+ else if(/^f(Fach|Thema|Gruppe|Wunsch|Ziel|Indikatoren|Fehler)$/.test(e.target.id))zeigeAuftrag()
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='zahl'){pruefe();if(innerWidth>=900)el('zahl').focus()}});
 document.addEventListener('click',e=>{
@@ -181,6 +207,6 @@ document.addEventListener('click',e=>{
 new IntersectionObserver(e=>document.querySelector('.pult').classList.toggle('weg',e[0].isIntersecting),{rootMargin:'0px 0px -45% 0px'}).observe(el('ende'));
 let breite=innerWidth;
 addEventListener('resize',()=>{if(innerWidth!==breite){breite=innerWidth;zeigeKarte()}});
-zeigeRegler();zeigeSatz('');zeige();zeigeSchritte();zeigeListe();
+zeigeRegler();zeigeSatz('');zeige();zeigeZielweg();zeigeSchritte();zeigeListe();
 el('wunsch').textContent='„'+WUNSCH+'“';
 el('wuensche').innerHTML=WUENSCHE.map((w,i)=>'<li><span>'+esc(w)+'</span><button class="neben" data-wunsch="'+i+'" aria-label="Satz '+(i+1)+' kopieren">Kopieren</button></li>').join('');

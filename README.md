@@ -11,7 +11,18 @@ Die [Werkstatt](index.html) zeigt anderen Lehrkräften, wie sich eine SOL-Stunde
 | Wirtschaft, Handy | „Günstiger bekommst du es nirgends.“ | stimmt nicht, die Alternative ist 220 € günstiger |
 | Wirtschaft, Sneaker | „Da zahlst du über ein Viertel drauf.“ | stimmt, 39 € von 150 € |
 
-[Desktop](ansichten/01-start.png) / [Mehr Hilfe und Doppelstunde](ansichten/02-wirtschaft-mehr-hilfe.png) / [Handy](ansichten/03-handy.png) / [Doppelstunde am Handy](ansichten/04-handy-doppelstunde.png) / [Aufgabe am Handy](ansichten/05-handy-aufgabe.png) / [Mitnehmen mit Claude](ansichten/06-mitnehmen-claude.png) / [Mitnehmen mit ChatGPT am Handy](ansichten/07-mitnehmen-handy-chatgpt.png)
+[Desktop](ansichten/01-start.png) / [Mehr Hilfe und Doppelstunde](ansichten/02-wirtschaft-mehr-hilfe.png) / [Handy](ansichten/03-handy.png) / [Doppelstunde am Handy](ansichten/04-handy-doppelstunde.png) / [Aufgabe am Handy](ansichten/05-handy-aufgabe.png) / [Mitnehmen mit Claude](ansichten/06-mitnehmen-claude.png) / [Mitnehmen mit ChatGPT am Handy](ansichten/07-mitnehmen-handy-chatgpt.png) / [Auftrag, KI schlägt vor](ansichten/08-auftrag-ki-schlaegt-vor.png) / [Auftrag, eigenes Ziel](ansichten/09-auftrag-ich-gebe-ein.png) / [Auftrag am Handy](ansichten/10-auftrag-handy.png)
+
+## Ziel, Indikatoren und Verlaufsplan
+
+Pflicht sind nur Fach und Thema. Ein Schalter bietet zwei Wege:
+
+- **KI schlägt vor:** Ziel, Indikatoren und Verlaufsplan kommen zuerst. Gebaut wird nach dem Ja der Lehrkraft.
+- **Ich gebe ein:** Die KI prüft die Angaben und schlägt Änderungen vor. Sie ändert nichts ohne Ja. Ein leeres Feld füllt sie mit einem Vorschlag.
+
+Lerngruppe, typischer Denkfehler und eigener Wunsch stehen zugeklappt unter „Mehr festlegen“.
+
+Vor dem Bau verlangt der Auftrag vier Dinge: Ziel mit Indikatoren, Verlaufsplan, Aufgaben je Indikator mit Lösung und einen Plan für Zeitnot. Zum Schluss löst jeder allein eine neue Aufgabe. In 45 Minuten gehört sie in die Sicherung und dauert höchstens 4 Minuten. In 90 Minuten ist sie die Gegenprobe.
 
 ## Mitnehmen
 
@@ -31,12 +42,13 @@ Preise und Knopfnamen stammen vom 27.12.2026:
 
 ## Prüfstand
 
-[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Alle Prüfungen waren fehlerfrei.
+[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren. Alle 758 Prüfungen waren am 27.12.2026 fehlerfrei.
 
 Offen bleiben:
 
 - Eine frühere Fassung des Auftrags lief einmal erfolgreich in Claude, mit einem Thema aus Deutsch. ChatGPT steht aus.
-- Die fachneutrale Fassung des Auftrags lief noch nicht in einer KI. Die Prüfung deckt nur den Text ab.
+- Die heutige Fassung des Auftrags lief noch nicht in einer KI. Das gilt auch für Ziel, Indikatoren und Verlaufsplan. Die Prüfung deckt nur den Text ab.
+- Ob Vergleich, Merkkasten und Aufgabe zum Abschluss in 10 Minuten passen, zeigt erst der Unterricht.
 - Kein Anbieter wurde mit einem neuen Konto durchgeklickt. Offen ist, ob Claude beim ersten Start trotzdem nach GitHub fragt. Offen ist auch, ob ChatGPT das öffentliche Teilen in Deutschland für jedes Plus-Konto anbietet.
 - Eine SOL-Stunde lief noch nicht über einen geteilten Link von Claude oder ChatGPT.
 - Kein Test auf einem echten Handy, in Safari oder mit einer Lehrkraft ohne Vorwissen. Rollen-Agenten liefen nicht.
@@ -50,7 +62,7 @@ python3 bauen.py
 node pruefen.js --bilder
 ```
 
-Der erste Bau lädt KaTeX per npm. Die fertige [index.html](index.html) braucht kein Internet.
+`--nur-bilder` erneuert nur die Ansichten. Der erste Bau lädt KaTeX per npm. Die fertige [index.html](index.html) braucht kein Internet.
 
 | Datei | Aufgabe |
 | --- | --- |

@@ -104,7 +104,18 @@ textarea{display:block;resize:vertical}
 .felder{display:grid;gap:14px}
 .felder label{font-weight:750}
 .felder input,.felder textarea{font-weight:400;margin-top:4px}
-.zettel pre{font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:16px;box-shadow:var(--schatten);padding:18px 20px;max-height:420px;overflow:auto;margin-bottom:14px}
+.felder .klein{margin-top:6px}
+.eigenes{display:grid;gap:14px;border-left:4px solid var(--gold);padding-left:14px}
+.eigenes[hidden]{display:none}
+.eigenes textarea{field-sizing:content;min-height:78px}
+#fIndikatoren{min-height:128px}
+.eigenes .klein{margin-top:-8px}
+.felder details{background:#fff;border-radius:13px;box-shadow:var(--schatten);padding:0 14px}
+.felder summary{cursor:pointer;font-weight:750;padding:10px 0;min-height:44px}
+.felder details[open]{padding-bottom:14px}
+.felder details p+p{margin-top:8px}
+.felder details ul{margin:2px 0 0;padding-left:20px}
+.zettel pre{font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:16px;box-shadow:var(--schatten);padding:18px 20px;max-height:620px;overflow:auto;margin-bottom:14px}
 .zettel .klein{margin-top:10px;min-height:1.5em}
 
 @media(max-width:899px){
@@ -127,6 +138,7 @@ textarea{display:block;resize:vertical}
  .teil{padding:14px}
  .phase{padding:10px 14px}
  .auftrag .spalten{grid-template-columns:1fr}
+ .zettel pre{max-height:420px}
 }
 @media(max-width:560px){
  .spalten.eng{grid-template-columns:1fr}
