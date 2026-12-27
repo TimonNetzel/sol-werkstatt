@@ -24,6 +24,10 @@ Lerngruppe, typischer Denkfehler und eigener Wunsch stehen zugeklappt unter „M
 
 Vor dem Bau verlangt der Auftrag vier Dinge: Ziel mit Indikatoren, Verlaufsplan, Aufgaben je Indikator mit Lösung und einen Plan für Zeitnot. Zum Schluss löst jeder allein eine neue Aufgabe. In 45 Minuten gehört sie in die Sicherung und dauert höchstens 4 Minuten. In 90 Minuten ist sie die Gegenprobe.
 
+## Vorlage
+
+Die KI baut die Stunde nicht frei, sondern füllt eine geprüfte [Vorlage](vorlage/README.md). Claude lädt sie über den Link aus diesem Repo. Laut [Anleitung](https://code.claude.com/docs/en/cloud-environments) ist die Adresse in der Grundeinstellung erlaubt. Für ChatGPT haben wir keine solche Zusage gefunden. Dort hängt die Lehrkraft die Datei an.
+
 ## Mitnehmen
 
 Vier Schritte führen vom kopierten Auftrag zum Link für die Klasse: Öffnen, Einfügen, Ändern, An die Klasse geben. Die Lehrkraft wählt Claude oder ChatGPT. Schritte, Kosten und die letzte Zeile des Auftrags passen sich an.
@@ -42,12 +46,12 @@ Preise und Knopfnamen stammen vom 27.12.2026:
 
 ## Prüfstand
 
-[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren. Alle 758 Prüfungen waren am 27.12.2026 fehlerfrei.
+[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren. Alle 773 Prüfungen waren am 27.12.2026 fehlerfrei.
 
 Offen bleiben:
 
 - Eine frühere Fassung des Auftrags lief einmal erfolgreich in Claude, mit einem Thema aus Deutsch. ChatGPT steht aus.
-- Die heutige Fassung des Auftrags lief noch nicht in einer KI. Das gilt auch für Ziel, Indikatoren und Verlaufsplan. Die Prüfung deckt nur den Text ab.
+- Die heutige Fassung des Auftrags lief noch nicht in einer KI. Das gilt auch für Verlaufsplan und Vorlage. Die Prüfung deckt nur den Text ab.
 - Ob Vergleich, Merkkasten und Aufgabe zum Abschluss in 10 Minuten passen, zeigt erst der Unterricht.
 - Kein Anbieter wurde mit einem neuen Konto durchgeklickt. Offen ist, ob Claude beim ersten Start trotzdem nach GitHub fragt. Offen ist auch, ob ChatGPT das öffentliche Teilen in Deutschland für jedes Plus-Konto anbietet.
 - Eine SOL-Stunde lief noch nicht über einen geteilten Link von Claude oder ChatGPT.
@@ -60,6 +64,7 @@ Offen bleiben:
 ```sh
 python3 bauen.py
 node pruefen.js --bilder
+node vorlage/pruefen.js --bilder
 ```
 
 `--nur-bilder` erneuert nur die Ansichten. Der erste Bau lädt KaTeX per npm. Die fertige [index.html](index.html) braucht kein Internet.
@@ -70,6 +75,7 @@ node pruefen.js --bilder
 | [app.js](quelle/app.js) | Steuerung, Landkarte, Prüfung und Auftragstext, ohne Fachinhalt |
 | `vorher.webp`, `nachher.webp` | Bilder aus dem Test mit Claude |
 | [werkstatt.css](quelle/werkstatt.css) | Gestaltung |
+| [vorlage/quelle](vorlage/quelle) | Steuerung, Prüfung und Beispielstunden der Vorlage |
 | [pruefen.js](pruefen.js) | rechnet alle Aufgaben selbst nach und testet jede Einstellung |
 
 Für ein neues Fach: Beispiele in `BEISPIELE`, Auswahl in `REGLER` und `KONTEXTE`, Sätze in `SAETZE` ergänzen. Den Fachnamen setzt `fachname()` in app.js.

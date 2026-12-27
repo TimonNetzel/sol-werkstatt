@@ -86,13 +86,18 @@ const BEISPIELE={
 // Mitnehmen: vom kopierten Auftrag bis zum Link für die Klasse.
 // Knopfnamen und Preise stammen aus den Anleitungen der Anbieter. Quellen und Datum stehen in README.md.
 const STAND='27.12.2026';
+// Claude darf diese Adresse laut Anleitung in der Grundeinstellung laden. Für ChatGPT ist das nicht zugesagt, dort hängt die Lehrkraft die Datei an.
+const VORLAGE='https://raw.githubusercontent.com/TimonNetzel/sol-werkstatt/main/vorlage/';
+const DATEIEN='<a href="vorlage/vorlage.html" download>Vorlage</a> oder <a href="vorlage/vorlage-formeln.html" download>Vorlage mit Formeln</a>.';
 const KI={
  claude:{
-  name:'Claude',schluss:'Veröffentliche die fertige App als Artefakt, damit ich sie als Link teilen kann.',
+  name:'Claude',schluss:'Veröffentliche die fertige App als Artefakt, damit ich sie als Link teilen kann. Gib mir die HTML-Datei zusätzlich zum Drucken.',
+  vorlage:['Lade '+VORLAGE+'vorlage.html und lies darin die Anleitung.','Braucht das Thema Formeln, lade stattdessen '+VORLAGE+'vorlage-formeln.html','Klappt das Laden nicht, baue nichts Eigenes. Sag es mir, dann gebe ich dir die Datei.'],
+  vorlageHinweis:'Claude lädt die geprüfte Vorlage selbst. Scheitert das, lade sie hier herunter und gib sie Claude: '+DATEIEN,
   oeffnen:'Öffne <a href="https://claude.ai/code">claude.ai/code</a> und melde dich an. Klicke unter dem Eingabefeld auf das Menü für Repositories. Wähle dort „No repository“.',
   oeffnenHinweis:'Ein Repository ist eine Ablage für Programmierer. Du brauchst hier keine.',
   adresse:'claude.ai/code',menue:['Select repository',['No repository']],
-  einfuegenHinweis:'In unserem Test kamen die Fragen nach 17 Sekunden. Der Ablauf stand nach knapp 2 Minuten, die App nach weiteren gut 4 Minuten. Der Auftrag war damals kürzer, ohne Ziel und Verlaufsplan.',
+  einfuegenHinweis:'In unserem Test kamen die Fragen nach 17 Sekunden. Der Ablauf stand nach knapp 2 Minuten, die App nach weiteren gut 4 Minuten. Der Auftrag war damals kürzer, ohne Verlaufsplan und ohne Vorlage.',
   teilen:'Öffne die fertige Seite und klicke auf „Share“. Wähle „Anyone with the link“. Kopiere den Link für deine Klasse.',
   teilenHinweis:'Laut Anleitung öffnen Schüler den Link ohne Konto und ohne Anmeldung.',
   fenster:['Share',['Only you','Anyone with the link']],
@@ -100,7 +105,9 @@ const KI={
   quellen:[['Preise','https://claude.com/pricing'],['Teilen','https://support.claude.com/en/articles/9547008-share-artifacts']]
  },
  chatgpt:{
-  name:'ChatGPT',schluss:'Mache aus der fertigen App mit @Sites eine Website, ohne Datenbank und ohne Anmeldung. Veröffentliche sie erst nach meinem Ja.',
+  name:'ChatGPT',schluss:'Mache aus der fertigen App mit @Sites eine Website, ohne Datenbank und ohne Anmeldung. Übernimm die HTML-Datei unverändert. Veröffentliche sie erst nach meinem Ja. Gib mir die HTML-Datei zusätzlich zum Drucken.',
+  vorlage:['Ich habe dir die Vorlage als HTML-Datei angehängt. Lies darin zuerst die Anleitung.','Fehlt die Datei, baue nichts Eigenes. Bitte mich darum.'],
+  vorlageHinweis:'Lade zuerst die geprüfte Vorlage herunter und hänge sie an den Auftrag an: '+DATEIEN,
   oeffnen:'Öffne <a href="https://chatgpt.com">chatgpt.com</a> im Browser und melde dich an. Starte einen neuen Chat.',
   oeffnenHinweis:'Im Auftrag steht das Wort „Website“. Daran erkennt ChatGPT, dass es eine Seite bauen soll.',
   adresse:'chatgpt.com',menue:['Neuer Chat',['Baue mit mir eine Unterrichtsstunde …']],
@@ -114,4 +121,4 @@ const KI={
 };
 // Der erste Satz ist der echte Änderungswunsch aus dem Test.
 const WUNSCH='Ich unterrichte Deutsch, Weg C soll nicht rechnen, sondern die Aussage einer Expertin aus dem Kommentar prüfen.';
-const WUENSCHE=['Einige Schüler lesen langsam. Kürze alle Aufgabentexte um die Hälfte.','Ersetze den Selbstcheck durch ein Partnerquiz mit vier Fragen.','Gib mir zusätzlich ein Lernblatt zum Drucken und eine Übersicht mit allen Lösungen.'];
+const WUENSCHE=['Einige Schüler lesen langsam. Kürze alle Aufgabentexte um die Hälfte.','Ersetze den Selbstcheck durch ein Partnerquiz mit vier Fragen.','Füge nach dem Lernweg einen Teamauftrag mit drei Rollen ein. Der Lernweg wird dafür kürzer.'];

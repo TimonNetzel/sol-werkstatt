@@ -109,12 +109,12 @@ function prompt(){
   '- Alle Lernwege führen zum selben Ziel. Sie unterscheiden sich in Hilfe und Anspruch.',
   '- Mindestens eine Aufgabe macht den typischen Denkfehler sichtbar. Der Hinweis in der App greift ihn auf.',
   '- Die letzte Aufgabe prüft das Ziel an einem neuen Beispiel. Jeder löst sie allein und ohne Hilfe. '+(doppel?'Sie ist die Gegenprobe.':'Sie gehört in die Sicherung und dauert höchstens 4 Minuten. Der Lernweg wird dafür nicht kürzer.'),'',
-  'So arbeitet die App:',
-  '- Eine einzige HTML-Datei. Sie läuft ohne Internet am Handy und am Computer.',
-  '- Eine Landkarte zeigt alle Stationen.',
+  'So nutzt du die Vorlage:',
+  ...KI[ki].vorlage.map(z=>'- '+z),
+  '- Ändere darin nur den Block INHALT. Landkarte, Prüfen, Hilfen und Speichern sind schon getestet.',
   '- Nach einem typischen Fehler kommt ein Hinweis zu genau diesem Fehler.',
   '- Freie Texte bewertet die App nicht. Darüber sprechen die Schüler miteinander.',
-  '- Einträge bleiben im Browser. Keine Anmeldung und keine Namen.','',
+  '- Keine Anmeldung und keine Namen.','',
   'So arbeitest du mit mir:',
   '1. Stelle mir zuerst höchstens drei Fragen.',
   '2. Zeige mir dann den Plan in dieser Reihenfolge:',
@@ -123,7 +123,7 @@ function prompt(){
   '   c) Aufgaben als Tabelle: Indikator, Aufgabe, Lösung, woran ich den Indikator erkenne',
   '   d) Plan für Zeitnot: was zuerst wegfällt. Die letzte Aufgabe bleibt.',
   '3. Baue erst nach meinem Ja.',
-  '4. Löse jede Aufgabe selbst nach und teste die App am Handy und am Computer.',
+  '4. Löse jede Aufgabe selbst nach. Öffne die App mit #pruefung und beseitige jeden Fehler. Teste sie am Handy und am Computer.',
   '5. '+KI[ki].schluss,
   '6. Nenne mir am Ende, was du nicht geprüft hast.'].join('\n')
 }
@@ -136,7 +136,7 @@ function zeigeAuftrag(){el('fFach').placeholder=fachname();el('fThema').placehol
 // Mitnehmen: Die Schritte richten sich nach der gewählten KI.
 function zeigeSchritte(){
  const k=KI[ki],a=KI[ki==='claude'?'chatgpt':'claude'];
- for(const id of ['oeffnen','oeffnenHinweis','einfuegenHinweis','teilen','teilenHinweis','kosten'])el(id).innerHTML=k[id];
+ for(const id of ['oeffnen','oeffnenHinweis','vorlageHinweis','einfuegenHinweis','teilen','teilenHinweis','kosten'])el(id).innerHTML=k[id];
  el('weg').textContent='Du nutzt '+k.name+'.';el('kiWechsel').textContent='Lieber '+a.name+'?';
  const liste=([kopf,zeilen])=>'<b>'+kopf+'</b>'+zeilen.map((z,i)=>'<span'+(i===zeilen.length-1?' class="wahl"':'')+'>'+z+'</span>').join('');
  el('bildOeffnen').innerHTML='<i>'+k.adresse+'</i>'+liste(k.menue);

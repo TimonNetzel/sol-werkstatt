@@ -1,0 +1,732 @@
+<!doctype html>
+<!--
+SOL-VORLAGE. ANLEITUNG FÜR DIE KI
+
+So gehst du vor:
+1. Ändere nur den Block zwischen INHALT ANFANG und INHALT ENDE. Er enthält eine Beispielstunde. Ersetze sie ganz.
+2. Lass alles darunter, wie es ist. Speichern, Handyansicht, Prüfen und Hilfen sind dort schon getestet.
+   Baue die Vorlage nur um, wenn die Lehrkraft das ausdrücklich will.
+3. Prüfe danach den Inhalt: Öffne die Seite mit #pruefung am Ende der Adresse. Beseitige jeden Fehler, lies jeden Hinweis.
+   Mit Node geht es auch so: node pruefe-inhalt.js DATEI.html
+4. Löse jede Aufgabe selbst nach. Die Prüfung sieht nicht, ob eine Lösung fachlich stimmt.
+
+Regeln für Texte:
+- Kein HTML. **fett** und \n für eine neue Zeile gehen. Formeln stehen als LaTeX zwischen Dollarzeichen.
+  Schreibe jeden Rückstrich doppelt, zum Beispiel '$\\frac{1}{2} \\cdot x$'. Formeln brauchen die Datei vorlage-formeln.html.
+- Kurze Sätze, direkte Anrede, eine Aufforderung pro Satz. Der Aufgabentext verrät nicht, ob eine Behauptung stimmt.
+- Keine Namen, Noten oder Texte echter Schüler. Kennzeichne erfundene Texte und Zahlen.
+
+Felder von INHALT:
+kennung     eigener kurzer Name der Stunde, zum Beispiel 'bio-osmose-1'. Darunter speichert der Browser.
+ziel        ein Satz, beginnt mit „Die Schüler …“. Nur die Lehrkraft sieht ihn. fuerDich sagt dasselbe den Schülern.
+indikatoren ein bis vier, je {text, erkennbar}. Aufgaben verweisen mit indikator:1 darauf. Gezählt wird ab 1.
+phasen      Verlaufsplan, je {name, min, schueler, lehrkraft, material}. Die Minuten ergeben zusammen zeit.
+wege        Lernwege, je {id, name, fuer}, vom leichten zum schwierigen. Leer lassen, wenn es keine gibt.
+stationen   in der Reihenfolge der Stunde, je {id, phase, name, schritte}. phase zählt ab 0.
+            Dazu nach Bedarf: weg:'A', min:4, check:true für den Selbstcheck, abschluss:true für die letzte Station.
+            Selbstcheck und Abschluss haben einen Versuch und keine Hilfe.
+schritte    je {titel, text, material, teile, hilfe, loesung, indikator}. hilfe hat höchstens drei Stufen,
+            die letzte zeigt einen ähnlichen Fall. denkfehler:true steht beim Schritt, der den typischen Denkfehler zeigt.
+            Teamauftrag: rollen:[{name, auftrag}, …] im Schritt.
+zusatz      lernblatt und lehrkraft lassen sich mit false abschalten.
+aussehen    karte: 'wald', 'kueste', 'berge' oder 'stadt'. haupt und akzent sind dunkle Farben wie '#16233a'.
+
+Material:
+{art:'text', titel:'…', text:'…'}
+{art:'zitat', wer:'Mia', text:'„…“'}
+{art:'karte', kopf:'…', text:'…', werte:[['Preis','40 €']], urteil:'…'}
+{art:'tabelle', titel:'…', kopf:['a','b'], zeilen:[['1','2']]}
+{art:'bild', svg:'<svg …>', alt:'Beschreibung'}   oder daten:'data:image/…' statt svg
+
+Teile einer Aufgabe:
+{art:'zahl', frage:'…', wert:12.5, toleranz:0.1, einheit:'€', fehler:[[25,'Hinweis zu dieser falschen Zahl']]}
+{art:'auswahl', frage:'…', optionen:[{text:'…',richtig:true},{text:'…',hinweis:'…'}], mehrere:false}
+{art:'antippen', frage:'…', saetze:[{text:'…',richtig:true},{text:'…',hinweis:'…'}], fehlt:'…'}
+{art:'zuordnen', frage:'…', ziele:['These','Beleg'], karten:[{text:'…',ziel:0,hinweis:'…'}]}   ziel zählt ab 0
+{art:'text', frage:'…', anfang:'…', zeilen:3, merk:true}   die App bewertet freie Texte nicht, merk rahmt den Merkkasten
+{art:'abstimmung', frage:'…', optionen:['Ja','Nein','Weiß nicht']}   ohne Wertung
+{art:'karten', frage:'…', karten:[['Frage','Antwort']]}   Quiz zu zweit
+
+Ansichten: #lehrkraft zeigt Uhr, Verlaufsplan und Lösungen. #pruefung zeigt die Prüfung des Inhalts.
+Die Lösungen stehen auch in der Schülerdatei. Wer den Quelltext liest, findet sie.
+Als Artefakt bei Claude sind Drucken und Herunterladen gesperrt. Gib der Lehrkraft dafür zusätzlich diese HTML-Datei.
+-->
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SOL-Stunde</title></head><body>
+<script id="inhalt">
+// ===== INHALT ANFANG =====
+const INHALT={
+ kennung:'beispiel-deutsch-belege',
+ titel:'Trägt der Beleg?',
+ fach:'Deutsch',gruppe:'Klasse 11',zeit:45,
+ fuerDich:'Ein Kommentar will dich überzeugen. Danach erkennst du, ob seine Belege halten, was sie versprechen.',
+ ziel:'Die Schüler beurteilen, ob ein Beleg die These eines Kommentars trägt.',
+ indikatoren:[
+  {text:'Die Schüler unterscheiden These und Beleg im Text.',erkennbar:'Sie markieren den Satz mit der These und mindestens einen Satz mit einem Beleg.'},
+  {text:'Sie vergleichen ein gekürztes Zitat mit dem Original.',erkennbar:'Sie nennen die Worte, die im Kommentar fehlen.'},
+  {text:'Sie begründen ihr Urteil mit einer Textstelle.',erkennbar:'Ihr Urteil enthält ein wörtliches Zitat aus dem Material.'}
+ ],
+ denkfehler:'Ein wörtliches Zitat gilt schon als Beweis.',
+ phasen:[
+  {name:'Auftakt',min:7,schueler:'Lies den Kommentar. Stimme ab. Formuliert zu zweit zwei eigene Fragen.',lehrkraft:'Abstimmung per Handzeichen. Zwei Fragen sammeln. Noch nichts auflösen.',material:'Kommentar in der App'},
+  {name:'Selbstcheck',min:5,schueler:'Schätze dich ein und löse drei kurze Aufgaben.',lehrkraft:'Ruhe für die Einzelarbeit. Bei Minute 12 zur Wegwahl rufen.',material:'App'},
+  {name:'Lernweg',min:23,schueler:'Wähle deinen Weg. Prüfe die Belege. Erkläre dein Urteil deinem Partner.',lehrkraft:'Weg A zuerst besuchen. Bei Minute 28 den Partneraustausch ansagen.',material:'App, Original der Aussage'},
+  {name:'Sicherung',min:10,schueler:'Schreibe deinen Merkkasten. Löse zum Schluss allein eine neue Aufgabe.',lehrkraft:'Zwei Urteile im Plenum vergleichen. Bei Minute 41 den Abschluss starten. Nicht mehr helfen.',material:'App oder Lernblatt'}
+ ],
+ zeitnot:['Zuerst fällt der dritte Schritt im Lernweg weg.','Danach entfällt der Vergleich im Plenum.','Der Abschluss bleibt.'],
+ wege:[
+  {id:'A',name:'Weg A',fuer:'Schritt für Schritt mit kurzen Aufgaben.'},
+  {id:'B',name:'Weg B',fuer:'Du vergleichst selbst und bekommst wenig Anleitung.'},
+  {id:'C',name:'Weg C',fuer:'Du prüfst zwei Belege und wägst ab.'}
+ ],
+ stationen:[
+  {id:'auftakt',phase:0,name:'Auftakt',schritte:[
+   {titel:'Später zur Schule?',text:'Lies den Kommentar aus einer Schülerzeitung. Stimme danach ab.',
+    material:[
+     {art:'text',titel:'Unterricht erst ab neun',text:'Unsere Schule sollte erst um neun Uhr beginnen. Viele sitzen in der ersten Stunde müde im Raum. In unserer Umfrage wünschen sich 18 von 24 Befragten einen späteren Start. Auch Schulleiterin Kaya sagt: „Ein späterer Beginn hilft den Schülern.“ Wer ausgeschlafen ist, passt besser auf.'},
+     {art:'zitat',wer:'Jonas',text:'„Zahlen und ein Zitat der Schulleiterin. Damit ist die Sache bewiesen.“'},
+     {art:'text',text:'Kommentar, Umfrage und Personen sind erfunden.'}],
+    teile:[
+     {art:'abstimmung',frage:'Hat Jonas recht?',optionen:['Ja','Nein','Weiß nicht']},
+     {art:'text',frage:'Welche zwei Fragen habt ihr an den Kommentar?',anfang:'Wir wollen wissen, ob …',zeilen:3}],
+    indikator:3,loesung:'Zum Beispiel: Wen hat die Zeitung befragt? Was hat die Schulleiterin genau gesagt?'}
+  ]},
+  {id:'selbstcheck',phase:1,name:'Selbstcheck',check:true,schritte:[
+   {titel:'These finden',indikator:1,
+    teile:[{art:'auswahl',frage:'Welcher Satz ist die These des Kommentars?',optionen:[
+     {text:'Unsere Schule sollte erst um neun Uhr beginnen.',richtig:true},
+     {text:'18 von 24 Befragten wünschen sich einen späteren Start.',hinweis:'Das lässt sich nachprüfen. Es soll die These stützen.'},
+     {text:'Viele sitzen in der ersten Stunde müde im Raum.',hinweis:'Das ist eine Begründung. Was fordert der Kommentar?'}]}],
+    loesung:'Die These ist die Forderung: Die Schule soll erst um neun Uhr beginnen.'},
+   {titel:'These oder Beleg?',indikator:1,
+    teile:[{art:'zuordnen',frage:'Ordne jeden Satz zu.',ziele:['These','Beleg'],karten:[
+     {text:'Die Mensa sollte jeden Tag Suppe anbieten.',ziel:0,hinweis:'Hier fordert jemand etwas. Lässt sich das nachprüfen?'},
+     {text:'Im November kauften 40 Schüler die Suppe.',ziel:1,hinweis:'Diese Zahl lässt sich nachprüfen.'}]}],
+    loesung:'„sollte“ zeigt die Forderung. Die Zahl der Verkäufe lässt sich nachprüfen.'},
+   {titel:'Gekürztes Zitat',indikator:2,
+    material:[{art:'zitat',wer:'Original',text:'„Das Buch ist spannend, aber hundert Seiten zu lang.“'},{art:'zitat',wer:'Werbung',text:'„Das Buch ist spannend.“'}],
+    teile:[{art:'auswahl',frage:'Was verschweigt die Werbung?',optionen:[
+     {text:'Das Lob',hinweis:'Das Lob steht auch in der Werbung.'},{text:'Die Kritik an der Länge',richtig:true},{text:'Nichts',hinweis:'Lies das Original bis zum Ende.'}]}],
+    loesung:'Es fehlt „aber hundert Seiten zu lang“.'}
+  ]},
+  {id:'weg-a',phase:2,weg:'A',name:'Zitat prüfen',schritte:[
+   {titel:'Belege finden',indikator:1,
+    teile:[{art:'antippen',frage:'Welche zwei Sätze sind Belege?',saetze:[
+     {text:'Unsere Schule sollte erst um neun Uhr beginnen.',hinweis:'Das ist die These. Suche Sätze, die sie stützen und sich nachprüfen lassen.'},
+     {text:'Viele sitzen in der ersten Stunde müde im Raum.',hinweis:'„Viele“ ist ungenau. Suche eine Zahl oder eine Quelle.'},
+     {text:'In unserer Umfrage wünschen sich 18 von 24 Befragten einen späteren Start.',richtig:true},
+     {text:'Auch Schulleiterin Kaya sagt: „Ein späterer Beginn hilft den Schülern.“',richtig:true}],
+     fehlt:'Dieser Satz passt. Suche noch einen zweiten Beleg.'}],
+    hilfe:['Welche Sätze kannst du nachprüfen?','Suche eine Zahl und eine Person, die etwas gesagt hat.','Ein ähnlicher Fall: „40 Schüler kauften die Suppe“ ist ein Beleg. „Suppe ist gesund“ ist keiner.'],
+    loesung:'Die Umfrage und die Aussage der Schulleiterin lassen sich nachprüfen.'},
+   {titel:'Zitat und Original',indikator:2,denkfehler:true,
+    material:[{art:'zitat',wer:'Im Kommentar',text:'„Ein späterer Beginn hilft den Schülern.“'},{art:'zitat',wer:'Original von Schulleiterin Kaya',text:'„Ein späterer Beginn hilft den Schülern nur, wenn die Busse später fahren. Das tun sie im Moment nicht.“'}],
+    teile:[{art:'auswahl',frage:'Was sagt die Schulleiterin wirklich?',optionen:[
+     {text:'Sie ist für den späteren Beginn. Das Zitat ist ja wörtlich.',hinweis:'Die Worte stimmen. Lies aber, was nach „hilft den Schülern“ kommt.'},
+     {text:'Sie nennt eine Bedingung, die noch nicht erfüllt ist.',richtig:true},
+     {text:'Sie ist immer gegen einen späteren Beginn.',hinweis:'Mit späteren Bussen wäre sie dafür.'}]}],
+    hilfe:['Vergleiche beide Zitate Wort für Wort.','Im Kommentar fehlt alles ab „nur, wenn“.','Ein ähnlicher Fall: „Ich komme, wenn ich gesund bin“ heißt nicht „Ich komme“.'],
+    loesung:'Das Zitat ist wörtlich, aber gekürzt. Die Bedingung mit den Bussen fehlt.'},
+   {titel:'Dein Urteil',indikator:3,text:'Trägt das Zitat die These? Begründe mit einer Textstelle.',
+    teile:[{art:'text',frage:'Mein Urteil',anfang:'Das Zitat trägt die These …, denn im Original steht …',zeilen:3}],
+    hilfe:['Schreibe zuerst dein Urteil. Danach kommt der Grund.'],
+    loesung:'Das Zitat trägt die These nicht. Im Original steht „nur, wenn die Busse später fahren“.'}
+  ]},
+  {id:'weg-b',phase:2,weg:'B',name:'Selbst vergleichen',schritte:[
+   {titel:'Welcher Beleg?',indikator:1,
+    teile:[{art:'zuordnen',frage:'Ordne jeden Satz zu.',ziele:['These','Begründung','Beleg'],karten:[
+     {text:'Unsere Schule sollte erst um neun Uhr beginnen.',ziel:0,hinweis:'Der Satz fordert etwas.'},
+     {text:'Wer ausgeschlafen ist, passt besser auf.',ziel:1,hinweis:'Der Satz nennt einen Grund, aber keine Quelle.'},
+     {text:'18 von 24 Befragten wünschen sich einen späteren Start.',ziel:2,hinweis:'Diese Zahl lässt sich nachprüfen.'}]}],
+    hilfe:['Was fordert jemand? Was lässt sich nachprüfen?'],
+    loesung:'Die Forderung ist die These. Die Umfrage ist der Beleg.'},
+   {titel:'Was fehlt?',indikator:2,denkfehler:true,
+    material:[{art:'zitat',wer:'Im Kommentar',text:'„Ein späterer Beginn hilft den Schülern.“'},{art:'zitat',wer:'Original von Schulleiterin Kaya',text:'„Ein späterer Beginn hilft den Schülern nur, wenn die Busse später fahren. Das tun sie im Moment nicht.“'}],
+    teile:[{art:'text',frage:'Welche Worte fehlen im Kommentar? Wie ändern sie die Aussage?',zeilen:3}],
+    hilfe:['Vergleiche beide Zitate Wort für Wort.'],
+    loesung:'Es fehlt „nur, wenn die Busse später fahren“. Aus einer Bedingung wird eine klare Zustimmung.'},
+   {titel:'Dein Urteil',indikator:3,text:'Trägt das Zitat die These? Begründe mit einer Textstelle.',
+    teile:[{art:'text',frage:'Mein Urteil',zeilen:3}],
+    hilfe:['Baue ein wörtliches Zitat in deinen Satz ein.'],
+    loesung:'Das Zitat trägt die These nicht. Im Original steht „nur, wenn die Busse später fahren“.'}
+  ]},
+  {id:'weg-c',phase:2,weg:'C',name:'Belege abwägen',schritte:[
+   {titel:'Zwei Belege',indikator:2,denkfehler:true,
+    material:[{art:'zitat',wer:'Original von Schulleiterin Kaya',text:'„Ein späterer Beginn hilft den Schülern nur, wenn die Busse später fahren. Das tun sie im Moment nicht.“'},{art:'tabelle',titel:'So lief die Umfrage',kopf:['Frage','Antwort'],zeilen:[['Wie viele Schüler hat die Schule?','600'],['Wie viele wurden befragt?','24'],['Wer wurde befragt?','nur Schüler mit langem Schulweg']]}],
+    teile:[{art:'auswahl',mehrere:true,frage:'Welche Einwände stimmen?',optionen:[
+     {text:'Im Zitat fehlt eine Bedingung.',richtig:true},
+     {text:'Das Zitat ist erfunden.',hinweis:'Die Worte stehen so im Original. Was fehlt?'},
+     {text:'Die Befragten stehen nicht für alle Schüler.',richtig:true},
+     {text:'18 von 24 ist weniger als die Hälfte.',hinweis:'Die Hälfte von 24 ist 12.'}]}],
+    hilfe:['Prüfe jeden Beleg für sich. Was erfährst du im Kommentar nicht?'],
+    loesung:'Dem Zitat fehlt die Bedingung. Die Umfrage befragte nur Schüler mit langem Schulweg.'},
+   {titel:'These und Reichweite',indikator:1,
+    teile:[{art:'auswahl',frage:'Welche These tragen die beiden Belege?',optionen:[
+     {text:'Unsere Schule sollte erst um neun Uhr beginnen.',hinweis:'Dafür müssten die Befragten für alle stehen.'},
+     {text:'Einige Schüler mit langem Schulweg wünschen sich einen späteren Beginn.',richtig:true},
+     {text:'Die Schulleiterin plant den Beginn um neun Uhr.',hinweis:'Von einem Plan steht nichts im Original.'}]}],
+    hilfe:['Wen genau hat die Zeitung befragt?'],
+    loesung:'Die Belege tragen nur eine engere These über die Befragten.'},
+   {titel:'Dein Urteil',indikator:3,text:'Welcher Beleg ist schwächer? Begründe mit einer Textstelle.',
+    teile:[{art:'text',frage:'Mein Urteil',zeilen:4}],
+    hilfe:['Nenne für beide Belege, was fehlt. Entscheide danach.'],
+    loesung:'Beide Urteile sind möglich. Entscheidend ist ein Zitat, zum Beispiel „nur Schüler mit langem Schulweg“.'}
+  ]},
+  {id:'merkkasten',phase:3,name:'Merkkasten',min:6,schritte:[
+   {titel:'Dein Merkkasten',text:'Vergleicht eure Urteile zu zweit. Schreibe dann allein.',indikator:3,
+    teile:[{art:'text',merk:true,frage:'So prüfe ich einen Beleg',zeilen:4}],
+    loesung:'Ich lese das Original, suche fehlende Worte und frage, für wen der Beleg gilt.'}
+  ]},
+  {id:'abschluss',phase:3,name:'Abschluss',min:4,abschluss:true,schritte:[
+   {titel:'Ein neuer Beleg',text:'Arbeite allein. Du hast einen Versuch.',indikator:3,
+    material:[{art:'text',titel:'Aus einem Kommentar',text:'Handys gehören in jede Unterrichtsstunde. Auch Lehrer Brandt sagt: „Handys helfen beim Lernen.“'},{art:'zitat',wer:'Original von Lehrer Brandt',text:'„Handys helfen beim Lernen, solange ich die Aufgabe vorgebe. Sonst lenken sie ab.“'}],
+    teile:[
+     {art:'auswahl',frage:'Trägt das Zitat die These?',optionen:[
+      {text:'Ja, es ist wörtlich.',hinweis:'Die Worte stimmen, aber ein Teil fehlt.'},
+      {text:'Nein, eine Einschränkung fehlt.',richtig:true},
+      {text:'Nein, Lehrer Brandt ist gegen Handys.',hinweis:'Er sieht auch einen Nutzen.'}]},
+     {art:'text',frage:'Begründe mit einer Textstelle.',zeilen:2}],
+    loesung:'Das Zitat trägt die These nicht. Im Original steht „solange ich die Aufgabe vorgebe“.'}
+  ]}
+ ],
+ woerter:[['These','Die Behauptung, von der ein Text überzeugen will.'],['Beleg','Etwas Nachprüfbares, das eine These stützt, zum Beispiel eine Zahl oder ein Zitat.'],['tragen','Ein Beleg trägt eine These, wenn sie aus ihm folgt.']],
+ zusatz:{lernblatt:true,lehrkraft:true},
+ aussehen:{karte:'wald',haupt:'#16233a',akzent:'#c2410c'}
+};
+// ===== INHALT ENDE =====
+</script>
+<!-- Ab hier fester Teil der Vorlage -->
+<style>
+:root{--haupt:#16233a;--akzent:#c2410c;--ink:#132033;--leise:#4d5a6b;--rand:#cfd7e2;--grund:#eef2f7;--gold:#f2b705}
+*{box-sizing:border-box}
+html{scroll-padding:70px 0 90px}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--grund);overflow-wrap:break-word;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3,p,fieldset,figure,blockquote{margin:0;padding:0;border:0;min-width:0}
+h1{font-size:clamp(25px,3.4vw,34px);line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin-top:22px}h3{font-size:18px;margin-top:18px}
+button,input,textarea{font:inherit;color:inherit}
+button,.neben{cursor:pointer;border:0;background:none;min-height:44px;padding:8px 14px;border-radius:12px;font-weight:700;text-decoration:none;display:inline-block}
+button:hover{background:#e3e9f1}
+:focus-visible,:focus-visible+span{outline:3px solid #2f7fd0;outline-offset:2px}
+main:focus{outline:0}
+[hidden]{display:none!important}
+.haupt{background:var(--akzent);color:#fff;padding-inline:22px}.haupt:hover{background:var(--akzent);filter:brightness(.88)}
+.neben{background:#fff4d1;color:#5a3d12}.neben:hover{background:#ffe9a8}
+.verweis{text-decoration:underline;font-weight:600;padding-inline:4px}
+.klein{font-size:15px;color:var(--leise)}
+header{position:sticky;top:0;z-index:5;background:var(--haupt);color:#fff}
+header>div{max-width:1120px;margin:auto;padding:4px 16px;display:flex;align-items:center;gap:4px;min-height:54px}
+header b{margin-right:auto;line-height:1.2}
+header button{padding:8px 11px}header button:hover,header [aria-current=true]{background:#ffffff26}
+.balken{background:#fff1ea;color:#7a2a08;padding:10px 16px;text-align:center}
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.blatt{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 2px 10px #14202e17}
+.blatt>*+p,.blatt>*+.teil,.blatt>button,.knoepfe{margin-top:14px}
+.schmal{max-width:760px;margin:auto}
+.start{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.ende{text-align:center;margin-top:16px}
+.phasen{list-style:none;margin:20px 0 0;padding:0}
+.phasen li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #e3e9f1}
+.phasen .jetzt{background:#fff4d1;border-radius:10px}
+.land{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #14202e17}
+.land svg{position:absolute;inset:0;width:100%;height:100%}
+.rand,.pfad{fill:none;stroke-linecap:round}.rand{stroke:#6b4a2f;stroke-width:20}.pfad{stroke:#fdf0cf;stroke-width:15}
+.pin,.pin:hover{position:absolute;transform:translate(-50%,-26px);display:grid;justify-items:center;gap:3px;padding:0;background:none;max-width:31%;width:max-content;line-height:1.2}
+.pin i{font-style:normal;font-size:19px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#fff;border:4px solid #fff;box-shadow:0 3px 0 #6b4a2f}
+.pin:hover i{filter:brightness(.94)}
+.pin span{background:#fff;border-radius:10px;padding:3px 9px;font-size:15px;box-shadow:0 1px 3px #14202e40;overflow-wrap:anywhere;hyphens:auto}
+.pin small{display:block;font-size:13px;font-weight:600;color:var(--leise)}
+.pin.dran i{background:var(--gold)}.pin.vor i{box-shadow:0 0 0 4px var(--gold)}
+.pin.fertig i{background:#125b34;color:#fff}.pin.fremd i{background:#dfe5ec;color:var(--leise)}
+.wege{display:grid;gap:10px;margin-top:12px}
+.weg{text-align:left;border:2px solid var(--rand);background:#fff;padding:12px 16px}
+.weg span{display:block;font-weight:400}.weg.vor{border-color:var(--gold);background:#fffaea}
+.weg em{font-style:normal;background:var(--gold);color:#241a00;border-radius:99px;padding:1px 10px;font-size:14px;margin-left:6px}
+.ergebnis{list-style:none;margin:14px 0 0;padding:0}.ergebnis li{padding:7px 0;border-bottom:1px solid #e3e9f1}
+.kopfzeile{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:0 4px 12px}
+.kopfzeile small{display:block;color:var(--leise);font-size:14px}
+.punkte{display:flex;gap:4px}
+.punkte button{min-width:44px;padding:0;border-radius:50%;background:#fff;border:2px solid var(--rand)}
+.punkte .fertig{background:#e2f4e9;border-color:#125b34;color:#125b34}.punkte .jetzt{outline:3px solid var(--akzent)}
+.buch.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.buch:not(.zwei){max-width:760px;margin:auto}
+.material{position:sticky;top:72px}.material>*+*{margin-top:14px}.material h2:first-child{margin-top:0}.material h2+p{margin-top:6px}
+blockquote{background:#edf3fa;border-radius:4px 14px 14px;padding:11px 15px}blockquote b:first-child{display:block;font-size:15px;color:#17607a}
+.karte{background:var(--haupt);color:#f3f6fb;border-radius:16px;padding:15px 17px}.karte>b{color:#ffd56a}.karte p{margin-top:4px}
+.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+.werte div{background:#ffffff1c;border-radius:10px;padding:8px 11px;font-weight:700}.werte small{display:block;font-weight:400}
+.karte .urteil{display:inline-block;margin-top:12px;background:#fff;color:var(--ink);border-radius:10px;padding:5px 11px;font-weight:700}
+.roll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:8px}
+th,td{border:1px solid #becddd;padding:7px 10px;text-align:left;vertical-align:top}th{background:#e8f0f8}caption{text-align:left;color:var(--leise);font-size:15px}
+figure svg,figure img{display:block;max-width:100%;height:auto;margin:auto}figcaption{font-size:15px;color:var(--leise)}
+.auftrag{font-size:18px}
+.teil{display:block}.teil>label:first-child,.frage,legend{font-weight:700;padding:0;margin-bottom:6px}
+.teil>label:first-child{display:block}
+input.zahl,textarea{border:2px solid #93a3b8;border-radius:11px;background:#fff;padding:9px 12px}
+textarea{display:block;width:100%;resize:vertical;field-sizing:content;min-height:84px}
+.zeile{display:flex;align-items:center;gap:8px}.zahl{width:140px;font-size:19px;min-height:48px}
+.falsch input.zahl{border-color:var(--akzent)}
+.papier{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--haupt);flex:none}
+.optionen label{display:flex;gap:11px;align-items:center;min-height:48px;padding:8px 14px;border:2px solid var(--rand);border-radius:12px;margin-top:8px;cursor:pointer}
+.optionen label:has(:checked){border-color:#17607a;background:#e8f4fc}
+.wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.wahl legend{margin-bottom:6px}
+.wahl input,.saetze input{position:absolute;opacity:0;width:1px;height:1px}.wahl label,.saetze label{position:relative;cursor:pointer}
+.wahl span{display:grid;place-items:center;min-height:44px;padding:4px 16px;border:2px solid #93a3b8;border-radius:99px;font-weight:650}
+.wahl :checked+span{background:#17607a;border-color:#17607a;color:#fff}
+.karteziel{border-top:1px solid #e3e9f1;padding-top:12px}.karteziel legend{float:left;width:100%;font-weight:500}
+.saetze{line-height:2.1}.saetze legend,.saetze .klein{line-height:1.4}
+.saetze span{border-bottom:2px dashed #93a3b8;padding:3px 2px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.saetze label:hover span{background:#eef3f9}.saetze :checked+span{background:#ffe08a;border-bottom:2px solid #8a5a00;font-weight:650}
+:disabled+span{cursor:default}
+.gut,.tipp,.hilfe,.rolle:not(:empty){border-radius:12px;padding:10px 15px;margin-top:12px!important}
+.gut{background:#e2f4e9;color:#0f4d2c}.tipp{background:#fff1ea;color:#7a2a08}.hilfe,.rolle{background:#fff4d1;color:#4f3510}
+.quizkarte{background:var(--haupt);color:#fff;border-radius:16px;padding:24px 20px;font-size:20px;text-align:center;margin:8px 0}
+#fuss{position:sticky;bottom:0;z-index:4}
+#fuss>div{background:#fffffff5;border-top:1px solid var(--rand);padding:8px max(16px,calc((100vw - 1088px)/2)) calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap}
+#fuss .haupt{margin-left:auto;min-width:120px}
+.blatt>:first-child{margin-top:0}.lehr h1{margin-top:18px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+dialog{border:0;border-radius:18px;padding:24px;width:min(560px,calc(100vw - 28px));color:var(--ink)}dialog::backdrop{background:#0b1524a8}
+dialog h2{margin-top:0}dt{font-weight:750;margin-top:12px}dd{margin:0 0 4px}
+.feld{border:1.5px solid #becddd;border-radius:12px;padding:10px 14px;margin-top:10px;break-inside:avoid}.merk{border:3px solid var(--gold)}
+.wert{white-space:pre-wrap}.linien{padding-bottom:10px}.linien i{display:block;height:2.1em;border-bottom:1px solid #93a3b8}
+.name{border-bottom:1px solid #93a3b8;max-width:340px;margin-top:16px}
+.uhr{background:var(--haupt);color:#fff;border-radius:16px;padding:16px 20px;margin-top:16px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center}
+.uhr>div:first-child b{font-size:22px;display:block}.uhr strong{font-size:44px;font-variant-numeric:tabular-nums}.uhr .drueber{color:#ffb38a;font-size:30px}.uhr .knoepfe{grid-column:1/-1}
+.uhr.gross{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;align-content:center;padding:6vw;font-size:clamp(22px,3.4vw,46px)}
+.uhr.gross>div:first-child b{font-size:1.5em}.uhr.gross strong{font-size:3em}.uhr.gross .knoepfe{font-size:17px}
+.plan{min-width:640px}
+@media(max-width:820px){
+ .start,.buch.zwei{grid-template-columns:minmax(0,1fr)}.start .blatt{order:-1}.material{position:static}
+ body{font-size:16px}main{padding:12px 10px 30px}.blatt{padding:16px}
+ .uhr{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ header>div{padding-inline:10px}header button{padding:8px 7px;font-size:15px}header b{font-size:15px}
+ #fuss>div{padding-inline:10px}#fuss button{padding-inline:11px;font-size:15px}#fuss .haupt{min-width:0;flex:1 0 auto}
+ .pin span{font-size:14px;padding:3px 6px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ header,#fuss,.knoepfe,.balken,.uhr{display:none!important}
+ body{background:#fff;font-size:11pt}main{padding:0;max-width:none}.blatt{box-shadow:none;padding:0;max-width:none}
+ .plan{min-width:0}h2,h3{break-after:avoid}tr{break-inside:avoid}tr:first-child{break-after:avoid}
+}
+@media(prefers-reduced-motion:no-preference){.pin.dran i{animation:puls 2s 3}@keyframes puls{50%{transform:scale(1.1)}}}
+</style>
+<header><div><b id="titel"></b><button id="bKarte" data-tun="karte">Karte</button><button id="bLernblatt" data-tun="lernblatt">Lernblatt</button><button id="bWoerter" data-tun="woerter">Wörter</button></div></header>
+<p class="balken" id="befund" role="alert" hidden></p>
+<p class="balken" id="speicher" hidden>Dieser Browser speichert nichts. Lass die Seite offen, bis du fertig bist.</p>
+<main id="haupt" tabindex="-1"></main>
+<div id="fuss"></div>
+<dialog id="fenster"></dialog>
+<script id="kern">
+'use strict';
+// Prüft einen gefüllten Inhalt. Läuft in der Seite und über pruefe-inhalt.js in Node.
+const TEILARTEN={abstimmung:0,text:0,karten:0,zahl:1,auswahl:1,antippen:1,zuordnen:1};
+const pruefbar=q=>(q.teile||[]).some(t=>TEILARTEN[t.art]);
+const istAufgabe=q=>pruefbar(q)||(q.teile||[]).some(t=>t.art==='text');
+function pruefeInhalt(I,katexDa){
+ const fehler=[],hinweise=[],F=(w,t)=>fehler.push(w+': '+t),H=(w,t)=>hinweise.push(w+': '+t);
+ const text=(w,v)=>typeof v==='string'&&v.trim()?true:(F(w,'fehlt.'),false),liste=v=>Array.isArray(v)?v:[];
+ if(!I||typeof I!=='object')return {fehler:['INHALT fehlt.'],hinweise};
+ for(const k of ['kennung','titel','fach','gruppe','fuerDich','denkfehler'])text(k,I[k]);
+ if(I.kennung&&!/^[a-z0-9-]+$/.test(I.kennung))F('kennung','Nur kleine Buchstaben, Ziffern und Bindestriche verwenden.');
+ if(text('ziel',I.ziel)){
+  if(!I.ziel.startsWith('Die Schüler '))F('ziel','Der Satz beginnt mit „Die Schüler …“.');
+  if((I.ziel.match(/[.!?](\s|$)/g)||[]).length!==1)F('ziel','Es ist genau ein Satz mit Punkt am Ende.');
+ }
+ const ind=liste(I.indikatoren),phasen=liste(I.phasen),wege=liste(I.wege),stationen=liste(I.stationen);
+ if(ind.length<1||ind.length>4)F('indikatoren','Es sind ein bis vier.');
+ ind.forEach((x,i)=>{text('indikatoren '+(i+1)+' text',x?.text);text('indikatoren '+(i+1)+' erkennbar',x?.erkennbar)});
+ if(!phasen.length)F('phasen','fehlen.');
+ phasen.forEach((p,i)=>{for(const k of ['name','schueler','lehrkraft','material'])text('phasen '+(i+1)+' '+k,p[k]);if(!(p.min>0))F('phasen '+(i+1),'min fehlt.')});
+ const summe=phasen.reduce((s,p)=>s+(p.min||0),0);
+ if(summe!==I.zeit)F('zeit','Die Phasen ergeben '+summe+' Minuten, angegeben sind '+I.zeit+'.');
+ if(!liste(I.zeitnot).length)F('zeitnot','Nenne, was zuerst wegfällt.');
+ wege.forEach((w,i)=>{for(const k of ['id','name','fuer'])text('wege '+(i+1)+' '+k,w[k])});
+ if(!stationen.length)F('stationen','fehlen.');
+ const ids=new Set(),jeInd=ind.map(()=>0),jeWeg={};let denk=0;
+ stationen.forEach((s,n)=>{
+  const w='Station '+(s.id||n+1);
+  if(!/^[a-z0-9-]+$/.test(s.id||''))F(w,'id fehlt oder enthält andere Zeichen als kleine Buchstaben, Ziffern und Bindestriche.');
+  if(ids.has(s.id))F(w,'Die id kommt doppelt vor.');ids.add(s.id);
+  text(w+' name',s.name);if(!phasen[s.phase])F(w,'phase '+s.phase+' gibt es nicht. Gezählt wird ab 0.');
+  if(s.weg&&!wege.some(x=>x.id===s.weg))F(w,'Den Weg '+s.weg+' gibt es nicht.');
+  if(!liste(s.schritte).length)F(w,'schritte fehlen.');
+  liste(s.schritte).forEach((q,i)=>{
+   const v=w+' Schritt '+(i+1);text(v+' titel',q.titel);
+   if(!q.text&&!liste(q.teile).length&&!liste(q.material).length)F(v,'ist leer.');
+   if(q.denkfehler)denk++;
+   if(istAufgabe(q)){
+    if(!(Number.isInteger(q.indikator)&&ind[q.indikator-1]))F(v,'indikator fehlt. Gezählt wird ab 1.');
+    else{jeInd[q.indikator-1]++;if(s.weg)(jeWeg[s.weg]??=new Set()).add(q.indikator)}
+    text(v+' loesung',q.loesung);
+    if(pruefbar(q)&&!s.check&&!s.abschluss&&!liste(q.hilfe).length)H(v,'hat keine Hilfe.');
+   }
+   if((s.check||s.abschluss)&&q.hilfe)F(v,'Hier ist keine Hilfe vorgesehen.');
+   if(q.hilfe&&(!Array.isArray(q.hilfe)||q.hilfe.length>3))F(v,'hilfe ist eine Liste mit höchstens drei Texten.');
+   liste(q.rollen).forEach((r,j)=>{text(v+' Rolle '+(j+1)+' name',r.name);text(v+' Rolle '+(j+1)+' auftrag',r.auftrag)});
+   liste(q.material).forEach((m,j)=>{
+    const a=v+' Material '+(j+1);
+    if(!['text','zitat','karte','tabelle','bild'].includes(m.art))F(a,'Die Art '+m.art+' gibt es nicht.');
+    if(m.art==='bild'){text(a+' alt',m.alt);if(!m.svg&&!/^data:image\//.test(m.daten||''))F(a,'braucht svg oder daten mit data:image.')}
+    if(m.art==='tabelle'&&liste(m.zeilen).some(z=>z.length!==liste(m.kopf).length))F(a,'Eine Zeile hat nicht so viele Zellen wie der Kopf.');
+   });
+   liste(q.teile).forEach((t,j)=>{
+    const a=v+' Teil '+(j+1);
+    if(!(t.art in TEILARTEN))return F(a,'Die Art '+t.art+' gibt es nicht.');
+    if(t.art!=='karten')text(a+' frage',t.frage);
+    if(t.art==='abstimmung'&&liste(t.optionen).length<2)F(a,'braucht mindestens zwei Optionen.');
+    if(t.art==='karten'&&!liste(t.karten).length)F(a,'karten fehlen.');
+    if(t.art==='zahl'){
+     if(typeof t.wert!=='number'||!isFinite(t.wert))F(a,'wert ist keine Zahl.');
+     if(!liste(t.fehler).length)H(a,'nennt keine typische falsche Zahl.');
+     liste(t.fehler).forEach(([z,h])=>{if(Math.abs(z-t.wert)<=(t.toleranz||0))F(a,'Die falsche Zahl '+z+' gilt als richtig.');text(a+' Hinweis zu '+z,h)});
+    }
+    if(t.art==='auswahl'||t.art==='antippen'){
+     const o=liste(t.art==='auswahl'?t.optionen:t.saetze),r=o.filter(x=>x.richtig).length;
+     if(o.length<2)F(a,'braucht mindestens zwei Einträge.');
+     if(!r)F(a,'Kein Eintrag ist richtig.');
+     if(t.art==='auswahl'&&!t.mehrere&&r>1)F(a,'Mehrere Einträge sind richtig. Setze mehrere:true.');
+     if(r===o.length)H(a,'Alle Einträge sind richtig.');
+     o.forEach((x,k)=>{text(a+' Eintrag '+(k+1),x.text);if(!x.richtig&&!x.hinweis)H(a+' Eintrag '+(k+1),'hat keinen Hinweis zum Fehler.')});
+    }
+    if(t.art==='zuordnen'){
+     if(liste(t.ziele).length<2)F(a,'braucht mindestens zwei Ziele.');
+     if(!liste(t.karten).length)F(a,'karten fehlen.');
+     liste(t.karten).forEach((k,m)=>{text(a+' Karte '+(m+1),k.text);if(!liste(t.ziele)[k.ziel])F(a+' Karte '+(m+1),'ziel '+k.ziel+' gibt es nicht. Gezählt wird ab 0.')});
+    }
+   });
+  });
+ });
+ jeInd.forEach((n,i)=>{if(!n)F('indikatoren '+(i+1),'Keine Aufgabe gehört dazu.')});
+ if(!denk)F('denkfehler','Kein Schritt trägt denkfehler:true.');
+ const ab=stationen.filter(s=>s.abschluss);
+ if(ab.length!==1||!stationen.at(-1)?.abschluss)F('abschluss','Genau die letzte Station trägt abschluss:true.');
+ else if(!ab[0].schritte?.some(istAufgabe))F('abschluss','Hier fehlt eine Aufgabe.');
+ const alle=new Set(Object.values(jeWeg).flatMap(x=>[...x]));
+ wege.forEach(w=>{if(!jeWeg[w.id])F('Weg '+w.id,'hat keine Aufgabe.');else for(const i of alle)if(!jeWeg[w.id].has(i))H('Weg '+w.id,'hat keine Aufgabe zu Indikator '+i+'. Andere Wege haben eine.')});
+ if(wege.length&&!stationen.some(s=>s.check))H('wege','Ohne Station mit check:true gibt es keinen Vorschlag für einen Weg.');
+ phasen.forEach((p,i)=>{
+  const dazu=stationen.filter(s=>s.phase===i);
+  if(!dazu.length)H('phasen '+(i+1),'Keine Station gehört dazu.');
+  if(dazu.filter(s=>!s.weg).reduce((x,s)=>x+(s.min||0),0)>p.min)F('phasen '+(i+1),'Die Stationen brauchen mehr als '+p.min+' Minuten.');
+ });
+ if(I.zeit<=45&&ab[0]&&!(ab[0].min<=4))H('abschluss','In einer Einzelstunde dauert er höchstens 4 Minuten. Trage min ein.');
+ for(const k of ['haupt','akzent']){const c=I.aussehen?.[k];if(c&&!/^#[0-9a-f]{6}$/i.test(c))F('aussehen '+k,'Schreibe die Farbe wie #16233a.');else if(c&&kontrast(c)<4.5)F('aussehen '+k,'Weiße Schrift ist darauf schlecht lesbar. Nimm eine dunklere Farbe.')}
+ // Alle Texte: kein HTML, vollständige Formeln.
+ let formeln=0;
+ (function lauf(v,w){
+  if(typeof v==='string'){
+   if(w.endsWith('.svg')||w.endsWith('.daten')){if(/<script|\son\w+=|javascript:/i.test(v))F(w,'Skripte sind im Bild nicht erlaubt.');return}
+   if(/<\/?[a-z][^>]*>/i.test(v))F(w,'HTML erscheint als Text. Nutze **fett** und einen Zeilenumbruch mit \\n.');
+   if(/[\f\v\x08\t\r]/.test(v))F(w,'Ein Rückstrich ist verloren gegangen. Schreibe in Formeln \\\\frac mit zwei Rückstrichen.');
+   const d=v.split('$');if(d.length%2===0)F(w,'Ein Dollarzeichen ohne Partner. Formeln stehen zwischen zwei Dollarzeichen.');
+   d.forEach((f,i)=>{if(i%2===0||d.length%2===0)return;formeln++;if(/(^|[^\\a-z])(cdot|frac|sqrt|approx|times|text|leq?|geq?)(?![a-z])/i.test(f))F(w,'In „'+f+'“ fehlt ein Rückstrich. Schreibe zum Beispiel \\\\cdot.');
+    if(katexDa)try{katexDa.renderToString(f,{throwOnError:true})}catch(e){F(w,'Die Formel „'+f+'“ hat einen Fehler.')}});
+  }else if(v&&typeof v==='object')for(const k in v)lauf(v[k],w+(w?'.':'')+k)
+ })(I,'');
+ if(formeln&&!katexDa)F('Formeln','Dieser Vorlage fehlt der Formelsatz. Nimm vorlage-formeln.html.');
+ if(!formeln&&katexDa)H('Formeln','Der Inhalt hat keine Formeln. vorlage.html ist kleiner.');
+ return {fehler,hinweise}
+}
+// Kontrast zu weißer Schrift nach WCAG.
+function kontrast(c){const [r,g,b]=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return 1.05/(.2126*r+.7152*g+.0722*b+.05)}
+// Steuerung der Vorlage. Kennt kein Fach. Alles Inhaltliche steht oben im Block INHALT.
+const $=id=>document.getElementById(id),I=INHALT;
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const formel=f=>window.katex?katex.renderToString(f.replace(/(\d),(\d)/g,'$1{,}$2'),{throwOnError:false,output:'html'}):'<i>'+esc(f)+'</i>';
+const satz=t=>String(t??'').split('$').map((x,i)=>i%2?formel(x):esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/(\d) (?=[€%])/g,'$1&nbsp;')).join('');
+const zahlText=x=>String(x).replace('.',',').replace('-','−');
+const knopf=(t,tun,art='',mehr='')=>'<button class="'+art+'" data-tun="'+tun+'" '+mehr+'>'+t+'</button>';
+const STATIONEN=I.stationen||[],WEGE=I.wege||[],ZUSATZ=I.zusatz||{};
+
+// ---------- Speicher ----------
+// Zwei Kopien: localStorage und IndexedDB. Als Datei geöffnet liefert localStorage beim Neuladen manchmal nichts.
+const bauplan=JSON.stringify(STATIONEN.map(s=>[s.id,(s.schritte||[]).map(q=>(q.teile||[]).map(t=>t.art+(t.optionen||t.saetze||t.karten||[]).length))]));
+let quer=0;for(const c of bauplan)quer=(quer*31+c.charCodeAt(0))|0;
+const SCHLUESSEL='sol.'+I.kennung+'.'+(quer>>>0).toString(36);
+const neu=()=>({v:1,t:0,weg:null,a:{},fertig:{},ort:null});
+let S=neu(),beruehrt=false,db=null,lokal=true;
+const gueltig=r=>r&&r.v===1&&r.a?Object.assign(neu(),r):null;
+try{S=gueltig(JSON.parse(localStorage.getItem(SCHLUESSEL)))||S;localStorage.setItem(SCHLUESSEL+'.test','1');localStorage.removeItem(SCHLUESSEL+'.test')}catch{lokal=false}
+const dbBereit=new Promise(ok=>{
+ try{const q=indexedDB.open('sol',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(db=q.result);q.onerror=q.onblocked=()=>ok(null);setTimeout(()=>ok(db),1500)}catch{ok(null)}
+});
+function schreibDb(){try{db?.transaction('s','readwrite').objectStore('s').put(JSON.stringify(S),SCHLUESSEL)}catch{db=null}}
+function sichere(){
+ beruehrt=true;S.t=Date.now();
+ try{localStorage.setItem(SCHLUESSEL,JSON.stringify(S));lokal=true}catch{lokal=false}
+ schreibDb();zeigeSpeicher()
+}
+function zeigeSpeicher(){$('speicher').hidden=lokal||!!db}
+dbBereit.then(d=>{
+ zeigeSpeicher();if(!d)return;
+ try{const q=d.transaction('s').objectStore('s').get(SCHLUESSEL);q.onsuccess=()=>{let r=null;try{r=gueltig(JSON.parse(q.result))}catch{}
+  if(beruehrt)schreibDb();else if(r&&r.t>S.t){S=r;zeige()}else if(S.t)schreibDb()}}catch{}
+});
+
+// ---------- Zustand ----------
+const station=id=>STATIONEN.find(s=>s.id===id);
+const schl=(s,i)=>s.id+'.'+i;
+const akte=k=>S.a[k]??={w:{},n:0,hilfe:0};
+const lies=k=>S.a[k]||{w:{},n:0,hilfe:0};
+function erledigt(s,i){
+ const q=s.schritte[i],a=lies(schl(s,i));
+ if(pruefbar(q)||s.abschluss&&istAufgabe(q))return !!(a.ok||a.zu);
+ return (q.teile||[]).every((t,j)=>t.art==='karten'||(a.w[j]??'')!==''||a.w['p'+j])
+}
+const offen=s=>s.schritte.some((q,i)=>!erledigt(s,i));
+const meinWeg=()=>STATIONEN.filter(s=>!s.weg||s.weg===S.weg);
+const naechste=()=>meinWeg().find(s=>!S.fertig[s.id]);
+const brauchtWeg=()=>{const n=STATIONEN.find(s=>!S.fertig[s.id]&&!(s.weg&&S.weg&&s.weg!==S.weg));return !S.weg&&!!n?.weg};
+// Vorschlag nach dem Selbstcheck: Ein Punkt zählt nur, wenn die Antwort stimmt und der Schüler sich nicht unsicher war.
+function vorschlag(){
+ const c=STATIONEN.find(s=>s.check);if(!c||!WEGE.length||!S.fertig[c.id])return null;
+ const punkte=c.schritte.filter((q,i)=>{const a=lies(schl(c,i));return a.ok&&a.sicher>0}).length;
+ return WEGE[Math.min(WEGE.length-1,Math.floor(punkte/(c.schritte.length+1)*WEGE.length))]
+}
+
+// ---------- Navigation ----------
+let sicht='karte',wurzel=document.documentElement;
+function geh(id,i=0){S.ort=[id,i];const s=station(id);if(s.weg)S.weg=s.weg;sichere();sicht='station';zeige(true)}
+const ohneAnker=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
+function zurKarte(){ohneAnker();sicht='karte';zeige(true)}
+function weiter(){
+ const [id,i]=S.ort,s=station(id),letzte=i>=s.schritte.length-1;
+ if(!letzte)return geh(id,i+1);
+ S.fertig[id]=true;sichere();
+ if(s.check&&WEGE.length){sicht='vorschlag';return zeige(true)}
+ zurKarte()
+}
+function zurueck(){const [id,i]=S.ort;i?geh(id,i-1):zurKarte()}
+function zeige(oben){
+ const h=location.hash.slice(1);
+ document.body.classList.toggle('lk',h==='lehrkraft');
+ const seite=h==='lehrkraft'&&ZUSATZ.lehrkraft!==false?lehrkraft:h==='pruefung'?pruefseite:{karte:karte,station:stationsseite,vorschlag:vorschlagsseite,lernblatt:lernblatt}[sicht];
+ $('haupt').innerHTML=seite();$('fuss').innerHTML=seite===stationsseite?leiste():'';
+ $('bLernblatt').hidden=ZUSATZ.lernblatt===false;$('bWoerter').hidden=!(I.woerter||[]).length;
+ $('bKarte').setAttribute('aria-current',seite===karte);$('bLernblatt').setAttribute('aria-current',seite===lernblatt);
+ if(seite===karte)maleKarte();
+ if(oben){scrollTo(0,0);$('haupt').focus({preventScroll:true})}
+}
+
+// ---------- Landkarte ----------
+const LAND={
+ wald:['#d8ecbb','#c6e0a2',(x,y,g)=>'<path d="M'+x+' '+(y-26*g)+'l'+9*g+' '+20*g+'h'+-18*g+'z" fill="#1f6b5f"/><rect x="'+(x-1.5*g)+'" y="'+(y-6*g)+'" width="'+3*g+'" height="'+6*g+'" fill="#7a4a2a"/>'],
+ kueste:['#f7e9c4','#8fd0dc',(x,y,g)=>'<path d="M'+(x-12*g)+' '+(y-6*g)+'h'+24*g+'l'+-5*g+' '+7*g+'h'+-14*g+'z" fill="#8a4b2a"/><path d="M'+x+' '+(y-28*g)+'v'+20*g+'h'+12*g+'z" fill="#fff" stroke="#2c7a90"/>'],
+ berge:['#dfe8f2','#cbd8e6',(x,y,g)=>'<path d="M'+(x-20*g)+' '+y+'l'+20*g+' '+-32*g+'l'+20*g+' '+32*g+'z" fill="#6c83a6"/><path d="M'+(x-7*g)+' '+(y-21*g)+'l'+7*g+' '+-11*g+'l'+7*g+' '+11*g+'l'+-5*g+' '+-3*g+'l'+-3*g+' '+4*g+'z" fill="#fff"/>'],
+ stadt:['#ece8dd','#dcd6c6',(x,y,g)=>'<rect x="'+(x-9*g)+'" y="'+(y-24*g)+'" width="'+18*g+'" height="'+24*g+'" fill="#b5654a"/><path d="M'+(x-12*g)+' '+(y-24*g)+'l'+12*g+' '+-11*g+'l'+12*g+' '+11*g+'z" fill="#6b3b2c"/><path d="M'+(x-5*g)+' '+(y-19*g)+'h'+4*g+'v'+5*g+'h'+-4*g+'zM'+(x+2*g)+' '+(y-19*g)+'h'+4*g+'v'+5*g+'h'+-4*g+'z" fill="#ffe9a8"/>']
+};
+function karte(){
+ const n=naechste(),wahl=brauchtWeg(),v=vorschlag(),fertig=!n&&!wahl;
+ const ziel=S.ort&&!S.fertig[S.ort[0]]?S.ort:n&&[n.id,0],nr=wahl?STATIONEN.find(s=>s.weg).phase:ziel?station(ziel[0]).phase:null;
+ return '<div class="start"><div class="land" id="land"></div><section class="blatt"><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+'</p><h1>'+esc(I.titel)+'</h1><p>'+satz(I.fuerDich)+'</p>'
+  +(fertig?'<p class="gut">Du hast alle Stationen bearbeitet.'+(ZUSATZ.lernblatt===false?'':' Dein Lernblatt zeigt, was du geschrieben hast.')+'</p>':wahl?'<h2>Wähle deinen Weg</h2>'+wegwahl(v):knopf(S.ort?'Weiter mit '+esc(station(ziel[0]).name):'Los geht’s','weiterlernen','haupt'))
+  +'<ol class="phasen">'+I.phasen.map((p,i)=>'<li'+(i===nr?' class="jetzt"':'')+'><b>'+esc(p.name)+'</b><span>'+p.min+' min</span></li>').join('')+'</ol></section></div>'
+  +'<p class="klein ende">Deine Einträge bleiben in diesem Browser. '+knopf('Alles löschen','loeschen','verweis')+'</p>'
+}
+const wegwahl=v=>'<div class="wege">'+WEGE.map(w=>knopf('<b>'+esc(w.name)+'</b>'+(v===w?' <em>Vorschlag</em>':'')+'<span>'+satz(w.fuer)+'</span>','weg','weg'+(v===w?' vor':''),'data-w="'+esc(w.id)+'"')).join('')+'</div>';
+function maleKarte(){
+ const box=$('land'),b=Math.max(280,box.clientWidth),R=112,knoten=[],kanten=[];let front=[],reihe=0,i=0,links=true;
+ while(i<STATIONEN.length){
+  if(!STATIONEN[i].weg){const k={s:STATIONEN[i],x:(links?.3:.7)*b,y:54+reihe*R,nr:0};links=!links;front.forEach(f=>kanten.push([f,k]));front=[k];knoten.push(k);reihe++;i++;continue}
+  const block=[];while(STATIONEN[i]?.weg)block.push(STATIONEN[i++]);
+  let tief=0;const enden=[];
+  const da=WEGE.filter(w=>block.some(s=>s.weg===w.id));
+  da.forEach((w,n)=>{let vor=front;block.filter(s=>s.weg===w.id).forEach((s,t)=>{const k={s,x:(n+.5)*b/da.length,y:54+(reihe+t)*R};vor.forEach(f=>kanten.push([f,k]));vor=[k];knoten.push(k);tief=Math.max(tief,t+1)});enden.push(...vor)});
+  front=enden;reihe+=tief
+ }
+ const h=reihe*R+20,[grund,fleck,deko]=LAND[I.aussehen?.karte]||LAND.wald,v=vorschlag(),dran=brauchtWeg()?null:naechste();
+ let bild='<rect width="'+b+'" height="'+h+'" fill="'+grund+'"/>';
+ for(let k=0;k<9;k++)bild+='<ellipse cx="'+k*197%b+'" cy="'+(k*131+30)%h+'" rx="'+(60+k%3*30)+'" ry="34" fill="'+fleck+'"/>';
+ for(let k=0;k<b*h/5200;k++){const x=16+k*149%(b-32),y=34+k*83%(h-40);if(!knoten.some(n=>Math.abs(n.x-x)<78&&y>n.y-40&&y<n.y+82))bild+=deko(x,y,.8+k%4*.16)}
+ const d=kanten.map(([p,q])=>'M'+p.x+' '+p.y+'C'+p.x+' '+(p.y+q.y)/2+' '+q.x+' '+(p.y+q.y)/2+' '+q.x+' '+q.y).join('');
+ let nr=0;
+ box.style.height=h+'px';
+ box.innerHTML='<svg viewBox="0 0 '+b+' '+h+'" aria-hidden="true">'+bild+'<path d="'+d+'" class="rand"/><path d="'+d+'" class="pfad"/></svg>'
+  +STATIONEN.map(s=>{
+   const k=knoten.find(x=>x.s===s),f=S.fertig[s.id],o=f&&offen(s),fremd=s.weg&&S.weg&&s.weg!==S.weg,z=s.weg?esc(s.weg):++nr;
+   const lage=f?(o?'noch offen':'bearbeitet'):s===dran?'als Nächstes':'';
+   return '<button class="pin'+(f&&!o?' fertig':'')+(s===dran?' dran':'')+(fremd?' fremd':'')+(v&&s.weg===v.id&&!S.weg?' vor':'')+'" style="left:'+k.x+'px;top:'+k.y+'px" data-tun="station" data-s="'+esc(s.id)+'"><i>'+(f?(o?'↺':'✓'):z)+'</i><span>'+esc(s.name)+(lage?'<small>'+lage+'</small>':'')+'</span></button>'
+  }).join('')
+}
+function vorschlagsseite(){
+ const c=STATIONEN.find(s=>s.check),v=vorschlag();
+ return '<section class="blatt schmal"><h1>Dein Vorschlag</h1><ul class="ergebnis">'+c.schritte.map((q,i)=>{const a=lies(schl(c,i));return '<li><b>'+satz(q.titel)+'</b> '+(a.ok?'richtig':a.zu?'noch nicht richtig':'nicht bearbeitet')+(a.sicher!=null?', '+SICHER[a.sicher].toLowerCase():'')+'</li>'}).join('')+'</ul><p>Du entscheidest selbst. Alle Wege führen zum selben Ziel.</p>'+wegwahl(v)+'</section>'
+}
+
+// ---------- Station ----------
+const SICHER=['Unsicher','Etwas sicher','Sicher'];
+function stationsseite(){
+ const [id,i]=S.ort||[],s=station(id);if(!s?.schritte[i]){S.ort=null;sicht='karte';setTimeout(zeige);return ''}
+ const q=s.schritte[i],a=lies(schl(s,i)),p=I.phasen[s.phase],zu=a.ok||a.zu,links=(q.material||[]).length>0;
+ const punkte=s.schritte.length>1?'<nav class="punkte" aria-label="Schritte">'+s.schritte.map((x,j)=>knopf(j+1,'schritt',(j===i?'jetzt ':'')+(erledigt(s,j)?'fertig':''),'data-i="'+j+'" aria-label="Schritt '+(j+1)+(erledigt(s,j)?', bearbeitet':'')+'"'+(j===i?' aria-current="step"':''))).join('')+'</nav>':'';
+ let r='<h1>'+satz(q.titel)+'</h1>'+(q.text?'<p class="auftrag">'+satz(q.text)+'</p>':'');
+ if(q.rollen)r+='<fieldset class="wahl"><legend>Deine Rolle</legend>'+q.rollen.map((x,j)=>'<label><input type="radio" name="rolle" data-feld="rolle" value="'+j+'"'+(a.w.rolle===j?' checked':'')+'><span>'+esc(x.name)+'</span></label>').join('')+'</fieldset><p class="rolle" id="rolle">'+(q.rollen[a.w.rolle]?satz(q.rollen[a.w.rolle].auftrag):'')+'</p>';
+ if(s.check)r+='<fieldset class="wahl"><legend>Wie sicher bist du vor dieser Aufgabe?</legend>'+SICHER.map((t,j)=>'<label><input type="radio" name="sicher" data-feld="sicher" value="'+j+'"'+(a.sicher===j?' checked':'')+(zu?' disabled':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>';
+ r+=(q.teile||[]).map((t,j)=>teil(t,j,a,zu,s)).join('');
+ r+='<div id="meldung" role="status">'+(a.m?'<p class="'+(a.ok?'gut':'tipp')+'">'+satz(a.m)+'</p>':'')+'</div>';
+ if(q.loesung&&(zu||a.vergleich))r+='<div class="gut"><b>'+(pruefbar(q)?'Lösung':'So könnte es klingen')+'</b><br>'+satz(q.loesung)+'</div>';
+ if(q.hilfe&&!s.check&&!s.abschluss)r+=q.hilfe.slice(0,a.hilfe).map((h,j)=>'<p class="hilfe"><b>'+['Denkanstoß','Erster Schritt','Ähnlicher Fall'][j]+'</b><br>'+satz(h)+'</p>').join('');
+ return '<div class="kopfzeile"><div><b>'+esc(s.name)+'</b><small>'+esc(p.name)+', '+p.min+' min</small></div>'+punkte+'</div><div class="buch'+(links?' zwei':'')+'">'+(links?'<section class="blatt material">'+q.material.map(material).join('')+'</section>':'')+'<section class="blatt">'+r+'</section></div>'
+}
+function material(m){
+ if(m.art==='zitat')return '<blockquote>'+(m.wer?'<b>'+esc(m.wer)+'</b>':'')+satz(m.text)+'</blockquote>';
+ if(m.art==='karte')return '<div class="karte"><b>'+satz(m.kopf)+'</b><p>'+satz(m.text)+'</p>'+(m.werte?'<div class="werte">'+m.werte.map(([a,b])=>'<div><small>'+satz(a)+'</small>'+satz(b)+'</div>').join('')+'</div>':'')+(m.urteil?'<p class="urteil">'+satz(m.urteil)+'</p>':'')+'</div>';
+ if(m.art==='tabelle')return '<div class="roll"><table>'+(m.titel?'<caption>'+satz(m.titel)+'</caption>':'')+'<tr>'+m.kopf.map(z=>'<th>'+satz(z)+'</th>').join('')+'</tr>'+m.zeilen.map(z=>'<tr>'+z.map(c=>'<td>'+satz(c)+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ if(m.art==='bild')return '<figure role="img" aria-label="'+esc(m.alt)+'">'+(m.svg||'<img src="'+esc(m.daten)+'" alt="">')+(m.unter?'<figcaption>'+satz(m.unter)+'</figcaption>':'')+'</figure>';
+ return (m.titel?'<h2>'+satz(m.titel)+'</h2>':'')+'<p>'+satz(m.text)+'</p>'
+}
+function teil(t,j,a,zu,s){
+ const w=a.w[j],aus=zu?' disabled':'',falsch=a.bad===j&&!zu?' falsch':'',id='t'+j,kopf='<legend>'+satz(t.frage)+'</legend>',d=' data-j="'+j+'"';
+ if(t.art==='zahl')return '<div class="teil'+falsch+'"><label for="'+id+'">'+satz(t.frage)+'</label><div class="zeile"><input id="'+id+'" class="zahl" inputmode="decimal" autocomplete="off" data-feld="zahl"'+d+aus+' value="'+esc(w)+'"><b>'+satz(t.einheit||'')+'</b></div></div>';
+ if(t.art==='text')return '<div class="teil"><label for="'+id+'">'+satz(t.frage)+'</label>'+(t.anfang?'<p class="klein">Satzanfang: „'+satz(t.anfang)+'“</p>':'')+'<textarea id="'+id+'" rows="'+(t.zeilen||3)+'" maxlength="3000" data-feld="text"'+d+(s.abschluss?aus:'')+'>'+esc(w)+'</textarea><label class="papier"><input type="checkbox" data-feld="papier"'+d+(a.w['p'+j]?' checked':'')+(s.abschluss?aus:'')+'> Steht auf meinem Papier</label></div>';
+ if(t.art==='karten'){const k=(w?.i||0)%t.karten.length;return '<div class="teil quiz"><p class="klein">Karte '+(k+1)+' von '+t.karten.length+(t.frage?'. '+satz(t.frage):'')+'</p><p class="quizkarte">'+satz(t.karten[k][0])+'</p>'+(w?.auf?'<p class="gut">'+satz(t.karten[k][1])+'</p>'+knopf('Nächste Karte','quizweiter','neben',d):knopf('Antwort zeigen','quizauf','neben',d))+'</div>'}
+ if(t.art==='zuordnen')return '<div class="teil'+falsch+'"><p class="frage">'+satz(t.frage)+'</p>'+t.karten.map((k,m)=>'<fieldset class="wahl karteziel"><legend>'+satz(k.text)+'</legend>'+t.ziele.map((z,n)=>'<label><input type="radio" name="'+id+'_'+m+'" data-feld="ziel"'+d+' data-m="'+m+'" value="'+n+'"'+(w?.[m]===n?' checked':'')+aus+'><span>'+satz(z)+'</span></label>').join('')+'</fieldset>').join('')+'</div>';
+ const abst=t.art==='abstimmung',tippen=t.art==='antippen',mehr=t.mehrere||tippen,liste=(tippen?t.saetze:t.optionen).map(o=>typeof o==='string'?{text:o}:o);
+ return '<fieldset class="teil '+(abst?'wahl':tippen?'saetze':'optionen')+falsch+'">'+kopf+(tippen?'<p class="klein">Tippe auf die passenden Sätze.</p>':t.mehrere?'<p class="klein">Mehrere Antworten sind möglich.</p>':'')+liste.map((o,m)=>'<label><input type="'+(mehr?'checkbox':'radio')+'" name="'+id+'" data-feld="'+(mehr?'mehrere':'eine')+'"'+d+' value="'+m+'"'+((mehr?(w||[]).includes(m):w===m)?' checked':'')+(abst?'':aus)+'><span>'+satz(o.text)+'</span></label>').join(' ')+'</fieldset>'
+}
+function leiste(){
+ const [id,i]=S.ort,s=station(id),q=s.schritte[i],a=lies(schl(s,i)),zu=a.ok||a.zu,letzte=i===s.schritte.length-1;
+ const muss=pruefbar(q)||s.abschluss&&istAufgabe(q),nurText=!muss&&istAufgabe(q);
+ const w=letzte?'Fertig':'Weiter';
+ return '<div>'+knopf('Karte','karte')+(i?knopf('Zurück','zurueck'):'')
+  +(q.hilfe&&!s.check&&!s.abschluss&&!zu&&a.hilfe<q.hilfe.length?knopf('Hilfe '+(a.hilfe+1)+' von '+q.hilfe.length,'hilfe','neben'):'')
+  +(nurText&&q.loesung&&!a.vergleich?knopf('Vergleichen','vergleichen','neben'):'')
+  +(muss&&!zu&&a.n>=3?knopf('Lösung zeigen','aufgeben','neben'):'')
+  +(muss&&!zu?knopf('Später','weiter')+knopf(s.abschluss?'Abgeben':'Prüfen','pruefen','haupt'):knopf(w,'weiter','haupt'))+'</div>'
+}
+
+// ---------- Prüfen ----------
+// Liest 3,5 und 3.5 und 1.000 und 3/4. Bei 1.250 sind beide Lesarten möglich.
+function zahlen(v){
+ v=String(v??'').replace(/[−–]/g,'-').replace(/\s/g,'').replace(/(€|%|[a-zäöü²³°]+)$/i,'');
+ const b=v.match(/^(-?\d+)\/(\d+)$/);if(b)return +b[2]?[b[1]/b[2]]:[];
+ if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');
+ if(!/^-?(\d+(\.\d+)*|\.\d+)$/.test(v))return [];
+ const r=[+v].filter(x=>!isNaN(x));if(/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(v))r.push(+v.replace(/\./g,''));return r
+}
+// Ergebnis: null heißt noch leer, true heißt richtig, sonst der Hinweis.
+function urteil(t,w){
+ if(t.art==='zahl'){
+  if(!String(w??'').trim())return null;
+  const x=zahlen(w),tol=(t.toleranz||0)+1e-9;if(!x.length)return 'Trage eine Zahl ein, zum Beispiel 12,5.';
+  if(x.some(z=>Math.abs(z-t.wert)<=tol))return true;
+  return (t.fehler||[]).find(([f])=>x.some(z=>Math.abs(z-f)<=tol))?.[1]||'Diese Zahl passt noch nicht. Prüfe deine Rechnung.'
+ }
+ if(t.art==='zuordnen'){
+  if(t.karten.some((k,m)=>w?.[m]==null))return null;
+  const m=t.karten.findIndex((k,m)=>w[m]!==k.ziel);return m<0||(t.karten[m].hinweis||'Schau noch einmal auf „'+t.karten[m].text+'“.')
+ }
+ const o=t.art==='antippen'?t.saetze:t.optionen,wahl=Array.isArray(w)?w:w==null?[]:[w];
+ if(!wahl.length)return null;
+ const f=wahl.find(m=>!o[m].richtig);if(f!=null)return o[f].hinweis||'Das passt noch nicht.';
+ return wahl.length===o.filter(x=>x.richtig).length||(t.fehlt||'Bis hierher richtig. Es fehlt noch etwas.')
+}
+function pruefe(){
+ const [id,i]=S.ort,s=station(id),q=s.schritte[i],a=akte(schl(s,i)),melde=t=>{$('meldung').innerHTML='<p class="tipp">'+t+'</p>';$('meldung').scrollIntoView({block:'nearest'})};
+ if(s.check&&a.sicher==null)return melde('Schätze dich zuerst ein.');
+ const teile=(q.teile||[]).map((t,j)=>TEILARTEN[t.art]?urteil(t,a.w[j]):t.art==='text'&&s.abschluss&&!(a.w[j]||'').trim()&&!a.w['p'+j]?null:true);
+ if(teile.includes(null))return melde('Bearbeite zuerst alle Teile.');
+ const j=teile.findIndex(x=>x!==true);
+ a.n++;a.ok=j<0;a.bad=j<0?undefined:j;
+ a.m=a.ok?(pruefbar(q)?'Richtig.':'Abgegeben.'):teile[j];
+ if(s.check||s.abschluss)a.zu=true;
+ sichere();zeige();$('meldung').scrollIntoView({block:'nearest'});document.querySelector('#fuss .haupt').focus({preventScroll:true})
+}
+
+// ---------- Lernblatt ----------
+const imRahmen=(()=>{try{return self!==top}catch{return true}})();
+function eintraege(leer){
+ return STATIONEN.filter(s=>leer||!s.weg||s.weg===S.weg).map(s=>({s,z:s.schritte.flatMap((q,i)=>(q.teile||[]).map((t,j)=>{
+  const a=lies(schl(s,i));
+  if(t.art==='text')return {f:t.frage,merk:t.merk,w:leer?'':a.w[j]||(a.w['p'+j]?'Steht auf meinem Papier.':''),n:t.zeilen||3};
+  if(t.art==='abstimmung')return {f:t.frage,w:leer?'':t.optionen[a.w[j]]??'',n:1,o:t.optionen};
+ }).filter(Boolean))})).filter(x=>x.z.length)
+}
+function lernblatt(leer=false){
+ return '<section class="blatt schmal druck"><h1>'+esc(I.titel)+'</h1><p class="name">Name:</p><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+'</p>'
+  +eintraege(leer).map(({s,z})=>'<h2>'+esc(s.name)+'</h2>'+z.map(x=>'<div class="feld'+(x.merk?' merk':'')+'"><b>'+satz(x.f)+'</b>'+(x.w?'<p class="wert">'+esc(x.w)+'</p>':leer&&x.o?'<p>'+x.o.map(o=>'☐ '+esc(o)).join(' &nbsp; ')+'</p>':'<div class="linien">'+'<i></i>'.repeat(Math.max(2,x.n))+'</div>')+'</div>').join('')).join('')
+  +(leer?'':'<div class="knoepfe">'+(imRahmen?'<p class="klein">Drucken geht hier nicht. Kopiere deine Texte und füge sie in ein Dokument ein.</p>':knopf('Drucken','drucken','haupt'))+knopf('Texte kopieren','kopieren','neben')+'<span id="kopiert" role="status"></span></div>')+'</section>'
+}
+async function kopiere(){
+ const t=I.titel+'\n\n'+eintraege().map(({s,z})=>s.name+'\n'+z.map(x=>x.f+'\n'+(x.w||'(leer)')).join('\n\n')).join('\n\n');
+ try{await navigator.clipboard.writeText(t);$('kopiert').textContent='Kopiert.'}
+ catch{const f=document.createElement('textarea');f.value=t;f.rows=8;f.setAttribute('aria-label','Deine Texte');$('kopiert').replaceChildren('Markiere den Text und kopiere ihn.',f);f.select()}
+}
+
+// ---------- Lehrkraft ----------
+const uhr={p:0,rest:null,laeuft:null};
+const loesung=t=>t.art==='zahl'?zahlText(t.wert)+(t.einheit?' '+t.einheit:''):t.art==='zuordnen'?t.karten.map(k=>k.text+' → '+t.ziele[k.ziel]).join('\n'):TEILARTEN[t.art]?(t.saetze||t.optionen).filter(o=>o.richtig).map(o=>o.text).join('\n'):'';
+function lehrkraft(){
+ const auf=STATIONEN.flatMap(s=>s.schritte.filter(istAufgabe).map(q=>({s,q})));
+ return '<section class="blatt lehr"><div class="knoepfe"><a class="neben" href="#karte">Zur Schüleransicht</a>'+(imRahmen?'<span class="klein">Zum Drucken die HTML-Datei auf dem eigenen Computer öffnen.</span>':knopf('Plan drucken','drucken','neben')+(ZUSATZ.lernblatt===false?'':knopf('Leeres Lernblatt drucken','leerdruck','neben')))+'</div>'
+  +'<h1>'+esc(I.titel)+'</h1><p class="klein">'+esc(I.fach)+', '+esc(I.gruppe)+', '+I.zeit+' Minuten. Diese Seite zeigt alle Lösungen.</p>'
+  +'<div class="uhr" id="uhr">'+uhrInhalt()+'</div>'
+  +'<h2>Ziel</h2><p>'+satz(I.ziel)+'</p><p><b>Typischer Denkfehler</b> '+satz(I.denkfehler)+'</p>'
+  +'<h2>Verlaufsplan</h2><div class="roll"><table class="plan"><tr><th>Phase</th><th>Schüler</th><th>Lehrkraft</th><th>Material</th></tr>'+I.phasen.map(p=>'<tr><td><b>'+esc(p.name)+'</b><br>'+p.min+' min</td><td>'+satz(p.schueler)+'</td><td>'+satz(p.lehrkraft)+'</td><td>'+satz(p.material)+'</td></tr>').join('')+'</table></div>'
+  +'<h2>Wenn die Zeit knapp wird</h2><ol>'+I.zeitnot.map(z=>'<li>'+satz(z)+'</li>').join('')+'</ol>'
+  +'<h2>Aufgaben und Lösungen</h2>'+I.indikatoren.map((x,n)=>'<h3>Indikator '+(n+1)+': '+satz(x.text)+'</h3><p><b>Woran erkennbar</b> '+satz(x.erkennbar)+'</p><div class="roll"><table><tr><th>Station</th><th>Aufgabe</th><th>Lösung</th></tr>'+auf.filter(y=>y.q.indikator===n+1).map(({s,q})=>'<tr><td>'+esc(s.name)+'</td><td><b>'+satz(q.titel)+'</b><br>'+(q.teile||[]).map(t=>satz(t.frage)).join('<br>')+'</td><td>'+(q.teile||[]).map(loesung).filter(Boolean).map(satz).join('<br>')+'<p>'+satz(q.loesung)+'</p></td></tr>').join('')+'</table></div>').join('')+'</section>'
+}
+function uhrInhalt(){
+ const p=I.phasen[uhr.p],r=uhr.rest??p.min*60,m=Math.floor(Math.abs(r)/60)+':'+String(Math.abs(r)%60).padStart(2,'0');
+ return '<div><small>Phase '+(uhr.p+1)+' von '+I.phasen.length+'</small><b>'+esc(p.name)+'</b><p>'+satz(p.schueler)+'</p></div><strong'+(r<0?' class="drueber"':'')+'>'+(r<0?m+' drüber':m)+'</strong><div class="knoepfe">'+knopf(uhr.laeuft?'Pause':'Start','uhr','haupt')+(uhr.p?knopf('Vorige Phase','phase','neben','data-d="-1"'):'')+(uhr.p<I.phasen.length-1?knopf('Nächste Phase','phase','neben','data-d="1"'):'')+knopf($('uhr')?.classList.contains('gross')?'Verkleinern':'Groß zeigen','gross','neben')+'</div>'
+}
+function malUhr(tun){const u=$('uhr');if(!u)return;if(tun){u.innerHTML=uhrInhalt();u.querySelector('[data-tun="'+tun+'"]')?.focus({preventScroll:true})}else{const n=document.createElement('div');n.innerHTML=uhrInhalt();u.querySelector('strong').replaceWith(n.querySelector('strong'))}}
+function uhrSchalten(){
+ const p=I.phasen[uhr.p];uhr.rest??=p.min*60;
+ if(uhr.laeuft){clearInterval(uhr.laeuft);uhr.laeuft=null}
+ else{const ende=Date.now()+uhr.rest*1000;uhr.laeuft=setInterval(()=>{uhr.rest=Math.round((ende-Date.now())/1000);malUhr()},500)}
+}
+function pruefseite(){
+ const {fehler,hinweise}=pruefeInhalt(I,window.katex),l=x=>'<ul>'+x.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+ return '<section class="blatt schmal"><h1>Prüfung des Inhalts</h1>'+(fehler.length?'<h2>'+fehler.length+' Fehler</h2>'+l(fehler):'<p class="gut">Vollständig. Kein Fehler gefunden.</p>')+(hinweise.length?'<h2>Hinweise</h2>'+l(hinweise):'')+'<p class="klein">Geprüft sind Aufbau und Vollständigkeit. Ob die Lösungen fachlich stimmen, prüfst du selbst.</p><a class="neben" href="#karte">Zur Schüleransicht</a></section>'
+}
+
+// ---------- Ereignisse ----------
+const TUN={
+ karte:zurKarte,zurueck,weiter,pruefen:pruefe,kopieren:kopiere,drucken:()=>print(),
+ weiterlernen:()=>{const n=naechste();S.ort&&!S.fertig[S.ort[0]]?geh(...S.ort):n&&geh(n.id)},
+ station:b=>{const s=station(b.dataset.s),i=s.schritte.findIndex((q,j)=>!erledigt(s,j));geh(s.id,Math.max(0,i))},
+ schritt:b=>geh(S.ort[0],+b.dataset.i),
+ weg:b=>{S.weg=b.dataset.w;const s=STATIONEN.find(x=>x.weg===S.weg);geh(s.id)},
+ hilfe:()=>{const a=akte(S.ort.join('.'));a.hilfe++;sichere();zeige();const h=[...document.querySelectorAll('.hilfe')].at(-1);h.tabIndex=-1;h.focus()},
+ vergleichen:()=>{const a=akte(S.ort.join('.')),q=station(S.ort[0]).schritte[S.ort[1]];if((q.teile||[]).some((t,j)=>t.art==='text'&&!(a.w[j]||'').trim()&&!a.w['p'+j]))$('meldung').innerHTML='<p class="tipp">Schreibe zuerst deine eigene Antwort.</p>';else{a.vergleich=true;sichere();zeige()}},
+ aufgeben:()=>{const a=akte(S.ort.join('.'));a.zu=true;a.m='';sichere();zeige()},
+ quizauf:b=>{const w=akte(S.ort.join('.')).w,j=b.dataset.j;w[j]={i:w[j]?.i||0,auf:true};sichere();zeige();document.querySelector('[data-tun=quizweiter][data-j="'+j+'"]').focus()},
+ quizweiter:b=>{const w=akte(S.ort.join('.')).w,j=b.dataset.j;w[j]={i:w[j].i+1,auf:false};sichere();zeige();document.querySelector('[data-tun=quizauf][data-j="'+j+'"]').focus()},
+ lernblatt:()=>{ohneAnker();sicht='lernblatt';zeige(true)},
+ woerter:()=>{$('fenster').innerHTML='<h2>Wörter</h2><dl>'+I.woerter.map(([a,b])=>'<dt>'+satz(a)+'</dt><dd>'+satz(b)+'</dd>').join('')+'</dl>'+knopf('Schließen','zu','haupt');$('fenster').showModal()},
+ loeschen:()=>{$('fenster').innerHTML='<h2>Alles löschen?</h2><p>Deine Einträge in diesem Browser sind danach weg.</p><div class="knoepfe">'+knopf('Behalten','zu','haupt')+knopf('Löschen','wirklich','neben')+'</div>';$('fenster').showModal()},
+ wirklich:()=>{S=neu();sichere();$('fenster').close();zurKarte()},zu:()=>$('fenster').close(),
+ uhr:()=>{uhrSchalten();malUhr('uhr')},
+ phase:b=>{const lief=uhr.laeuft;if(lief)uhrSchalten();uhr.p+=+b.dataset.d;uhr.rest=null;if(lief)uhrSchalten();malUhr('uhr')},
+ gross:()=>{$('uhr').classList.toggle('gross');malUhr('gross')},
+ leerdruck:()=>{const alt=$('haupt').innerHTML;$('haupt').innerHTML=lernblatt(true);print();$('haupt').innerHTML=alt}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tun]');if(b)TUN[b.dataset.tun](b)});
+document.addEventListener('input',e=>{
+ const f=e.target.dataset?.feld;if(!f)return;
+ const a=akte(S.ort.join('.')),j=e.target.dataset.j,v=e.target.value;
+ if(f==='zahl'||f==='text')a.w[j]=v;
+ else if(f==='papier')a.w['p'+j]=e.target.checked;
+ else if(f==='sicher')a.sicher=+v;
+ else if(f==='rolle'){a.w.rolle=+v;$('rolle').innerHTML=satz(station(S.ort[0]).schritte[S.ort[1]].rollen[v].auftrag)}
+ else if(f==='eine')a.w[j]=+v;
+ else if(f==='ziel')(a.w[j]??={})[e.target.dataset.m]=+v;
+ else if(f==='mehrere')a.w[j]=[...document.querySelectorAll('input[name=t'+j+']:checked')].map(x=>+x.value);
+ sichere()
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.feld==='zahl'){e.preventDefault();if(!e.repeat&&!e.target.disabled)pruefe()}});
+addEventListener('hashchange',()=>{if(location.hash==='#karte')sicht='karte';zeige(true)});
+let breite=innerWidth;addEventListener('resize',()=>{if(innerWidth!==breite){breite=innerWidth;if($('land'))maleKarte()}});
+
+for(const k of ['haupt','akzent'])if(I.aussehen?.[k])wurzel.style.setProperty('--'+k,I.aussehen[k]);
+document.title=I.titel;$('titel').textContent=I.titel;
+const befund=pruefeInhalt(I,window.katex);
+if(befund.fehler.length){$('befund').hidden=false;$('befund').innerHTML='<b>Der Inhalt ist noch nicht vollständig.</b> '+befund.fehler.length+' Fehler, der erste: '+esc(befund.fehler[0])+' <a href="#pruefung">Alle zeigen</a>'}
+zeige();
+</script>
+</body></html>

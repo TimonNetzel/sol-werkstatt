@@ -1,4 +1,4 @@
-"""Baut die SOL-Werkstatt als eine HTML-Datei aus quelle/.
+"""Baut die SOL-Werkstatt aus quelle/ und die beiden Vorlagen aus vorlage/quelle/.
 
 Aufruf im Stamm des Repos: python3 bauen.py
 KaTeX kommt beim ersten Bau einmal per npm nach .katex und steckt danach in der fertigen Datei.
@@ -38,6 +38,29 @@ def einbetten(datei):
     return datei.read_text(encoding="utf-8")
 
 
+def vorlagen(ziel, css, js):
+    """vorlage.html ohne Formelsatz, vorlage-formeln.html mit KaTeX. Der feste Teil ist in beiden gleich."""
+    q = HERE / "vorlage/quelle"
+    lies = {f.name: f.read_text(encoding="utf-8") for f in q.iterdir()}
+    for name, text in lies.items():
+        trennpunkte(name, text)
+    ziel.mkdir(parents=True, exist_ok=True)
+    for datei, inhalt, formeln in (("vorlage.html", "inhalt-deutsch.js", False), ("vorlage-formeln.html", "inhalt-mathe.js", True)):
+        seite = lies["vorlage.html.in"]
+        for marke, text in (
+            ("@INHALT@", lies[inhalt].rstrip()),
+            ("@CSS@", lies["vorlage.css"]),
+            ("@KATEXCSS@", f"<style>{css}</style>\n" if formeln else ""),
+            ("@KATEXJS@", f'<script id="formelsatz">{js}</script>\n' if formeln else ""),
+            ("@PRUEFUNG@", lies["pruefung.js"]),
+            ("@KERN@", lies["kern.js"]),
+        ):
+            assert seite.count(marke) == 1, marke
+            seite = seite.replace(marke, text)
+        (ziel / datei).write_text(seite, encoding="utf-8")
+        print(datei, len(seite.encode()) // 1024, "KB")
+
+
 def main():
     ziel = Path(sys.argv[1] if len(sys.argv) > 1 else HERE)
     for f in SRC.iterdir():
@@ -50,7 +73,9 @@ def main():
     ziel.mkdir(parents=True, exist_ok=True)
     (ziel / "index.html").write_text(seite, encoding="utf-8")
     print("index.html", len(seite.encode()) // 1024, "KB")
-    subprocess.run([sys.executable, str(HERE / "stilcheck.py"), str(SRC / "inhalt.js"), str(SRC / "index.html.in")], check=False)
+    vorlagen(ziel / "vorlage", css, js)
+    q = HERE / "vorlage/quelle"
+    subprocess.run([sys.executable, str(HERE / "stilcheck.py"), str(SRC / "inhalt.js"), str(SRC / "index.html.in"), str(q / "inhalt-deutsch.js"), str(q / "inhalt-mathe.js")], check=False)
 
 
 if __name__ == "__main__":
