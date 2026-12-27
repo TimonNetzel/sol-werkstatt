@@ -5,7 +5,7 @@ const texCode=t=>t.replace(/≈/g,'\\approx ').replace(/\*/g,'\\cdot ').replace(
 const tex=h=>String(h).replace(/\$([^$]+)\$/g,(m,f)=>katex.renderToString(texCode(f),{throwOnError:false,output:'html'})).replace(/(\d) ([%€])/g,'$1&nbsp;$2');
 
 const wahl={fach:'mathe',kontext:'spiel',hilfe:'wenig',zeit:'45'};
-let station=0,schueler;
+let station=0,schueler,ki='claude';
 const neuerSchueler=()=>({tipp:'',zahl:'',stufe:0,meldung:'',gut:false,text:''});
 schueler=neuerSchueler();
 
@@ -103,9 +103,30 @@ function prompt(){
   '1. Stelle mir zuerst höchstens drei Fragen.',
   '2. Zeige mir den Ablauf mit allen Aufgaben und Lösungen. Baue erst nach meinem Ja.',
   '3. Löse jede Aufgabe selbst nach und teste die App am Handy und am Computer.',
-  '4. Nenne mir am Ende, was du nicht geprüft hast.'].join('\n')
+  '4. '+KI[ki].schluss,
+  '5. Nenne mir am Ende, was du nicht geprüft hast.'].join('\n')
 }
 function zeigeAuftrag(){el('fFach').placeholder=fachname();el('fThema').placeholder=anderesFach()?'zum Beispiel das Thema deiner nächsten Stunde':beispiel().thema;el('prompt').textContent=prompt();el('kopiert').textContent=''}
+
+// Mitnehmen: Die Schritte richten sich nach der gewählten KI.
+function zeigeSchritte(){
+ const k=KI[ki],a=KI[ki==='claude'?'chatgpt':'claude'];
+ for(const id of ['oeffnen','oeffnenHinweis','einfuegenHinweis','teilen','teilenHinweis','kosten'])el(id).innerHTML=k[id];
+ el('weg').textContent='Du nutzt '+k.name+'.';el('kiWechsel').textContent='Lieber '+a.name+'?';
+ const liste=([kopf,zeilen])=>'<b>'+kopf+'</b>'+zeilen.map((z,i)=>'<span'+(i===zeilen.length-1?' class="wahl"':'')+'>'+z+'</span>').join('');
+ el('bildOeffnen').innerHTML='<i>'+k.adresse+'</i>'+liste(k.menue);
+ el('bildTeilen').innerHTML=liste(k.fenster)+'<em>Copy link</em>';
+ el('quellen').innerHTML='Stand '+STAND+'. Quellen: '+k.quellen.map(([n,u])=>'<a href="'+u+'">'+n+'</a>').join(', ')
+}
+function waehleKi(v){ki=v;document.querySelector('input[name=ki][value='+v+']').checked=true;zeigeSchritte();zeigeAuftrag()}
+function zeigeListe(){
+ const n=document.querySelectorAll('#liste input:not(:checked)').length;
+ el('listeStand').textContent=n?(n===1?'Noch ein Punkt.':'Noch '+n+' Punkte.'):'Alles geprüft. Deine Stunde kann los.';el('liste').classList.toggle('fertig',!n)
+}
+async function kopiere(text,quelle,meldung,ok){
+ try{await navigator.clipboard.writeText(text);el(meldung).textContent=ok}
+ catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(quelle);s.removeAllRanges();s.addRange(r);el(meldung).textContent='Der Text ist markiert. Kopiere ihn mit Strg und C.'}
+}
 
 function zeige(){zeigeKarte();zeigeAufgabe();zeigeHilfe();zeigeText();zeigeAuftrag()}
 const TEILE={fach:['tKarte','tAufgabe','tHilfe','tText'],kontext:['tAufgabe','tHilfe','tText'],hilfe:['tHilfe','tText'],zeit:['tKarte']};
@@ -137,7 +158,9 @@ function zeigeStelle(teil,rand){
 document.addEventListener('change',e=>{
  const t=e.target;
  if(REGLER.some(r=>r.id===t.name))stelle(t.name,t.value);
- else if(t.name==='tipp')schueler.tipp=t.value
+ else if(t.name==='tipp')schueler.tipp=t.value;
+ else if(t.name==='ki')waehleKi(t.value);
+ else if(t.closest('#liste'))zeigeListe()
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='zahl')schueler.zahl=e.target.value;
@@ -145,18 +168,19 @@ document.addEventListener('input',e=>{
  else if(/^f(Fach|Thema|Gruppe|Wunsch)$/.test(e.target.id))zeigeAuftrag()
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='zahl'){pruefe();if(innerWidth>=900)el('zahl').focus()}});
-document.addEventListener('click',async e=>{
+document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.station){station=+b.dataset.station;zeigeKarte();document.querySelector('[data-station="'+station+'"]').focus({preventScroll:true})}
  else if(b.id==='pruefen'){pruefe();el('pruefen').focus({preventScroll:true})}
  else if(b.id==='mehrHilfe'){schueler.stufe++;zeigeHilfe();(el('mehrHilfe')||el('zahl')).focus({preventScroll:true})}
  else if(b.dataset.zumfach!==undefined){el('fFach').focus({preventScroll:true});el('auftrag').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
- else if(b.id==='kopieren'){
-  try{await navigator.clipboard.writeText(prompt());el('kopiert').textContent='Kopiert. Füge den Text jetzt in Claude oder ChatGPT ein.'}
-  catch{const s=getSelection(),r=document.createRange();r.selectNodeContents(el('prompt'));s.removeAllRanges();s.addRange(r);el('kopiert').textContent='Der Text ist markiert. Kopiere ihn mit Strg und C.'}
- }
+ else if(b.id==='kopieren')kopiere(prompt(),el('prompt'),'kopiert','Kopiert. Unten siehst du, wie es mit '+KI[ki].name+' weitergeht.')
+ else if(b.id==='kiWechsel')waehleKi(ki==='claude'?'chatgpt':'claude')
+ else if(b.dataset.wunsch)kopiere(WUENSCHE[b.dataset.wunsch],b.previousSibling,'wunschKopiert','Kopiert. Schicke den Satz deiner KI.')
 });
-new IntersectionObserver(e=>document.querySelector('.pult').classList.toggle('weg',e[0].isIntersecting),{rootMargin:'0px 0px -45% 0px'}).observe(el('auftrag'));
+new IntersectionObserver(e=>document.querySelector('.pult').classList.toggle('weg',e[0].isIntersecting),{rootMargin:'0px 0px -45% 0px'}).observe(el('ende'));
 let breite=innerWidth;
 addEventListener('resize',()=>{if(innerWidth!==breite){breite=innerWidth;zeigeKarte()}});
-zeigeRegler();zeigeSatz('');zeige();
+zeigeRegler();zeigeSatz('');zeige();zeigeSchritte();zeigeListe();
+el('wunsch').textContent='„'+WUNSCH+'“';
+el('wuensche').innerHTML=WUENSCHE.map((w,i)=>'<li><span>'+esc(w)+'</span><button class="neben" data-wunsch="'+i+'" aria-label="Satz '+(i+1)+' kopieren">Kopieren</button></li>').join('');

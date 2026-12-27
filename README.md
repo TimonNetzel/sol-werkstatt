@@ -1,4 +1,4 @@
-# SOL-Werkstatt / Entwurf „Umbauen“
+# SOL-Werkstatt / Entwurf mit „Umbauen“ und „Mitnehmen“
 
 SOL steht für selbstorganisiertes Lernen. Die Werkstatt ist kostenlos und braucht keine Anmeldung.
 
@@ -11,7 +11,23 @@ Die [Werkstatt](index.html) zeigt anderen Lehrkräften, wie sich eine SOL-Stunde
 | Wirtschaft, Handy | „Günstiger bekommst du es nirgends.“ | stimmt nicht, die Alternative ist 220 € günstiger |
 | Wirtschaft, Sneaker | „Da zahlst du über ein Viertel drauf.“ | stimmt, 39 € von 150 € |
 
-[Desktop](ansichten/01-start.png) / [Mehr Hilfe und Doppelstunde](ansichten/02-wirtschaft-mehr-hilfe.png) / [Handy](ansichten/03-handy.png) / [Doppelstunde am Handy](ansichten/04-handy-doppelstunde.png) / [Aufgabe am Handy](ansichten/05-handy-aufgabe.png)
+[Desktop](ansichten/01-start.png) / [Mehr Hilfe und Doppelstunde](ansichten/02-wirtschaft-mehr-hilfe.png) / [Handy](ansichten/03-handy.png) / [Doppelstunde am Handy](ansichten/04-handy-doppelstunde.png) / [Aufgabe am Handy](ansichten/05-handy-aufgabe.png) / [Mitnehmen mit Claude](ansichten/06-mitnehmen-claude.png) / [Mitnehmen mit ChatGPT am Handy](ansichten/07-mitnehmen-handy-chatgpt.png)
+
+## Mitnehmen
+
+Vier Schritte führen vom kopierten Auftrag zum Link für die Klasse: Öffnen, Einfügen, Ändern, An die Klasse geben. Die Lehrkraft wählt Claude oder ChatGPT. Schritte, Kosten und die letzte Zeile des Auftrags passen sich an.
+
+Die Bilder zum Ändern stammen aus einem echten Test mit Claude. Das Ergebnis liegt als [Beispielstunde in Deutsch](beispiel-deutsch.html) dabei. Die übrigen Fenster sind nachgezeichnet.
+
+Preise und Knopfnamen stammen vom 27.12.2026:
+
+| Angabe | Quelle |
+| --- | --- |
+| Claude, Preis und Umfang | [claude.com/pricing](https://claude.com/pricing) |
+| Claude, Start ohne Repository | [Anleitung](https://code.claude.com/docs/en/web-quickstart) |
+| Claude, Link teilen | [Hilfeseite](https://support.claude.com/en/articles/9547008-share-artifacts) |
+| ChatGPT, Preis | [Preisliste](https://learn.chatgpt.com/docs/pricing) |
+| ChatGPT, Website bauen und veröffentlichen | [Bauen](https://learn.chatgpt.com/docs/sites/creating-a-site), [Teilen](https://learn.chatgpt.com/docs/sites/publishing-and-sharing), [Kontingent](https://learn.chatgpt.com/docs/sites/usage-and-cost) |
 
 ## Prüfstand
 
@@ -21,6 +37,8 @@ Offen bleiben:
 
 - Eine frühere Fassung des Auftrags lief einmal erfolgreich in Claude, mit einem Thema aus Deutsch. ChatGPT steht aus.
 - Die fachneutrale Fassung des Auftrags lief noch nicht in einer KI. Die Prüfung deckt nur den Text ab.
+- Kein Anbieter wurde mit einem neuen Konto durchgeklickt. Offen ist, ob Claude beim ersten Start trotzdem nach GitHub fragt. Offen ist auch, ob ChatGPT das öffentliche Teilen in Deutschland für jedes Plus-Konto anbietet.
+- Eine SOL-Stunde lief noch nicht über einen geteilten Link von Claude oder ChatGPT.
 - Kein Test auf einem echten Handy, in Safari oder mit einer Lehrkraft ohne Vorwissen. Rollen-Agenten liefen nicht.
 - Die Beispielpreise sind erfunden. Die Vorschau zeigt eine Kostprobe, keine vollständige Stunde.
 - Die Seite speichert nichts. Neuladen setzt alles zurück.
@@ -38,6 +56,7 @@ Der erste Bau lädt KaTeX per npm. Die fertige [index.html](index.html) braucht 
 | --- | --- |
 | [inhalt.js](quelle/inhalt.js) | Beispiele, Fehlerhinweise, Hilfen, Phasen und die Sätze an die KI |
 | [app.js](quelle/app.js) | Steuerung, Landkarte, Prüfung und Auftragstext, ohne Fachinhalt |
+| `vorher.webp`, `nachher.webp` | Bilder aus dem Test mit Claude |
 | [werkstatt.css](quelle/werkstatt.css) | Gestaltung |
 | [pruefen.js](pruefen.js) | rechnet alle Aufgaben selbst nach und testet jede Einstellung |
 

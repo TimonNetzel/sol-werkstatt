@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trägt der Beleg?</title>
+<style>
+:root{--ink:#1c2b33;--soft:#4b5b63;--land:#e9efe2;--land2:#d9e4cf;--river:#a9cfde;--card:#fff;--line:#b9c5bd;--route:#b23a22;--ok:#1f6b45;--okbg:#e4f2ea;--hint:#7a4a00;--hintbg:#fdf1d8;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--land);color:var(--ink);font:1.0625rem/1.55 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-wrap:break-word}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #14507a;outline-offset:2px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:1.9rem;letter-spacing:-.01em}h2{font-size:1.25rem}
+p{margin:0}
+header.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;gap:.5rem;align-items:center;padding:.4rem 1rem}
+header.top strong{margin-right:auto}
+header.top button{background:transparent;border:1px solid #8fa1aa;color:#fff;border-radius:6px;min-height:44px;padding:.3rem .9rem}
+header.top :focus-visible{outline-color:#fff}
+.layout{max-width:72rem;margin:0 auto;padding:1.25rem 1rem 2rem;display:grid;gap:1.5rem}
+main{min-width:0;display:grid;gap:1.25rem;align-content:start;max-width:44rem}
+main h1:focus{outline:none}
+.map{position:relative;width:100%;max-width:25rem;margin:0 auto;aspect-ratio:340/600;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.st{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:2px solid var(--ink);border-radius:8px;min-height:48px;padding:.3rem .6rem;line-height:1.2;font-weight:700;font-size:.95rem;text-align:center;width:46%}
+.st small{display:block;font-weight:400;font-size:.8rem;color:var(--soft)}
+.st .flag{color:var(--route);font-weight:700}
+.st.weg{width:29%;padding:.35rem .2rem}
+.st.done{background:var(--okbg);border-color:var(--ok)}
+.st[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st[aria-current] small{color:#fff}
+body:not(.home) .mapcol{display:none}
+@media(min-width:900px){.layout{grid-template-columns:22rem minmax(0,1fr);gap:2.5rem}.mapcol,body:not(.home) .mapcol{display:block}.mapcol .map{position:sticky;top:5rem;max-height:calc(100vh - 6rem);min-height:32rem;aspect-ratio:auto;height:600px}#toMap{display:none}}
+@media(max-width:899px){body.home main{order:0}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.1rem;display:grid;gap:.85rem;min-width:0}
+.time{color:var(--soft);font-size:.95rem}
+.news{background:#fffdf6;border:1px solid var(--line);padding:1.2rem;font-family:Georgia,"Times New Roman",serif;display:grid;gap:.6rem;font-size:1.1rem}
+.news h2{font-size:1.5rem}
+.news .note{font:.9rem/1.4 "Segoe UI",Roboto,Arial,sans-serif;color:var(--soft)}
+.steps,.plain{margin:0;padding-left:1.3rem;display:grid;gap:.35rem}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:.5rem}
+legend{padding:0;margin-bottom:.5rem;font-weight:600}
+.opt{display:flex;gap:.7rem;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:.65rem .8rem;min-height:48px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt input{width:1.2rem;height:1.2rem;margin:.2rem 0 0;flex:none;accent-color:var(--ink)}
+.btn{background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:8px;min-height:48px;padding:.4rem 1.1rem;font-weight:600;justify-self:start;text-align:left}
+.btn.alt{background:transparent;color:var(--ink);border-width:1px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem}
+.fields{display:grid;gap:1rem}
+.nf{display:grid;gap:.35rem}.nf label,.tf label{font-weight:600}
+.nf span.in{display:flex;align-items:center;gap:.5rem}
+.nf input{width:7.5rem;min-height:48px;border:1px solid #66757c;border-radius:6px;padding:.3rem .7rem;font-variant-numeric:tabular-nums;background:#fff}
+.tf{display:grid;gap:.4rem}
+textarea{width:100%;min-height:6.5rem;border:1px solid #66757c;border-radius:6px;padding:.6rem .7rem;resize:vertical;background:#fff}
+textarea.short{min-height:4rem}
+.fb:empty{display:none}
+.fb{border-radius:6px;padding:.6rem .8rem;display:grid;gap:.3rem}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.hint{background:var(--hintbg);color:var(--hint)}
+.help{border-top:1px solid var(--line);padding-top:.8rem;display:grid;gap:.6rem}
+.help div p{padding-left:.8rem;border-left:3px solid var(--river)}
+.help b{display:block}
+.term{background:none;border:0;padding:0;text-decoration:underline dotted;text-underline-offset:.2em;font:inherit;display:inline}
+.small{font-size:.95rem;color:var(--soft)}
+.tablewrap{overflow-x:auto}
+@media(max-width:420px){table{font-size:.92rem!important}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:1rem}
+th,td{text-align:left;vertical-align:top;padding:.5rem .35rem;border-bottom:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details summary::before{content:"+";width:1.3rem;font-weight:700}details[open] summary::before{content:"−"}
+blockquote{margin:0;padding:.7rem .9rem;background:var(--land);border-radius:6px;white-space:pre-wrap}
+dialog{border:0;border-radius:10px;padding:1.25rem;max-width:34rem;width:calc(100% - 2rem);max-height:85vh;color:var(--ink)}
+dialog::backdrop{background:rgba(20,32,38,.6)}
+dl{margin:1rem 0;display:grid;gap:.7rem}dt{font-weight:700}dd{margin:0}.hit{background:var(--hintbg);padding:.4rem .6rem;border-radius:6px}
+footer{max-width:72rem;margin:0 auto;padding:0 1rem 2rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.warn{background:var(--hintbg);color:var(--hint);padding:.7rem 1rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="home">
+<noscript><p class="warn">Diese Vorschau kann die App nicht ausführen. Öffne die Datei in einem Browser, zum Beispiel in Chrome, Firefox, Edge oder Safari.</p></noscript>
+<header class="top"><strong>Trägt der Beleg?</strong><button id="toMap" type="button">Karte</button><button id="toWords" type="button">Wörter</button></header>
+<p class="warn" id="nostore" hidden>Dieser Browser speichert deine Einträge nicht. Lass die Seite bis zum Ende der Stunde offen.</p>
+<div class="layout">
+  <nav class="mapcol" aria-label="Landkarte der Stationen"><div class="map" id="map"></div></nav>
+  <main id="main"></main>
+</div>
+<footer><span class="small">Deine Einträge bleiben in diesem Browser.</span><button class="btn alt" id="wipe" type="button">Alles löschen</button></footer>
+<dialog id="words" aria-labelledby="wh"><h2 id="wh">Worterklärungen</h2><dl id="dl"></dl><button class="btn" type="button" data-close>Schließen</button></dialog>
+<dialog id="ask" aria-labelledby="ah"><h2 id="ah">Alle Einträge löschen?</h2><p style="margin:.8rem 0">Deine Antworten und Texte sind danach weg.</p><div class="row"><button class="btn" type="button" id="wipeYes">Einträge löschen</button><button class="btn alt" type="button" data-close>Behalten</button></div></dialog>
+<script>
+"use strict";
+/* ---------- Speicher ---------- */
+const KEY="traegt-der-beleg-v2";
+const leer=()=>({val:{},ok:{},first:{},help:{},weg:null});
+let S=leer(),canStore=true;
+try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t");const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.val)S=Object.assign(leer(),r);}catch(e){canStore=false;}
+/* Zweite Kopie in IndexedDB: Bei lokal geöffneten Dateien liefert localStorage beim Laden manchmal nichts. */
+let dirty=false,db=null;
+const idb=new Promise(ok=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onsuccess=()=>{db=q.result;ok(db);};q.onerror=()=>ok(null);}catch(e){ok(null);}});
+const put=()=>{const x=JSON.stringify(S);const w=d=>{if(d)try{d.transaction("s","readwrite").objectStore("s").put(x,"S");}catch(e){}};db?w(db):idb.then(w);};
+function restore(){idb.then(d=>{if(!d)return;if(!canStore){canStore=true;document.getElementById("nostore").hidden=true;}
+ const q=d.transaction("s").objectStore("s").get("S");q.onsuccess=()=>{let r=null;try{r=JSON.parse(q.result||"null");}catch(e){}
+  if(!dirty&&r&&r.val&&(r.t||0)>(S.t||0)){S=Object.assign(leer(),r);render(false);}
+  else if(S.t&&(!r||(r.t||0)<S.t))put();};});}
+function save(){dirty=true;S.t=Date.now();put();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!db)canStore=false;}document.getElementById("nostore").hidden=canStore;drawMap();}
+
+/* ---------- Inhalte ---------- */
+const WORDS={
+"Behauptung":"Ein Satz, von dem jemand andere überzeugen will.",
+"Begründung":"Der Grund, warum die Behauptung stimmen soll.",
+"Beleg":"Etwas Nachprüfbares, das eine Behauptung stützen soll, zum Beispiel eine Zahl oder eine Beobachtung.",
+"tragen":"Ein Beleg trägt eine Behauptung, wenn man aus ihm wirklich auf die Behauptung schließen darf.",
+"Anteil":"Wie groß ein Teil im Vergleich zum Ganzen ist. Man gibt ihn oft in Prozent an.",
+"Prozentpunkt":"Der Unterschied zwischen zwei Prozentwerten. Von 20 % auf 35 % sind es 15 Prozentpunkte.",
+"Befragte":"Alle, die bei einer Umfrage mitgemacht haben.",
+"Expertin":"Eine Frau, die sich in einem Fachgebiet besonders gut auskennt.",
+"Zitat":"Eine wörtlich übernommene Aussage. Sie steht in Anführungszeichen."};
+const V="vor dem Verbot",N="nach dem Verbot";
+const nf=(id,label,part,total,x={})=>Object.assign({id,label,part,total},x);
+const uv={oPart:120,oTotal:240,oName:"der Umfrage nach dem Verbot"},un={oPart:90,oTotal:150,oName:"der Umfrage vor dem Verbot"};
+const T={
+fragen:{title:"Eigene Fragen",text:"Formuliert zu zweit zwei Fragen, die ihr zu den Belegen im Kommentar stellen würdet.",
+ texts:[["f1","Frage 1","Ich möchte wissen, "],["f2","Frage 2","Unklar ist, "]],short:1,
+ help:["Was erfährst du über die Umfrage und die Expertin nicht?","Frage nach: Wer? Wie viele? Wann?","„Der Kiosk ist beliebter: 40 statt 30 Kunden.“ Eine Frage dazu: Wurde beide Male gleich lange gezählt?"]},
+s1:{title:"Aufgabe 1",text:"Welcher Satz ist der [[Beleg]]?",check:1,
+ opts:[["Letzte Woche gab es in der Mensa an drei von fünf Tagen kein vegetarisches Gericht.",1,"Richtig. Diesen Satz kann man nachprüfen."],
+ ["Die Auswahl ist für Vegetarier also zu klein.",0,"Das ist die Begründung. Welcher Satz nennt etwas, das man nachzählen kann?"],
+ ["Die Mensa sollte mehr vegetarische Gerichte anbieten.",0,"Das ist die Behauptung. Womit wird sie gestützt?"]],
+ help:["Was kann man nachprüfen?","Suche erst die Forderung. Suche dann, was sie stützt.","„Der Bus sollte öfter fahren. Er ist zu voll. Am Montag standen 20 Leute.“ Der Beleg ist hier der letzte Satz."]},
+s2:{title:"Aufgabe 2",text:"18 von 72 Azubis kommen mit dem Rad. Wie viel Prozent sind das?",check:1,
+ nums:[nf("s2","Anteil der Azubis mit Rad",18,72,{who:"die nicht mit dem Rad kommen"})],
+ help:["Was ist hier das Ganze?","Teile den Teil durch das Ganze. Nimm das Ergebnis mal 100.","14 von 35: 14 : 35 = 0,4 = 40 %"]},
+s3:{title:"Aufgabe 3",text:"Welcher Beleg passt zur Behauptung „Die meisten Azubis im Betrieb kommen mit dem Rad“?",check:1,
+ opts:[["Ein Azubi fährt seit Jahren jeden Tag mit dem Rad.",0,"Das ist ein Einzelfall. Was sagt er über die meisten Azubis?"],
+ ["42 von 60 Azubis kommen mit dem Rad.",1,"Richtig. 42 : 60 = 70 %, das ist mehr als die Hälfte."],
+ ["Radfahren ist gesund und spart Geld.",0,"Das spricht für das Radfahren. Sagt es auch, wie viele Azubis fahren?"]],
+ help:["Was heißt „die meisten“?","Suche eine Angabe, die alle Azubis berücksichtigt.","Die Behauptung „Die meisten Gäste bestellen Tee“ passt zum Beleg „33 von 50 Gästen bestellten Tee“."]},
+a1:{title:"A1: Anteile berechnen",text:"Berechne für beide Umfragen den [[Anteil]] in Prozent. Rechne so: Angekreuzt : [[Befragte]] · 100",
+ nums:[nf("a1v","Anteil "+V,90,150,uv),nf("a1n","Anteil "+N,120,240,un)],
+ help:["Wie viele Schüler wurden jeweils befragt?","Rechne jede Zeile der Tabelle für sich.","16 von 80: 16 : 80 = 0,2 = 20 %"]},
+a2:{title:"A2: Vergleichen",text:"Was zeigt der Vergleich?",
+ opts:[["Der Anteil ist gestiegen, denn 120 ist mehr als 90.",0,"Du vergleichst Anzahlen. Schau auf deine Prozentwerte aus A1."],
+ ["Man kann nichts vergleichen, weil verschieden viele Schüler befragt wurden.",0,"Bei Anzahlen wäre das ein Problem. Wofür hast du die Anteile berechnet?"],
+ ["Der Anteil ist um 10 Prozentpunkte gesunken.",1,"Richtig. 60 − 50 = 10."]],
+ help:["Welche Zahlen sind fair vergleichbar?","Ziehe die beiden Prozentwerte voneinander ab.","Ein Anteil geht von 20 % auf 35 %. Er ist um 15 Prozentpunkte gestiegen."]},
+a3:{title:"A3: Urteil schreiben",text:"Schreibe in zwei bis drei Sätzen: Kann der Beleg aus der Umfrage die Behauptung [[tragen]]?",
+ texts:[["a3","Dein Urteil","Der Beleg trägt die Behauptung …, denn …"]],
+ help:["Passt dein Ergebnis zu „mehr Schüler“?","Nenne dein Urteil und deine Zahlen. Schreibe auch, was die Umfrage nicht zeigt.","„Der Beleg trägt die Behauptung, denn der Anteil pünktlicher Busse stieg von 70 % auf 80 %.“"]},
+b1:{title:"B1: Fair vergleichen",text:"Berechne für beide Umfragen einen Wert in Prozent, mit dem man sie fair vergleichen kann.",
+ nums:[nf("b1v","Wert "+V,90,150,uv),nf("b1n","Wert "+N,120,240,un)],
+ help:["Sind die beiden Gruppen gleich groß?","Berechne für jede Umfrage den Anteil.","12 von 40 sind 30 %. 15 von 60 sind 25 %."]},
+b2:{title:"B2: „Ein Drittel mehr“",text:"Im Kommentar steht: „Das ist ein Drittel mehr.“ Was stimmt?",
+ opts:[["Das ist falsch gerechnet.",0,"Rechne nach: Wie viele Kreuze kamen dazu, verglichen mit 90?"],
+ ["Das ist richtig gerechnet und gilt für die Anzahl der Kreuze.",1,"Richtig. 120 − 90 = 30, und 30 von 90 ist ein Drittel."],
+ ["Das ist richtig gerechnet und gilt für den Anteil der Schüler.",0,"Vergleiche mit B1. Ist der Anteil gestiegen?"]],
+ help:["Ein Drittel wovon?","Teile den Zuwachs durch den alten Wert.","10 statt 5 Tore: Das ist verdoppelt. Es gilt für die Tore, nicht für die Tore pro Spiel."]},
+b3:{title:"B3: Fair formulieren und urteilen",text:"Schreibe den Satz über die Umfrage so um, dass er fair ist. Beurteile dann: Kann der Beleg die Behauptung [[tragen]]?",
+ texts:[["b3","Dein Satz und dein Urteil","Vor dem Verbot sagten … % der Befragten, …"]],
+ help:["Welche Angabe fehlt im Satz des Kommentars?","Ersetze die Anzahlen durch Anteile.","Aus „15 statt 12 Mitglieder fahren mit“ wird „25 % statt 30 % der Mitglieder fahren mit“."]},
+c1:{title:"C1: Genau lesen",text:"Was hat die Expertin untersucht?",
+ opts:[["Ob sich Schüler seit dem Handyverbot besser konzentrieren.",0,"Darum geht es im Kommentar. Lies den letzten Satz der Expertin noch einmal."],
+ ["Ob Jugendliche morgens aufmerksamer sind, wenn sie das Handy vor dem Schlafen weglegen.",1,"Richtig. Darum ging es in ihrem Versuch."],
+ ["Ob Jugendliche mit Handy schlechter einschlafen.",0,"Über das Einschlafen nennt sie kein Ergebnis. Was wurde am nächsten Morgen festgestellt?"]],
+ help:["Worauf stützt die Expertin ihre Aussage?","Suche den Satz zum Versuch. Wer hat was getan, und was kam heraus?","Ein Arzt sagt: „Bewegung hilft.“ Untersucht hat er Spaziergänge nach einer Operation. Über Sport in der Schule sagt das noch nichts."]},
+c2:{title:"C2: Zitat vergleichen",text:"Vergleiche das Zitat im Kommentar mit der vollständigen Aussage. Was hat der Kommentar gemacht?",
+ opts:[["Er hat den Wortlaut der Expertin verändert.",0,"Vergleiche Wort für Wort. Steht der Satz auch in der vollständigen Aussage?"],
+ ["Er hat alles Wichtige aus der Aussage übernommen.",0,"Vergleiche die Länge. Welche Sätze fehlen im Kommentar, und was steht darin?"],
+ ["Er hat einen Satz wörtlich übernommen, aber weggelassen, worauf er sich bezieht.",1,"Richtig. Der Satz stimmt wörtlich. Der Versuch und die Einschränkung am Ende fehlen."]],
+ help:["Was steht in der vollständigen Aussage, aber nicht im Kommentar?","Lies beide Fassungen Satz für Satz. Notiere, was fehlt.","Original: „Der Film ist spannend, aber nur am Anfang.“ In der Werbung steht: „Der Film ist spannend.“ Die Wörter stimmen, die Einschränkung fehlt."]},
+c3:{title:"C3: Fair wiedergeben und urteilen",text:"Gib die Aussage der Expertin in eigenen Worten fair wieder. Beurteile dann: Kann sie die Behauptung [[tragen]], dass das Verbot wirkt?",
+ texts:[["c3","Deine Wiedergabe und dein Urteil","Die Schlafforscherin sagt, dass …, aber …"]],
+ help:["Passt das, was sie untersucht hat, zur Behauptung?","Schreibe, was sie untersucht hat und was nicht. Schreibe danach dein Urteil.","„Die Trainerin sagt, dass Dehnen nach dem Laufen hilft. Über das Dehnen vor dem Laufen sagt sie nichts. Dafür trägt ihr Zitat nicht.“"]},
+merk:{title:"Dein Merkkasten",text:"Schreibe deinen Merkkasten selbst: eine Regel, zwei Prüffragen und ein Beispiel.",short:1,
+ texts:[["m1","Regel","Ein Beleg trägt eine Behauptung, wenn …"],["m2","Prüffrage 1","Ich frage: …"],["m3","Prüffrage 2","Außerdem frage ich: …"],["m4","Beispiel","Zum Beispiel …"]],
+ help:["Was hat dein Urteil entschieden?","Schreibe erst die Regel, dann die Fragen, dann das Beispiel.","„Ein Zitat passt, wenn es meine Aussage stützt. Ich frage: Ist es vollständig?“"]}
+};
+const WEGE={A:["a1","a2","a3"],B:["b1","b2","b3"],C:["c1","c2","c3"]};
+const WNAME={A:"Schritt für Schritt",B:"Wenig Anleitung",C:"Knifflig: Zitat prüfen"};
+const VOTE=["Ja","Nein","Ich bin unsicher"],SELF=["Sicher","Teilweise","Noch unsicher"];
+
+/* ---------- Prüfen ---------- */
+const eq=(a,b)=>Math.abs(a-b)<0.051, near=(a,b)=>Math.abs(a-b)<=0.7&&Math.abs(a-b)/b<0.01;
+const de=n=>String(Math.round(n*1000)/1000).replace(".",",");
+function judge(f,raw){
+ const t=raw.trim().replace(/\s*(%|Prozent)$/i,"");
+ if(!t)return{ok:false,empty:true,msg:["Trage hier noch einen Wert ein."]};
+ if(!/^\d+([.,]\d+)?$/.test(t))return{ok:false,empty:true,msg:["Trage nur eine Zahl ein, zum Beispiel 12 oder 12,5."]};
+ const v=parseFloat(t.replace(",",".")),p=f.part,g=f.total,r=100*p/g;
+ if(eq(v,r))return{ok:true,msg:[`Richtig. ${p} : ${g} = ${de(p/g)} = ${de(r)} %`]};
+ const m=[];
+ if(v===p)m.push(`${p} ist die Anzahl. Gesucht ist der Anteil an allen ${g}.`);
+ if(Math.abs(v-p/g)<0.0001)m.push("Der Anteil stimmt als Dezimalzahl. Schreibe ihn noch in Prozent.");
+ if(near(v,g/p)||near(v,100*g/p))m.push("Du hast das Ganze durch den Teil geteilt. Teile den Teil durch das Ganze.");
+ if(eq(v,100-r))m.push("Das ist der Anteil derer, "+(f.who||"die nicht angekreuzt haben")+".");
+ if(v===g-p)m.push("Das ist die Anzahl derer, "+(f.who||"die nicht angekreuzt haben")+".");
+ if(f.oTotal){
+  if(near(v,100*p/f.oTotal))m.push(`Du hast ${p} durch ${f.oTotal} geteilt. ${f.oTotal} gehört zu ${f.oName}.`);
+  if(near(v,100*f.oPart/g))m.push(`Du hast ${f.oPart} durch ${g} geteilt. ${f.oPart} gehört zu ${f.oName}.`);
+  if(eq(v,100*f.oPart/f.oTotal))m.push(`Dieser Wert gehört zu ${f.oName}. Hast du die Felder vertauscht?`);
+ }
+ if(!m.length)m.push("Das passt noch nicht. Welche Zahl ist der Teil, welche das Ganze? Sieh dir sonst eine Hilfe an.");
+ if(m.length>1)m.unshift("Dieser Wert kann auf zwei Arten entstehen:");
+ return{ok:false,msg:m};
+}
+const filled=id=>{const x=(S.val[id]||"").trim();if(!x)return false;for(const k in T)for(const t of T[k].texts||[])if(t[0]===id&&x===t[2].trim())return false;return true;};
+const taskDone=k=>T[k].texts?T[k].texts.every(t=>filled(t[0])):!!S.ok[k];
+const taskBegun=k=>T[k].texts?T[k].texts.some(t=>filled(t[0])):(!!S.ok[k]||k in S.first);
+function empfehlung(){
+ if(S.val.self===undefined||!["s1","s2","s3"].every(k=>k in S.first))return null;
+ const n=["s1","s2","s3"].filter(k=>S.first[k]).length;
+ if(n<=1||!S.first.s2)return{w:"A",t:"Hier rechnest du Schritt für Schritt und bekommst die meiste Anleitung."};
+ if(n===2)return{w:"B",t:"Du bringst viel mit und kannst mit wenig Anleitung arbeiten."};
+ if(S.val.self===0)return{w:"C",t:"Du hast alle Aufgaben beim ersten Versuch gelöst und fühlst dich sicher."};
+ return{w:"B",t:"Du hast alle Aufgaben beim ersten Versuch gelöst. Wenn du dich traust, passt auch Weg C."};
+}
+function status(id){
+ let d,b;
+ if(id==="auftakt"){d=S.val.vote1!==undefined&&taskDone("fragen");b=S.val.vote1!==undefined||taskBegun("fragen");}
+ else if(id==="check"){d=!!empfehlung();b=S.val.self!==undefined||["s1","s2","s3"].some(taskBegun);}
+ else if(id==="partner"){d=!!S.val.partner;b=false;}
+ else if(id==="sicherung"){d=S.val.vote2!==undefined&&taskDone("merk");b=S.val.vote2!==undefined||taskBegun("merk");}
+ else{const w=WEGE[id.slice(3)];d=w.every(taskDone);b=w.some(taskBegun);}
+ return d?"fertig":b?"begonnen":"";
+}
+
+/* ---------- Karte ---------- */
+const PTS=[["auftakt",30,9,"1 Auftakt","7 Minuten"],["check",64,25,"2 Selbstcheck","5 Minuten"],["wegA",17,50,"Weg A"],["wegB",50,50,"Weg B"],["wegC",83,50,"Weg C"],["partner",38,76,"3 Partnerphase","Teil des Lernwegs"],["sicherung",68,91,"4 Sicherung","10 Minuten"]];
+const here=()=>{const h=location.hash.slice(1);return PAGES[h]?h:"start";};
+function drawMap(){
+ const e=empfehlung(),cur=here();
+ const bridge=x=>`<path d="M${x-13} 238V362M${x+13} 238V362" stroke="#1c2b33" stroke-width="3"/><path d="M${x} 238V362" stroke="#fffdf6" stroke-width="22"/>`;
+ const r=["M102 54C102 110 218 95 218 150","M218 150C218 215 58 185 58 240V360C58 420 129 400 129 456","M218 150C218 200 170 195 170 240V360C170 410 129 405 129 456","M218 150C218 200 282 195 282 240V360C282 430 129 395 129 456","M129 456C129 510 231 490 231 546"];
+ document.getElementById("map").innerHTML=`<svg viewBox="0 0 340 600" preserveAspectRatio="none" aria-hidden="true"><rect width="340" height="600" fill="#e9efe2"/><path d="M340 0V120C290 110 260 60 270 0ZM0 130C60 120 100 170 90 215L0 225ZM340 400V520C290 500 270 440 340 400ZM0 480C60 480 90 540 80 600H0Z" fill="#d9e4cf"/><path d="M-5 262C60 245 110 275 170 260S290 245 345 262V340C280 355 230 330 170 345S50 330 -5 345Z" fill="#a9cfde"/>${[58,170,282].map(bridge).join("")}${r.map(d=>`<path d="${d}" fill="none" stroke="#b23a22" stroke-width="3.5" stroke-dasharray="9 6"/>`).join("")}</svg>`+
+ PTS.map(([id,x,y,n,sub])=>{const s=status(id),w=id.startsWith("weg"),k=id.slice(3);
+  return `<button type="button" data-go="${id}" class="st${w?" weg":""}${s==="fertig"?" done":""}" style="left:${x}%;top:${y}%"${cur===id?' aria-current="page"':""}>${n}<small>${w?WNAME[k]:sub}</small>${s?`<small>${s==="fertig"?"✓ fertig":s}</small>`:""}${w&&e&&e.w===k?`<small${cur===id?"":' class="flag"'}>Empfohlen</small>`:""}</button>`;}).join("");
+}
+
+/* ---------- Bausteine ---------- */
+const term=s=>s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>`<button type="button" class="term" data-word="${a}">${b||a}</button>`);
+const NAMES=["Hilfe 1: Denkanstoß","Hilfe 2: Vorgehen","Hilfe 3: Ähnlicher Fall"];
+function helpHTML(k){const n=S.help[k]||0;return T[k].help.slice(0,n).map((h,i)=>`<div><b>${NAMES[i]}</b><p>${h}</p></div>`).join("")+(n<3?`<button type="button" class="btn alt" data-help="${k}">${NAMES[n]}</button>`:`<p class="small">Das war die letzte Hilfe. Sprich sonst mit deinem Partner.</p>`);}
+const radios=(name,list,cur)=>list.map((o,i)=>`<label class="opt"><input type="radio" name="${name}" value="${i}"${cur===i?" checked":""}><span>${o}</span></label>`).join("");
+const tf=(id,label,start,short)=>`<div class="tf"><label for="t-${id}">${label}</label><textarea id="t-${id}" data-text="${id}"${short?' class="short"':""}></textarea><button type="button" class="btn alt" data-start="${id}" data-s="${start}" aria-label="Satzanfang einfügen: ${start}">Satzanfang: ${start}</button></div>`;
+function task(k){const t=T[k];let b="";
+ if(t.opts)b=`<fieldset><legend>${term(t.text)}</legend>${radios("o-"+k,t.opts.map(o=>o[0]),S.val[k])}</fieldset><button type="button" class="btn" data-check="${k}">Prüfen</button><div class="fb" id="fb-${k}" role="status"></div>`;
+ else if(t.nums)b=`<p>${term(t.text)}</p><div class="fields">${t.nums.map(f=>`<div class="nf"><label for="n-${f.id}">${f.label}</label><span class="in"><input id="n-${f.id}" data-num="${f.id}" inputmode="decimal" autocomplete="off" aria-describedby="fb-${f.id}"> %</span><div class="fb" id="fb-${f.id}" role="status"></div></div>`).join("")}</div><button type="button" class="btn" data-check="${k}">Prüfen</button>`;
+ else b=`<p>${term(t.text)}</p>${t.texts.map(x=>tf(x[0],x[1],x[2],t.short)).join("")}<p class="small">Die App bewertet deinen Text nicht. Sprich mit deinem Partner darüber.</p>`;
+ return `<section class="card" id="task-${k}"><h2>${t.title}</h2>${b}<div class="help" id="help-${k}">${helpHTML(k)}</div></section>`;}
+const KOMM=`<article class="news"><p class="note">Schule, Umfrage, Expertin und Zahlen sind erfunden.</p><h2>Handys weg, Köpfe frei</h2><p>Seit einem halben Jahr bleiben an unserer Schule die Handys in der Tasche. Viele haben geschimpft. Ich finde: Das Verbot wirkt. Seitdem können sich mehr Schüler im Unterricht gut konzentrieren.</p><p>Das zeigt unsere Umfrage. Vor dem Verbot kreuzten 90 Schüler an: „Ich kann mich im Unterricht gut konzentrieren.“ Ein halbes Jahr später waren es 120. Das ist ein Drittel mehr.</p><p>Auch die Schlafforscherin Dr. Mira Falkenau sagt: „Ohne Handy können sich Jugendliche besser konzentrieren.“ Wer ist jetzt noch gegen das Verbot?</p></article>`;
+const head=(t,m)=>`<div><h1 tabindex="-1">${t}</h1><p class="time">${m}</p></div>`;
+const go=(id,t,alt)=>`<button type="button" class="btn${alt?" alt":""}" data-go="${id}">${t}</button>`;
+const vote=(n,q)=>`<fieldset><legend>${q}</legend>${radios(n,VOTE,S.val[n])}</fieldset>`;
+const UM=`<div class="tablewrap"><table><thead><tr><th scope="col">Umfrage</th><th scope="col">Befragte</th><th scope="col">Angekreuzt</th></tr></thead><tbody><tr><th scope="row">${V}</th><td>150</td><td>90</td></tr><tr><th scope="row">${N}</th><td>240</td><td>120</td></tr></tbody></table></div>`;
+const EX=`<p>Im Kommentar steht nur der erste Satz der [[Expertin]]. Das ist ihre vollständige Aussage:</p><blockquote>„Ohne Handy können sich Jugendliche besser konzentrieren. Das zeigte sich in unserem Versuch: Wer das Handy eine Stunde vor dem Schlafen weglegte, war am nächsten Morgen aufmerksamer. Was ein Handyverbot in der Schule bewirkt, haben wir nicht untersucht.“</blockquote><p class="small">Dr. Mira Falkenau, Schlafforscherin (erfunden)</p>`;
+function recHTML(){const e=empfehlung();
+ if(!e)return `<h2>Deine Empfehlung</h2><p>Schätze dich ein und prüfe alle drei Aufgaben. Dann steht hier deine Empfehlung. Dafür zählt dein erster Versuch.</p>`;
+ return `<h2>Empfehlung: Weg ${e.w}</h2><p>${e.t} Du entscheidest selbst.</p><div class="row">${["A","B","C"].sort((a,b)=>(b===e.w)-(a===e.w)).map(w=>go("weg"+w,`Weg ${w}: ${WNAME[w]}`,w!==e.w)).join("")}</div>`;}
+function weg(w){return head(`Weg ${w}: ${WNAME[w]}`,"Lernweg, 12 Minuten allein")+
+ (S.val.vote1===undefined?`<section class="card"><p>Du hast im Auftakt noch nicht abgestimmt. Mach das zuerst, denn hier stehen neue Angaben.</p>${go("auftakt","Zum Auftakt")}</section>`:"")+
+ `<section class="card">${w==="C"?`<h2>Neue Angaben zur Expertin</h2>${EX}`:`<h2>Neue Angaben zur Umfrage</h2><p>Angekreuzt wurde: „Ich kann mich im Unterricht gut konzentrieren.“</p>${UM}`}<details><summary>Kommentar noch einmal lesen</summary>${KOMM}</details></section>`+
+ WEGE[w].map(task).join("")+`<div class="row">${go("partner","Weiter zur Partnerphase")}${go("check","Anderen Weg wählen",1)}</div>`;}
+const urteil=()=>S.weg?{A:"a3",B:"b3",C:"c3"}[S.weg]:null;
+const PAGES={
+start:()=>head("Trägt der Beleg?","Deutsch, Klasse 11, 45 Minuten")+`<section class="card"><p>Ein Kommentar will dich mit einer Umfrage und einer Expertin überzeugen. Prüfe selbst, ob ihm das gelingen darf.</p><ol class="steps"><li>Lies den Kommentar und stimme ab.</li><li>Teste, was du schon kannst.</li><li>Wähle eine der drei Brücken und prüfe einen [[Beleg]].</li><li>Schreibe deinen eigenen Merkkasten.</li></ol>${go("auftakt","Mit dem Auftakt beginnen")}</section>`,
+auftakt:()=>head("Auftakt","7 Minuten: 2 lesen, 1 abstimmen, 4 Fragen schreiben")+KOMM+`<section class="card"><h2>Stimme ab</h2>${vote("vote1","Überzeugen dich die Belege?")}</section>`+task("fragen")+go("check","Weiter zum Selbstcheck"),
+check:()=>head("Selbstcheck","5 Minuten")+`<section class="card"><h2>Schätze dich ein</h2><fieldset><legend>Ich kann prüfen, ob ein Beleg zu einer Behauptung passt.</legend>${radios("self",SELF,S.val.self)}</fieldset></section>`+["s1","s2","s3"].map(task).join("")+`<section class="card" id="rec" aria-live="polite">${recHTML()}</section>`,
+wegA:()=>weg("A"),wegB:()=>weg("B"),wegC:()=>weg("C"),
+partner:()=>{const u=urteil();return head("Partnerphase","Lernweg, 10 Minuten: 4 und 4 erklären, 2 verbessern")+`<section class="card"><h2>Erklärt euch eure Prüfung</h2><ol class="steps"><li>Erkläre deinem Partner vier Minuten lang, wie du den Beleg geprüft hast. Zeige deine Rechnung oder die passende Textstelle.</li><li>Tauscht danach die Rollen.</li></ol><p>Wer zuhört, fragt:</p><ul class="plain"><li>Was hast du miteinander verglichen?</li><li>Warum gerade das?</li></ul>${S.weg?go("weg"+S.weg,"Meine Lösung ansehen",1):""}</section><section class="card"><h2>Verbessere deinen Text</h2>${u?tf(u,"Dein Urteil aus Weg "+S.weg,T[u].texts[0][2]):`<p>Du hast noch keinen Weg gewählt.</p>${go("check","Weg wählen")}`}<label class="opt"><input type="checkbox" id="pdone"${S.val.partner?" checked":""}><span>Wir haben uns gegenseitig unsere Prüfung erklärt.</span></label></section>`+go("sicherung","Weiter zur Sicherung");},
+sicherung:()=>head("Sicherung","10 Minuten: 4 vergleichen, 1 abstimmen, 5 schreiben")+`<section class="card"><h2>Vergleicht eure Urteile</h2><ul class="plain"><li>Worin seid ihr euch einig?</li><li>Was hat jemand auf einem anderen Weg herausgefunden?</li></ul>${urteil()&&filled(urteil())?`<p>Dein Urteil:</p><blockquote id="mine"></blockquote>`:""}</section><section class="card"><h2>Stimme noch einmal ab</h2>${vote("vote2","Überzeugen dich die Belege jetzt?")}<p id="cmp" role="status"></p></section>`+task("merk")+`<section class="card"><p>Übertrage deinen Merkkasten in dein Heft. Die App behält ihn nur in diesem Browser.</p></section>`
+};
+
+/* ---------- Anzeigen ---------- */
+const main=document.getElementById("main");
+function showFb(id,ok,msg){const e=document.getElementById("fb-"+id);e.className="fb "+(ok?"ok":"hint");e.innerHTML=msg.map(m=>`<p>${m}</p>`).join("");}
+function cmp(){const c=document.getElementById("cmp");if(c)c.textContent=S.val.vote2===undefined?"":S.val.vote1===undefined?"Im Auftakt hast du nicht abgestimmt.":`Im Auftakt: ${VOTE[S.val.vote1]}. Jetzt: ${VOTE[S.val.vote2]}.`;}
+function render(focus){
+ const h=here();document.body.classList.toggle("home",h==="start");
+ if(h.startsWith("weg")&&S.weg!==h.slice(3)){S.weg=h.slice(3);if(focus)save();}
+ main.innerHTML=term(PAGES[h]());
+ main.querySelectorAll("[data-text]").forEach(t=>t.value=S.val[t.dataset.text]||"");
+ main.querySelectorAll("[data-num]").forEach(t=>t.value=S.val[t.dataset.num]||"");
+ for(const k in T)if(S.ok[k]&&document.getElementById("task-"+k)){if(T[k].opts){const i=S.val[k];if(T[k].opts[i]&&T[k].opts[i][1])showFb(k,true,[T[k].opts[i][2]]);}else T[k].nums.forEach(f=>{const j=judge(f,S.val[f.id]||"");if(j.ok)showFb(f.id,true,j.msg);});}
+ const m=document.getElementById("mine");if(m)m.textContent=S.val[urteil()];
+ cmp();drawMap();
+ if(focus){window.scrollTo(0,0);main.querySelector("h1").focus({preventScroll:true});}
+}
+function check(k){const t=T[k];let ok;
+ if(t.opts){const i=S.val[k];if(i===undefined){showFb(k,false,["Wähle zuerst eine Antwort aus."]);return;}ok=!!t.opts[i][1];showFb(k,ok,[t.opts[i][2]]);}
+ else{const r=t.nums.map(f=>{const j=judge(f,S.val[f.id]||"");showFb(f.id,j.ok,j.msg);return j;});ok=r.every(j=>j.ok);if(r.some(j=>j.empty)){save();return;}}
+ if(!(k in S.first))S.first[k]=ok;
+ S.ok[k]=ok;save();
+ const rec=document.getElementById("rec");if(rec)rec.innerHTML=recHTML();
+}
+function words(w){document.getElementById("dl").innerHTML=Object.keys(WORDS).map(k=>`<div${k===w?' class="hit"':""}><dt>${k}</dt><dd>${WORDS[k]}</dd></div>`).join("");const d=document.getElementById("words");d.showModal();const h=d.querySelector(".hit");d.scrollTop=0;if(h)h.scrollIntoView({block:"nearest"});}
+function nav(id){if(here()===id)render(true);else location.hash=id;}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.go)nav(d.go);
+ else if(d.check)check(d.check);
+ else if(d.word){e.preventDefault();words(d.word);}
+ else if(d.help){const k=d.help;S.help[k]=(S.help[k]||0)+1;save();const h=document.getElementById("help-"+k);h.innerHTML=helpHTML(k);const n=h.querySelector("button")||h.lastElementChild;n.tabIndex=n.tagName==="BUTTON"?0:-1;n.focus({preventScroll:true});}
+ else if(d.start){const t=document.getElementById("t-"+d.start);if(!t.value.includes(d.s.trim()))t.value=t.value.trim()?t.value.trimEnd()+"\n"+d.s:d.s;S.val[d.start]=t.value;save();t.focus();}
+ else if("close" in d)b.closest("dialog").close();
+ else if(b.id==="toMap")nav("start");
+ else if(b.id==="toWords")words();
+ else if(b.id==="wipe")document.getElementById("ask").showModal();
+ else if(b.id==="wipeYes"){S=leer();save();document.getElementById("ask").close();nav("start");}
+});
+main.addEventListener("input",e=>{const t=e.target,d=t.dataset;
+ if(d.text){S.val[d.text]=t.value;save();}
+ else if(d.num){S.val[d.num]=t.value;const f=document.getElementById("fb-"+d.num);f.className="fb";f.innerHTML="";const k=t.closest("section").id.slice(5);delete S.ok[k];save();}
+ else if(t.id==="pdone"){S.val.partner=t.checked;save();}
+ else if(t.type==="radio"){const i=+t.value;if(t.name.startsWith("o-")){const k=t.name.slice(2);S.val[k]=i;delete S.ok[k];const f=document.getElementById("fb-"+k);f.className="fb";f.innerHTML="";save();}
+  else{S.val[t.name]=i;save();cmp();const r=document.getElementById("rec");if(r)r.innerHTML=recHTML();}}
+});
+main.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.num){const c=e.target.closest("section").querySelector("[data-check]");check(c.dataset.check);}});
+window.addEventListener("hashchange",()=>render(true));
+document.getElementById("nostore").hidden=canStore;
+render(false);restore();
+</script>
+</body>
+</html>

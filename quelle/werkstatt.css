@@ -139,3 +139,52 @@ textarea{display:block;resize:vertical}
 @media(prefers-reduced-motion:reduce){.neu,#tKarte.neu .landkarte{animation-timing-function:steps(1,end)}}
 
 .verweis{border:0;background:none;padding:6px 0;min-height:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+
+/* Mitnehmen */
+.kopf a{margin-left:auto;color:#fff;font-weight:700;padding:10px 0}
+a{color:var(--blau)}
+.mitnehmen{margin:0 0 64px}
+.mitnehmen h2{font-size:clamp(24px,3vw,32px)}
+.mitnehmen h3{margin:0 0 6px;font-size:22px;line-height:1.2}
+.mitnehmen ol,.mitnehmen ul{list-style:none;margin:0;padding:0}
+.schritte{counter-reset:s;margin:18px 0 0!important}
+.schritte>li{counter-increment:s;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:18px 36px;align-items:center;padding:0 0 40px 74px}
+/* Der Weg verbindet die vier Schritte wie auf der Landkarte. */
+.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;z-index:1;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--gold);border:4px solid #fff;box-shadow:0 3px 0 #6b4a2f;font-weight:800;font-size:19px}
+.schritte>li:not(:last-child)::after{content:"";position:absolute;left:17px;top:30px;bottom:-14px;width:16px;background:#fdf0cf;border-inline:2px solid #6b4a2f}
+.schritte h3{padding-top:9px}
+.schritte>li>div:first-child{align-self:start;max-width:58ch}
+.tipp{margin-top:10px!important;color:var(--soft);font-size:16px}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;padding:12px 16px;font-weight:650}
+.fenster{background:#fff;border:7px solid var(--nav);border-radius:18px;padding:14px;display:grid;gap:8px;font-size:15px;box-shadow:var(--schatten)}
+.fenster i{font-style:normal;background:var(--grund);border-radius:99px;padding:5px 14px;color:var(--soft)}
+.fenster span,.fenster em{border:2px solid var(--rand);border-radius:10px;padding:7px 12px}
+.fenster .wahl{border-color:var(--akzent);background:#fff1ea;font-weight:750;color:#7a2a08}
+.fenster em{font-style:normal;justify-self:end;background:var(--nav);border-color:var(--nav);color:#fff;font-weight:700}
+.chat p{background:var(--grund);border-radius:12px;padding:7px 12px;justify-self:start;max-width:86%}
+.chat .du{background:#dcebf5;justify-self:end}
+.bilder{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bilder img{display:block;width:100%;height:auto;border-radius:14px;border:4px solid var(--nav)}
+.weitere{grid-column:1/-1;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:var(--schatten)}
+.weitere li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:8px 0}
+.weitere li+li{border-top:1px solid #e3e9f1}
+.weitere .neben{flex:none}
+.weitere .klein{min-height:1.5em}
+.probe-liste{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:var(--schatten);display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.probe-liste legend{float:left;grid-column:1/-1;font-size:20px;margin:0}
+.probe-liste label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.probe-liste input{width:22px;height:22px;flex:none;accent-color:#125b34}
+.probe-liste p{grid-column:1/-1;font-weight:750;color:var(--soft)}
+.probe-liste.fertig p{color:#125b34}
+.fakten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
+.fakten p+p{margin-top:8px}
+@media(max-width:899px){
+ .schritte>li{grid-template-columns:minmax(0,1fr);padding:0 0 34px 56px}
+ .schritte>li::before{width:44px;height:44px}
+ .schritte>li:not(:last-child)::after{left:14px}
+ .probe-liste,.fakten{grid-template-columns:minmax(0,1fr)}
+ .weitere{padding:12px 14px}
+}
+@media(max-width:560px){.weitere li{align-items:flex-start;flex-direction:column;gap:6px}.bilder{gap:8px}.bilder img{border-width:3px;border-radius:10px}}

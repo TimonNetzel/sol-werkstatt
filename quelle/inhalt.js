@@ -81,3 +81,36 @@ const BEISPIELE={
   auftrag:'Schreibe Jonas einen Rat in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Jonas, mit Raten zahlst du …'
  }
 };
+
+// Mitnehmen: vom kopierten Auftrag bis zum Link für die Klasse.
+// Knopfnamen und Preise stammen aus den Anleitungen der Anbieter. Quellen und Datum stehen in README.md.
+const STAND='27.12.2026';
+const KI={
+ claude:{
+  name:'Claude',schluss:'Veröffentliche die fertige App als Artefakt, damit ich sie als Link teilen kann.',
+  oeffnen:'Öffne <a href="https://claude.ai/code">claude.ai/code</a> und melde dich an. Klicke unter dem Eingabefeld auf das Menü für Repositories. Wähle dort „No repository“.',
+  oeffnenHinweis:'Ein Repository ist eine Ablage für Programmierer. Du brauchst hier keine.',
+  adresse:'claude.ai/code',menue:['Select repository',['No repository']],
+  einfuegenHinweis:'In unserem Test kamen die Fragen nach 17 Sekunden. Der Ablauf stand nach knapp 2 Minuten, die App nach weiteren gut 4 Minuten.',
+  teilen:'Öffne die fertige Seite und klicke auf „Share“. Wähle „Anyone with the link“. Kopiere den Link für deine Klasse.',
+  teilenHinweis:'Laut Anleitung öffnen Schüler den Link ohne Konto und ohne Anmeldung.',
+  fenster:['Share',['Only you','Anyone with the link']],
+  kosten:'Claude Pro kostet 20 US-Dollar im Monat, dazu kommt die Steuer. Claude Code ist darin enthalten, in der Gratis-Version nicht.',
+  quellen:[['Preise','https://claude.com/pricing'],['Teilen','https://support.claude.com/en/articles/9547008-share-artifacts']]
+ },
+ chatgpt:{
+  name:'ChatGPT',schluss:'Mache aus der fertigen App mit @Sites eine Website, ohne Datenbank und ohne Anmeldung. Veröffentliche sie erst nach meinem Ja.',
+  oeffnen:'Öffne <a href="https://chatgpt.com">chatgpt.com</a> im Browser und melde dich an. Starte einen neuen Chat.',
+  oeffnenHinweis:'Im Auftrag steht das Wort „Website“. Daran erkennt ChatGPT, dass es eine Seite bauen soll.',
+  adresse:'chatgpt.com',menue:['Neuer Chat',['Baue mit mir eine Unterrichtsstunde …']],
+  einfuegenHinweis:'Mit ChatGPT haben wir den Auftrag noch nicht getestet. Es kann anders ablaufen als hier gezeigt.',
+  teilen:'Öffne die fertige Website und klicke auf „Share“. Wähle „Anyone on the internet“ und veröffentliche sie. Kopiere den Link für deine Klasse.',
+  teilenHinweis:'Laut Anleitung ist eine öffentliche Seite ohne Konto erreichbar. Fehlt der Eintrag, ist er für dein Konto nicht freigeschaltet.',
+  fenster:['Share',['Only those invited','Anyone on the internet']],
+  kosten:'ChatGPT Plus kostet 20 US-Dollar im Monat. Das Veröffentlichen ist bis zum 31. Januar 2027 kostenlos. Danach gibt es jeden Monat ein Freikontingent.',
+  quellen:[['Preise','https://learn.chatgpt.com/docs/pricing'],['Veröffentlichen','https://learn.chatgpt.com/docs/sites/publishing-and-sharing'],['Kontingent','https://learn.chatgpt.com/docs/sites/usage-and-cost']]
+ }
+};
+// Der erste Satz ist der echte Änderungswunsch aus dem Test.
+const WUNSCH='Ich unterrichte Deutsch, Weg C soll nicht rechnen, sondern die Aussage einer Expertin aus dem Kommentar prüfen.';
+const WUENSCHE=['Einige Schüler lesen langsam. Kürze alle Aufgabentexte um die Hälfte.','Ersetze den Selbstcheck durch ein Partnerquiz mit vier Fragen.','Gib mir zusätzlich ein Lernblatt zum Drucken und eine Übersicht mit allen Lösungen.'];

@@ -32,6 +32,12 @@ def katex():
     return css, (k / "katex.min.js").read_text().replace("</script", "<\\/script")
 
 
+def einbetten(datei):
+    if datei.suffix == ".webp":
+        return "data:image/webp;base64," + base64.b64encode(datei.read_bytes()).decode()
+    return datei.read_text(encoding="utf-8")
+
+
 def main():
     ziel = Path(sys.argv[1] if len(sys.argv) > 1 else HERE)
     for f in SRC.iterdir():
@@ -39,7 +45,7 @@ def main():
             trennpunkte(f.name, f.read_text(encoding="utf-8"))
     css, js = katex()
     seite = (SRC / "index.html.in").read_text(encoding="utf-8")
-    seite = re.sub(r"\{\{([\w.-]+)\}\}", lambda m: (SRC / m[1]).read_text(encoding="utf-8"), seite)
+    seite = re.sub(r"\{\{([\w.-]+)\}\}", lambda m: einbetten(SRC / m[1]), seite)
     seite = seite.replace("@KATEXCSS@", css).replace("@KATEXJS@", js)
     ziel.mkdir(parents=True, exist_ok=True)
     (ziel / "index.html").write_text(seite, encoding="utf-8")

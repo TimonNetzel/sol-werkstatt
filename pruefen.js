@@ -97,6 +97,24 @@ const de=x=>String(x).replace('.',',');
   }
   await p.locator('input[name=fach][value=mathe]').evaluate(e=>e.click());await p.locator('#fFach').fill('Mathe');ok((await auftrag()).includes('Fach: Mathematik')&&(await auftrag()).includes('Binomial'),name+' Mathe ist Mathematik');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Auftrag ohne Überbreite');
+  // Mitnehmen: Auftrag und Schritte passen immer zur gewählten KI.
+  for(const [knopf,ki,andere,wort] of [['#kiWechsel','ChatGPT','Claude','@Sites'],['input[name=ki][value=claude]','Claude','ChatGPT','Artefakt']]){
+   await p.locator(knopf).evaluate(e=>e.click());
+   const a=await auftrag(),s=await p.locator('#mitnehmen').textContent();
+   ok(a.includes(wort)&&!a.includes(ki==='Claude'?'@Sites':'Artefakt'),name+' Auftrag für '+ki);
+   ok(s.includes('Du nutzt '+ki)&&s.includes('Lieber '+andere+'?')&&s.includes(ki==='Claude'?'Claude Pro kostet':'ChatGPT Plus kostet'),name+' Schritte für '+ki);
+   ok(await p.locator('input[name=ki][value='+ki.toLowerCase()+']').isChecked(),name+' Schalter '+ki);
+   ok(await p.locator('#bildOeffnen .wahl').count()===1&&await p.locator('#bildTeilen .wahl').count()===1,name+' Bilder '+ki);
+   ok(await p.evaluate(()=>[...document.querySelectorAll('#mitnehmen a')].every(a=>/^(https|file):/.test(a.href)&&a.textContent.trim())),name+' Links '+ki);
+   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&![...document.querySelectorAll('.fenster *,.weitere *')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline')),name+' Mitnehmen ohne Überbreite '+ki);
+  }
+  for(let i=0;i<3;i++){await p.locator('[data-wunsch="'+i+'"]').click();await p.waitForTimeout(60);ok(await p.evaluate(()=>navigator.clipboard.readText())===await p.evaluate(i=>WUENSCHE[i],i),name+' Satz '+i+' kopiert')}
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.bilder img')].every(i=>i.complete&&i.naturalWidth===640&&i.alt)),name+' Bilder geladen');
+  for(let i=0;i<4;i++)await p.locator('#liste label').nth(i).click();
+  ok((await p.locator('#listeStand').textContent()).startsWith('Alles geprüft'),name+' Liste fertig');
+  await p.locator('#liste label').first().click();ok(await p.locator('#listeStand').textContent()==='Noch ein Punkt.',name+' Liste offen');
+  if(name!=='Desktop')ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.pult')).visibility==='hidden'),name+' Leiste verdeckt Mitnehmen nicht');
+  await p.locator('#mitnehmen a[href="beispiel-deutsch.html"]').click();await p.waitForLoadState();ok((await p.title()).includes('Beleg')&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Beispielstunde öffnet sich');
   ok(!errs.length,name+' Konsole: '+errs.join(' | '));
   await ctx.close();
  }));
@@ -111,6 +129,8 @@ const de=x=>String(x).replace('.',',');
   fotos.push(foto('03-handy.png',H));
   fotos.push(foto('04-handy-doppelstunde.png',H,async(p,s)=>{await s('zeit','90')}));
   fotos.push(foto('05-handy-aufgabe.png',H,async(p,s)=>{await s('kontext','korb')}));
+  const teil=(datei,groesse,ki)=>(async()=>{const p=await b.newPage({viewport:groesse,deviceScaleFactor:2});await p.goto('file://'+dir+'/index.html');await p.locator('input[name=ki][value='+ki+']').evaluate(e=>e.click());await p.waitForTimeout(500);await p.addStyleTag({content:'.pult{display:none}'});await p.locator('#mitnehmen').screenshot({path:dir+'/ansichten/'+datei});await p.close()})();
+  fotos.push(teil('06-mitnehmen-claude.png',D,'claude'),teil('07-mitnehmen-handy-chatgpt.png',H,'chatgpt'));
   await Promise.all(fotos);
  }
  await b.close();
