@@ -1,4 +1,4 @@
-# SOL-Werkstatt / Entwurf mit „Umbauen“ und „Mitnehmen“
+# SOL-Werkstatt / Entwurf mit „Erleben“, „Umbauen“ und „Mitnehmen“
 
 SOL steht für selbstorganisiertes Lernen. Die Werkstatt ist kostenlos und braucht keine Anmeldung.
 
@@ -12,6 +12,18 @@ Die [Werkstatt](index.html) zeigt anderen Lehrkräften, wie sich eine SOL-Stunde
 | Wirtschaft, Sneaker | „Da zahlst du über ein Viertel drauf.“ | stimmt, 39 € von 150 € |
 
 [Desktop](ansichten/01-start.png) / [Mehr Hilfe und Doppelstunde](ansichten/02-wirtschaft-mehr-hilfe.png) / [Handy](ansichten/03-handy.png) / [Doppelstunde am Handy](ansichten/04-handy-doppelstunde.png) / [Aufgabe am Handy](ansichten/05-handy-aufgabe.png) / [Mitnehmen mit Claude](ansichten/06-mitnehmen-claude.png) / [Mitnehmen mit ChatGPT am Handy](ansichten/07-mitnehmen-handy-chatgpt.png) / [Auftrag, KI schlägt vor](ansichten/08-auftrag-ki-schlaegt-vor.png) / [Auftrag, eigenes Ziel](ansichten/09-auftrag-ich-gebe-ein.png) / [Auftrag am Handy](ansichten/10-auftrag-handy.png)
+
+## Erleben
+
+[Erleben](erleben.html) lässt Lehrkräfte eine kurze Stunde als Schüler durchspielen. Geplant sind 10 Minuten. Mia bekommt den Tipp, einen Text noch einmal zu lesen. Die Schüler prüfen ihn mit einer echten Studie. Der Tipp stimmt nach 5 Minuten, nach einer Woche nicht mehr.
+
+Danach zeigt die Seite, was dahintersteckt. Es geht um die eigene Vermutung, die Wahl des Wegs, den Hinweis zum Fehler, die eigenen Worte und den Abschluss allein. Von dort geht es zur Lehreransicht und zu „Umbauen“.
+
+Die Stunde füllt die unveränderte [Vorlage](vorlage/README.md). Der gelbe Balken und der Blick dahinter stehen als eigener Block am Ende der Datei.
+
+[Start](ansichten/11-erleben-start.png) / [Hinweis zum Fehler](ansichten/12-erleben-hinweis.png) / [Blick dahinter](ansichten/13-erleben-dahinter.png) / [Handy](ansichten/14-erleben-handy.png) / [Blick dahinter am Handy](ansichten/15-erleben-dahinter-handy.png)
+
+Quelle der Zahlen: Roediger und Karpicke, 2006, Experiment 1, [Psychological Science 17, Seite 249 bis 255](https://doi.org/10.1111/j.1467-9280.2006.01693.x). Die Zahlen im Selbstcheck und im Abschluss sind erfunden und so gekennzeichnet.
 
 ## Ziel, Indikatoren und Verlaufsplan
 
@@ -46,12 +58,13 @@ Preise und Knopfnamen stammen vom 27.12.2026:
 
 ## Prüfstand
 
-[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren. Alle 773 Prüfungen waren am 27.12.2026 fehlerfrei.
+[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren und beide Wege durch „Erleben“. Alle 899 Prüfungen waren am 27.12.2026 fehlerfrei.
 
 Offen bleiben:
 
-- Eine frühere Fassung des Auftrags lief einmal erfolgreich in Claude, mit einem Thema aus Deutsch. ChatGPT steht aus.
-- Die heutige Fassung des Auftrags lief noch nicht in einer KI. Das gilt auch für Verlaufsplan und Vorlage. Die Prüfung deckt nur den Text ab.
+- Der Auftrag lief mit Verlaufsplan und Vorlage zweimal erfolgreich in Claude, mit einem Thema aus Deutsch. ChatGPT steht aus.
+- „Erleben“ hat noch keine Lehrkraft durchgespielt. Die 10 Minuten sind geplant, nicht gemessen.
+- Die Zahlen der Studie sind mit Auszügen aus der Websuche abgeglichen. Den vollständigen Aufsatz haben wir nicht geöffnet.
 - Ob Vergleich, Merkkasten und Aufgabe zum Abschluss in 10 Minuten passen, zeigt erst der Unterricht.
 - Kein Anbieter wurde mit einem neuen Konto durchgeklickt. Offen ist, ob Claude beim ersten Start trotzdem nach GitHub fragt. Offen ist auch, ob ChatGPT das öffentliche Teilen in Deutschland für jedes Plus-Konto anbietet.
 - Eine SOL-Stunde lief noch nicht über einen geteilten Link von Claude oder ChatGPT.
@@ -65,6 +78,7 @@ Offen bleiben:
 python3 bauen.py
 node pruefen.js --bilder
 node vorlage/pruefen.js --bilder
+node vorlage/pruefen.js --datei erleben.html
 ```
 
 `--nur-bilder` erneuert nur die Ansichten. Der erste Bau lädt KaTeX per npm. Die fertige [index.html](index.html) braucht kein Internet.
@@ -73,6 +87,8 @@ node vorlage/pruefen.js --bilder
 | --- | --- |
 | [inhalt.js](quelle/inhalt.js) | Beispiele, Fehlerhinweise, Hilfen, Phasen und die Sätze an die KI |
 | [app.js](quelle/app.js) | Steuerung, Landkarte, Prüfung und Auftragstext, ohne Fachinhalt |
+| [erleben-inhalt.js](quelle/erleben-inhalt.js) | Inhalt der kurzen Stunde |
+| [erleben.js](quelle/erleben.js), [erleben.css](quelle/erleben.css) | Balken und Blick dahinter, Zusatz zur Vorlage |
 | `vorher.webp`, `nachher.webp` | Bilder aus dem Test mit Claude |
 | [werkstatt.css](quelle/werkstatt.css) | Gestaltung |
 | [vorlage/quelle](vorlage/quelle) | Steuerung, Prüfung und Beispielstunden der Vorlage |

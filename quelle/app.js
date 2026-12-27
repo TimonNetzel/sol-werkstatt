@@ -177,7 +177,9 @@ function stelle(id,wert){
 function zeigeStelle(teil,rand){
  const r=teil.getBoundingClientRect(),unten=innerWidth<900?document.querySelector('.pult').getBoundingClientRect().top:innerHeight;
  if(r.top>=0&&r.top+Math.min(r.height,unten-80)<=unten)return;
- scrollTo({top:scrollY+r.top-rand,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ // Am Handy endet der Bildlauf vor dem Auftrag. Sonst verschwindet die Leiste, die gerade benutzt wird.
+ const weit=innerWidth<900?Math.min(r.top-rand,el('ende').getBoundingClientRect().top-innerHeight*.55-12):r.top-rand;
+ scrollTo({top:scrollY+weit,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
 }
 
 document.addEventListener('change',e=>{

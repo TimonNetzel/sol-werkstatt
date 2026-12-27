@@ -19,7 +19,7 @@ button{cursor:pointer;border:0}
 .auftakt h1{font-size:clamp(29px,4.4vw,48px);}
 .auftakt h1 span{display:inline-block}
 .auftakt p{margin-top:12px;max-width:62ch;color:#e6edf6;font-size:18px}
-
+.zuerst{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.zuerst .haupt{color:#fff;text-decoration:none;display:inline-grid;place-items:center}.zuerst span{font-size:15px;color:#c9d6e6}
 .vorab{display:none}
 .bank{display:grid;grid-template-columns:350px minmax(0,1fr);gap:22px;align-items:start;margin-top:-56px}
 .pult{position:sticky;top:16px;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(20,32,46,.16);padding:16px}
@@ -144,6 +144,9 @@ textarea{display:block;resize:vertical}
  .spalten.eng{grid-template-columns:1fr}
  .woerter{grid-template-columns:1fr}
 }
+@media(max-width:480px){
+ .kopf .breit{gap:7px;font-size:15px}.kopf nav{gap:10px}.kopf a{font-size:14px}.kopf [href="#umbauen"]{display:none}.entwurf{padding:1px 8px;font-size:12px}
+}
 @media(max-width:375px){
  .station span{font-size:13px;padding:0 6px}.station small{font-size:12px;margin-left:3px}
  .paar span{font-size:12.5px}.regler{gap:4px 8px}.pult{padding-inline:8px}
@@ -153,7 +156,8 @@ textarea{display:block;resize:vertical}
 .verweis{border:0;background:none;padding:6px 0;min-height:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 
 /* Mitnehmen */
-.kopf a{margin-left:auto;color:#fff;font-weight:700;padding:10px 0}
+.kopf nav{margin-left:auto;display:flex;gap:22px}
+.kopf a{color:#fff;font-weight:700;padding:10px 0}
 a{color:var(--blau)}
 .mitnehmen{margin:0 0 64px}
 .mitnehmen h2{font-size:clamp(24px,3vw,32px)}

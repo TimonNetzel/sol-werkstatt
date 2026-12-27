@@ -1,13 +1,14 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SOL-Werkstatt</title><style>@KATEXCSS@{{werkstatt.css}}</style></head>
 <body>
-<header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span><a href="#mitnehmen">Mitnehmen</a></div></header>
+<header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span><nav aria-label="Teile der Werkstatt"><a href="erleben.html">Erleben</a><a href="#umbauen">Umbauen</a><a href="#mitnehmen">Mitnehmen</a></nav></div></header>
 <section class="auftakt"><div class="breit">
 <h1><span>Diese Stunde gehört dir.</span> <span>Bau sie um.</span></h1>
 <p>Deine Schüler prüfen eine Behauptung aus ihrem Alltag. Du bestimmst Fach, Lebenswelt, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
+<p class="zuerst"><a class="haupt" href="erleben.html">Erst als Schüler erleben</a> <span>Kurze Stunde, etwa 10 Minuten</span></p>
 <p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
 </div></section>
 <main class="breit">
-<div class="bank">
+<div class="bank" id="umbauen">
 <section class="pult" aria-label="Umbauen">
 <div class="satz" id="satz" aria-live="polite"></div>
 <div class="regler" id="regler"></div>

@@ -20,7 +20,7 @@ button{cursor:pointer;border:0}
 .auftakt h1{font-size:clamp(29px,4.4vw,48px);}
 .auftakt h1 span{display:inline-block}
 .auftakt p{margin-top:12px;max-width:62ch;color:#e6edf6;font-size:18px}
-
+.zuerst{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.zuerst .haupt{color:#fff;text-decoration:none;display:inline-grid;place-items:center}.zuerst span{font-size:15px;color:#c9d6e6}
 .vorab{display:none}
 .bank{display:grid;grid-template-columns:350px minmax(0,1fr);gap:22px;align-items:start;margin-top:-56px}
 .pult{position:sticky;top:16px;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(20,32,46,.16);padding:16px}
@@ -145,6 +145,9 @@ textarea{display:block;resize:vertical}
  .spalten.eng{grid-template-columns:1fr}
  .woerter{grid-template-columns:1fr}
 }
+@media(max-width:480px){
+ .kopf .breit{gap:7px;font-size:15px}.kopf nav{gap:10px}.kopf a{font-size:14px}.kopf [href="#umbauen"]{display:none}.entwurf{padding:1px 8px;font-size:12px}
+}
 @media(max-width:375px){
  .station span{font-size:13px;padding:0 6px}.station small{font-size:12px;margin-left:3px}
  .paar span{font-size:12.5px}.regler{gap:4px 8px}.pult{padding-inline:8px}
@@ -154,7 +157,8 @@ textarea{display:block;resize:vertical}
 .verweis{border:0;background:none;padding:6px 0;min-height:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 
 /* Mitnehmen */
-.kopf a{margin-left:auto;color:#fff;font-weight:700;padding:10px 0}
+.kopf nav{margin-left:auto;display:flex;gap:22px}
+.kopf a{color:#fff;font-weight:700;padding:10px 0}
 a{color:var(--blau)}
 .mitnehmen{margin:0 0 64px}
 .mitnehmen h2{font-size:clamp(24px,3vw,32px)}
@@ -203,14 +207,15 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
 @media(max-width:560px){.weitere li{align-items:flex-start;flex-direction:column;gap:6px}.bilder{gap:8px}.bilder img{border-width:3px;border-radius:10px}}
 </style></head>
 <body>
-<header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span><a href="#mitnehmen">Mitnehmen</a></div></header>
+<header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span><nav aria-label="Teile der Werkstatt"><a href="erleben.html">Erleben</a><a href="#umbauen">Umbauen</a><a href="#mitnehmen">Mitnehmen</a></nav></div></header>
 <section class="auftakt"><div class="breit">
 <h1><span>Diese Stunde gehört dir.</span> <span>Bau sie um.</span></h1>
 <p>Deine Schüler prüfen eine Behauptung aus ihrem Alltag. Du bestimmst Fach, Lebenswelt, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
+<p class="zuerst"><a class="haupt" href="erleben.html">Erst als Schüler erleben</a> <span>Kurze Stunde, etwa 10 Minuten</span></p>
 <p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
 </div></section>
 <main class="breit">
-<div class="bank">
+<div class="bank" id="umbauen">
 <section class="pult" aria-label="Umbauen">
 <div class="satz" id="satz" aria-live="polite"></div>
 <div class="regler" id="regler"></div>
@@ -581,7 +586,9 @@ function stelle(id,wert){
 function zeigeStelle(teil,rand){
  const r=teil.getBoundingClientRect(),unten=innerWidth<900?document.querySelector('.pult').getBoundingClientRect().top:innerHeight;
  if(r.top>=0&&r.top+Math.min(r.height,unten-80)<=unten)return;
- scrollTo({top:scrollY+r.top-rand,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ // Am Handy endet der Bildlauf vor dem Auftrag. Sonst verschwindet die Leiste, die gerade benutzt wird.
+ const weit=innerWidth<900?Math.min(r.top-rand,el('ende').getBoundingClientRect().top-innerHeight*.55-12):r.top-rand;
+ scrollTo({top:scrollY+weit,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
 }
 
 document.addEventListener('change',e=>{

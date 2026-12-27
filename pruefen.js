@@ -44,6 +44,7 @@ const de=x=>String(x).replace('.',',');
       await p.waitForTimeout(450);
       const sicht=await p.evaluate(()=>{const r=document.querySelector('.neu').getBoundingClientRect(),q=document.querySelector('.pult').getBoundingClientRect();return r.top>=0&&r.top<(innerWidth<900?q.top:innerHeight)-60&&(r.top<120||r.bottom<=(innerWidth<900?q.top:innerHeight)+1)});
       ok(sicht,w+' geänderter Teil sichtbar nach '+id);
+      ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.pult')).visibility==='visible'),w+' Leiste bleibt nach '+id);
      }
      ok(await p.locator('.station').count()===(z==='90'?7:4),w+' Stationen');
      const min=await p.locator('.station small').allTextContents();
@@ -142,6 +143,30 @@ const de=x=>String(x).replace('.',',');
   if(name!=='Desktop')ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.pult')).visibility==='hidden'),name+' Leiste verdeckt Mitnehmen nicht');
   ok(await p.evaluate(()=>[...document.querySelectorAll('a[href^="vorlage/"]')].length)===4&&['vorlage','vorlage-formeln'].every(f=>require('fs').existsSync(dir+'/vorlage/'+f+'.html')),name+' Vorlagen liegen bereit');
   await p.locator('#mitnehmen a[href="beispiel-deutsch.html"]').click();await p.waitForLoadState();ok((await p.title()).includes('Beleg')&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Beispielstunde öffnet sich');
+  // Erleben: beide Wege, einmal mit und einmal ohne Fehler, danach der Blick dahinter.
+  await p.goto('file://'+dir+'/index.html');
+  ok(await p.evaluate(()=>{const r=document.querySelector('.zuerst a').getBoundingClientRect(),u=document.querySelector('.pult').getBoundingClientRect(),k=[...document.querySelectorAll('.kopf .breit>*,.kopf a')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);return r.bottom<=(innerWidth<900?u.top:innerHeight)&&k.every(x=>x.right<=innerWidth&&x.height<50)}),name+' Erleben ohne Rollen sichtbar');
+  for(const [weg,fehler] of [['A',true],['B',false]]){
+   await p.goto('file://'+dir+'/index.html');await p.locator(weg==='A'?'.zuerst a':'.kopf a[href="erleben.html"]').click();await p.waitForLoadState();
+   const v=name+' Erleben '+weg,tun=t=>p.locator('#fuss [data-tun="'+t+'"]').click(),nimm=(n,w)=>p.locator('label:has(input[name="'+n+'"][value="'+w+'"])').click();
+   await p.evaluate(()=>{S=neu();sichere();zurKarte()});
+   ok((await p.locator('#gast').textContent()).startsWith('Du bist jetzt Schüler')&&await p.locator('#dahinter').count()===0,v+' Rahmen');
+   await p.locator('[data-tun=weiterlernen]').click();await nimm('t0',0);await p.locator('#t1').fill('Wann war der Test?');await tun('weiter');
+   await p.locator('[data-tun=weiterlernen]').click();for(const w of [1,2]){await nimm('sicher',2);await nimm('t0',w);await tun('pruefen');await tun('weiter')}
+   ok(await p.locator('.weg.vor').getAttribute('data-w')==='B',v+' Vorschlag');await p.locator('.weg[data-w='+weg+']').click();
+   if(weg==='A'){await p.locator('#t0').fill('81');await p.locator('#t1').fill('56');await tun('pruefen');ok((await p.locator('#meldung').textContent()).includes('5 Minuten'),v+' Hinweis');await p.locator('#t0').fill('42');await tun('pruefen');await tun('weiter');await nimm('t0',1);await tun('pruefen')}
+   else{await nimm('t0',0);await nimm('t0',2);await tun('pruefen')}
+   ok(await p.locator('#meldung .gut').count()===1,v+' gelöst');await tun('weiter');
+   await p.locator('[data-tun=weiterlernen]').click();await p.locator('#t0').fill('Schreib auf, 56 statt 42 %.');await tun('weiter');ok(await p.locator('#dahinter').count()===0,v+' noch nicht fertig');
+   await p.locator('[data-tun=weiterlernen]').click();await nimm('t0',1);await p.locator('#t1').fill('Handy B, 20 Stunden.');await tun('pruefen');await tun('weiter');
+   const d=await p.locator('#dahinter').textContent();
+   ok(d.includes('Dein Tipp am Anfang war „Ja“')&&d.includes(weg==='A'?'schlug Weg B vor. Du hast Weg A gewählt':'schlug Weg B vor. Du bist ihn gegangen')&&d.includes(fehler?'Bei „Mias Test ist in einer Woche“':'Wer „Wer nach 5 Minuten vorn liegt')&&!/undefined|null/.test(d),v+' Blick dahinter: '+d);
+   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&scrollY===0),v+' ohne Überbreite');
+   await p.reload();await p.waitForTimeout(100);ok(await p.locator('#dahinter').count()===1,v+' nach Neuladen');
+   await p.locator('#dahinter a[href="#lehrkraft"]').click();await p.waitForTimeout(80);ok((await p.locator('#gast').textContent()).startsWith('So sieht es')&&await p.locator('#dahinter').count()===0&&(await p.locator('#haupt').textContent()).includes('Verlaufsplan'),v+' Lehransicht');
+   await p.locator('#haupt a[href="#karte"]').click();await p.waitForTimeout(80);await p.locator('#dahinter a.haupt').click();await p.waitForLoadState();await p.waitForTimeout(200);
+   ok(p.url().endsWith('index.html#umbauen')&&await p.evaluate(()=>{const r=document.querySelector('#umbauen').getBoundingClientRect();return r.top>=-1&&r.top<200}),v+' weiter zum Umbauen')
+  }
   ok(!errs.length,name+' Konsole: '+errs.join(' | '));
   await b.close();
  }));
@@ -165,6 +190,10 @@ const de=x=>String(x).replace('.',',');
    await p.evaluate(()=>document.activeElement.blur());
    await p.locator('#auftrag').screenshot({path:dir+'/ansichten/'+datei});await p.close()})();
   fotos.push(ziel('08-auftrag-ki-schlaegt-vor.png',D,false),ziel('09-auftrag-ich-gebe-ein.png',D,true),ziel('10-auftrag-handy.png',H,true));
+  const erleben=(datei,groesse,tun)=>(async()=>{const p=await b.newPage({viewport:groesse,deviceScaleFactor:2});await p.goto('file://'+dir+'/erleben.html');await p.evaluate(tun);await p.waitForTimeout(6500);await p.screenshot({path:dir+'/ansichten/'+datei,fullPage:datei.includes('dahinter')});await p.close()})();
+  const fertig=()=>{S.weg='A';S.a={'auftakt.0':{w:{0:0,1:'Wann?'}},'selbstcheck.0':{w:{0:1},ok:true,n:1,sicher:2,hilfe:0},'selbstcheck.1':{w:{0:2},ok:true,n:1,sicher:2,hilfe:0},'weg-a.0':{w:{0:'42',1:'56'},ok:true,n:2,hilfe:0},'weg-a.1':{w:{0:1},ok:true,n:1,hilfe:0},'rat.0':{w:{0:'Schreib auf.'}},'abschluss.0':{w:{0:1,1:'B'},ok:true,n:1}};for(const s of meinWeg())S.fertig[s.id]=true;sichere();zurKarte()};
+  const versuch=()=>{geh('weg-a');akte('weg-a.0').w={0:'81',1:'56'};pruefe();scrollTo(0,0)};
+  fotos.push(erleben('11-erleben-start.png',D,()=>{}),erleben('12-erleben-hinweis.png',D,versuch),erleben('13-erleben-dahinter.png',D,fertig),erleben('14-erleben-handy.png',H,()=>geh('auftakt')),erleben('15-erleben-dahinter-handy.png',H,fertig));
   await Promise.all(fotos);await b.close()
  }
  console.log(checks+' Prüfungen, '+fails+' Fehler');process.exit(fails?1:0)

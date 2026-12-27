@@ -1,4 +1,4 @@
-"""Baut die SOL-Werkstatt aus quelle/ und die beiden Vorlagen aus vorlage/quelle/.
+"""Baut die SOL-Werkstatt und die Stunde „Erleben“ aus quelle/ und die beiden Vorlagen aus vorlage/quelle/.
 
 Aufruf im Stamm des Repos: python3 bauen.py
 KaTeX kommt beim ersten Bau einmal per npm nach .katex und steckt danach in der fertigen Datei.
@@ -61,6 +61,18 @@ def vorlagen(ziel, css, js):
         print(datei, len(seite.encode()) // 1024, "KB")
 
 
+def erleben(ziel):
+    """Füllt vorlage.html mit der kurzen Stunde. Der Rahmen der Werkstatt kommt als eigener Block ans Ende."""
+    seite = (ziel / "vorlage/vorlage.html").read_text(encoding="utf-8")
+    a, e = "// ===== INHALT ANFANG =====\n", "// ===== INHALT ENDE ====="
+    seite = seite[: seite.index(a) + len(a)] + (SRC / "erleben-inhalt.js").read_text(encoding="utf-8") + seite[seite.index(e) :]
+    css, js = ((SRC / f"erleben.{x}").read_text(encoding="utf-8") for x in ("css", "js"))
+    vorn, hinten = seite.rsplit("</body>", 1)
+    seite = f"{vorn}<!-- Rahmen der Werkstatt, gehört nicht zur Vorlage -->\n<style>\n{css}</style>\n<script>\n{js}</script>\n</body>{hinten}"
+    (ziel / "erleben.html").write_text(seite, encoding="utf-8")
+    print("erleben.html", len(seite.encode()) // 1024, "KB")
+
+
 def main():
     ziel = Path(sys.argv[1] if len(sys.argv) > 1 else HERE)
     for f in SRC.iterdir():
@@ -74,8 +86,9 @@ def main():
     (ziel / "index.html").write_text(seite, encoding="utf-8")
     print("index.html", len(seite.encode()) // 1024, "KB")
     vorlagen(ziel / "vorlage", css, js)
+    erleben(ziel)
     q = HERE / "vorlage/quelle"
-    subprocess.run([sys.executable, str(HERE / "stilcheck.py"), str(SRC / "inhalt.js"), str(SRC / "index.html.in"), str(q / "inhalt-deutsch.js"), str(q / "inhalt-mathe.js")], check=False)
+    subprocess.run([sys.executable, str(HERE / "stilcheck.py"), str(SRC / "inhalt.js"), str(SRC / "erleben-inhalt.js"), str(SRC / "erleben.js"), str(SRC / "index.html.in"), str(q / "inhalt-deutsch.js"), str(q / "inhalt-mathe.js")], check=False)
 
 
 if __name__ == "__main__":
