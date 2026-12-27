@@ -1,0 +1,51 @@
+"""Baut die SOL-Werkstatt als eine HTML-Datei aus quelle/.
+
+Aufruf im Stamm des Repos: python3 bauen.py
+KaTeX kommt beim ersten Bau einmal per npm nach .katex und steckt danach in der fertigen Datei.
+"""
+import base64
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from stilcheck import trennpunkte
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE / "quelle"
+
+
+def katex():
+    k = HERE / ".katex/node_modules/katex/dist"
+    if not (k / "katex.min.js").exists():
+        subprocess.run(["npm", "install", "--no-save", "--silent", "--prefix", str(HERE / ".katex"), "katex@0.16"], check=True)
+
+    def ff(m):
+        fam = re.search(r'font-family:"?KaTeX_(\w+)', m[0])[1]
+        if fam not in ("Main", "Math"):
+            return ""
+        f = re.search(r"url\(fonts/([^)]+\.woff2)\)", m[0])[1]
+        b64 = base64.b64encode((k / "fonts" / f).read_bytes()).decode()
+        return re.sub(r"src:[^;}]+", f'src:url(data:font/woff2;base64,{b64}) format("woff2")', m[0])
+
+    css = re.sub(r"@font-face\{[^}]*\}", ff, (k / "katex.min.css").read_text())
+    return css, (k / "katex.min.js").read_text().replace("</script", "<\\/script")
+
+
+def main():
+    ziel = Path(sys.argv[1] if len(sys.argv) > 1 else HERE)
+    for f in SRC.iterdir():
+        if f.suffix in (".js", ".in"):
+            trennpunkte(f.name, f.read_text(encoding="utf-8"))
+    css, js = katex()
+    seite = (SRC / "index.html.in").read_text(encoding="utf-8")
+    seite = re.sub(r"\{\{([\w.-]+)\}\}", lambda m: (SRC / m[1]).read_text(encoding="utf-8"), seite)
+    seite = seite.replace("@KATEXCSS@", css).replace("@KATEXJS@", js)
+    ziel.mkdir(parents=True, exist_ok=True)
+    (ziel / "index.html").write_text(seite, encoding="utf-8")
+    print("index.html", len(seite.encode()) // 1024, "KB")
+    subprocess.run([sys.executable, str(HERE / "stilcheck.py"), str(SRC / "inhalt.js"), str(SRC / "index.html.in")], check=False)
+
+
+if __name__ == "__main__":
+    main()

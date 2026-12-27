@@ -1,0 +1,42 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SOL-Werkstatt: Umbauen</title><style>@KATEXCSS@{{werkstatt.css}}</style></head>
+<body>
+<header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span></div></header>
+<section class="auftakt"><div class="breit">
+<h1><span>Diese Stunde gehört dir.</span> <span>Bau sie um.</span></h1>
+<p>Deine Schüler prüfen eine Behauptung aus ihrem Alltag. Du bestimmst Fach, Lebenswelt, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
+<p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
+</div></section>
+<main class="breit">
+<div class="bank">
+<section class="pult" aria-label="Umbauen">
+<div class="satz" id="satz" aria-live="polite"></div>
+<div class="regler" id="regler"></div>
+<p class="ehrlich">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
+</section>
+<section class="geraet" aria-label="Schülervorschau">
+<div class="leiste"><b id="gkopf"></b><span>Das sehen deine Schüler</span></div>
+<div class="teil" id="tKarte"></div>
+<div class="teil" id="tAufgabe"></div>
+<div class="teil" id="tHilfe"></div>
+<div class="teil" id="tText"></div>
+</section>
+</div>
+<section class="auftrag" id="auftrag">
+<h2>Dein Auftrag für Claude oder ChatGPT</h2>
+<p>Er enthält alles, was du oben eingestellt hast. Trage dein Fach und dein Thema ein und kopiere ihn. Das geht mit jedem Fach.</p>
+<div class="spalten">
+<div class="felder">
+<label>Dein Fach<input id="fFach" type="text" autocomplete="off"></label>
+<label>Dein Thema<input id="fThema" type="text" autocomplete="off"></label>
+<label>Deine Lerngruppe<input id="fGruppe" type="text" autocomplete="off" placeholder="zum Beispiel Klasse 11, Berufskolleg"></label>
+<label>Eigener Wunsch<textarea id="fWunsch" rows="3" placeholder="zum Beispiel: Zum Schluss gestaltet jeder ein Plakat."></textarea></label>
+<p class="klein">Diese Angaben stehen nur im Auftrag. Die Vorschau zeigt sie nicht. Trage keine Namen und Noten von Schülern ein.</p>
+</div>
+<div class="zettel"><pre id="prompt" tabindex="0" aria-label="Auftragstext"></pre><button class="haupt" id="kopieren">Auftrag kopieren</button><p class="klein" id="kopiert" role="status"></p></div>
+</div>
+</section>
+</main>
+<script>@KATEXJS@</script>
+<script>
+'use strict';
+{{inhalt.js}}{{app.js}}</script></body></html>
