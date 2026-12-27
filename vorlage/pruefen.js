@@ -123,6 +123,10 @@ async function speicher(b){
   await p.evaluate(()=>zurKarte());await p.evaluate(()=>geh('auftakt'));ok(await p.locator('#t1').inputValue()==='Bleibt das?','Speicher '+n+' innerhalb der Seite');
   await p.reload();ok(await da(p)===bleibt,'Speicher '+n+' nach Neuladen');ok(!p.errs.length,'Speicher '+n+' '+p.errs);await p.context().close()
  }
+ // Sofort nach dem letzten Klick neu laden, während nur die zweite Kopie etwas liefert. Früher fehlte dann meist der letzte Schritt.
+ let verloren=0;
+ for(let i=0;i<8;i++){const p=await seite(b,DE,GROESSEN[1][1],'Storage.prototype.getItem=()=>null');await p.evaluate(()=>{geh(STATIONEN[0].id);akte(STATIONEN[0].id+'.0').w={0:0,1:'x'}});await p.locator('#fuss [data-tun=weiter]').click();await p.reload();await p.waitForTimeout(200);if(!await p.evaluate(()=>S.fertig[STATIONEN[0].id]))verloren++;await p.context().close()}
+ ok(!verloren,'sofort neu geladen, letzter Schritt fehlt '+verloren+' von 8');
  let p=await seite(b,DE,GROESSEN[1][1]);await schreib(p);await p.evaluate(()=>localStorage.clear());await p.reload();ok(await da(p),'localStorage beim Neuladen leer');
  for(let n=0;n<15;n++){await p.reload();if(!await da(p)){ok(false,'Neuladen '+n);break}}ok(true,'15-mal neu geladen');
  await p.evaluate(()=>{localStorage.setItem(SCHLUESSEL,'{kaputt')});await p.reload();ok(await da(p),'Kaputter Eintrag');

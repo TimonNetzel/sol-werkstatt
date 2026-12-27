@@ -3,16 +3,16 @@
 <header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span><nav aria-label="Teile der Werkstatt"><a href="erleben.html">Erleben</a><a href="#umbauen">Umbauen</a><a href="#mitnehmen">Mitnehmen</a></nav></div></header>
 <section class="auftakt"><div class="breit">
 <h1><span>Diese Stunde gehört dir.</span> <span>Bau sie um.</span></h1>
-<p>Deine Schüler prüfen eine Behauptung aus ihrem Alltag. Du bestimmst Fach, Lebenswelt, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
+<p>Deine Schüler prüfen eine Behauptung aus Alltag oder Beruf. Du bestimmst Fach, Bezug, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
 <p class="zuerst"><a class="haupt" href="erleben.html">Erst als Schüler erleben</a> <span>Kurze Stunde, etwa 10 Minuten</span></p>
-<p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
+<p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach oder Beruf fehlt? Trage es hier ein.</button></p>
 </div></section>
 <main class="breit">
 <div class="bank" id="umbauen">
 <section class="pult" aria-label="Umbauen">
 <div class="satz" id="satz" aria-live="polite"></div>
 <div class="regler" id="regler"></div>
-<p class="ehrlich">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
+<p class="ehrlich">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach oder Beruf fehlt? Trage es hier ein.</button></p>
 </section>
 <section class="geraet" aria-label="Schülervorschau">
 <div class="leiste"><b id="gkopf"></b><span>Das sehen deine Schüler</span></div>
@@ -32,6 +32,12 @@
 <fieldset><legend>Deine KI</legend><div class="paar"><label><input type="radio" name="ki" value="claude" checked><span>Claude</span></label><label><input type="radio" name="ki" value="chatgpt"><span>ChatGPT</span></label></div></fieldset>
 <label>Dein Fach<input id="fFach" type="text" autocomplete="off"></label>
 <label>Dein Thema<input id="fThema" type="text" autocomplete="off"></label>
+<fieldset><legend>Bezug</legend><div class="paar"><label><input type="radio" name="bezugAuftrag" value="alltag" checked><span>Alltag</span></label><label><input type="radio" name="bezugAuftrag" value="beruf"><span>Beruf</span></label></div></fieldset>
+<div class="eigenes">
+<fieldset id="schwerpunkte" hidden><legend>Schwerpunkt</legend><div class="paar" id="schwerpunktWahl"></div></fieldset>
+<label>Genauer, wenn du magst<input id="fGenauer" type="text" autocomplete="off" aria-describedby="genauerText"></label>
+<p class="klein" id="genauerText"></p>
+</div>
 <fieldset><legend>Ziel und Indikatoren</legend><div class="paar"><label><input type="radio" name="zielweg" value="ki" checked><span>KI schlägt vor</span></label><label><input type="radio" name="zielweg" value="ich"><span>Ich gebe ein</span></label></div><p class="klein" id="zielText"></p></fieldset>
 <div class="eigenes" id="eigenes" hidden>
 <label>Dein Ziel<textarea id="fZiel" rows="2" placeholder="Die Schüler beurteilen, ob …"></textarea></label>
@@ -44,7 +50,7 @@
 <label>Typischer Denkfehler<textarea id="fFehler" rows="2" placeholder="zum Beispiel: Ein Zitat gilt schon als Beweis."></textarea></label>
 <label>Eigener Wunsch<textarea id="fWunsch" rows="3" placeholder="zum Beispiel: Zum Schluss gestaltet jeder ein Plakat."></textarea></label>
 </div></details>
-<p class="klein">Diese Angaben stehen nur im Auftrag. Die Vorschau zeigt sie nicht. Trage keine Namen und Noten von Schülern ein.</p>
+<p class="klein">Diese Angaben stehen nur im Auftrag. Allein der Bezug ändert auch die Vorschau. Trage keine Namen und Noten von Schülern ein.</p>
 </div>
 <div class="zettel"><pre id="prompt" tabindex="0" aria-label="Auftragstext"></pre><button class="haupt" id="kopieren">Auftrag kopieren</button><p class="klein" id="kopiert" role="status"></p></div>
 </div>

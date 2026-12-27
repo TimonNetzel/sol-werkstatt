@@ -107,6 +107,7 @@ textarea{display:block;resize:vertical}
 .felder .klein{margin-top:6px}
 .eigenes{display:grid;gap:14px;border-left:4px solid var(--gold);padding-left:14px}
 .eigenes[hidden]{display:none}
+#schwerpunktWahl label:last-child{grid-column:1/-1}
 .eigenes textarea{field-sizing:content;min-height:78px}
 #fIndikatoren{min-height:128px}
 .eigenes .klein{margin-top:-8px}

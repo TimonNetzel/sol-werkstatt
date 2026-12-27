@@ -108,6 +108,7 @@ textarea{display:block;resize:vertical}
 .felder .klein{margin-top:6px}
 .eigenes{display:grid;gap:14px;border-left:4px solid var(--gold);padding-left:14px}
 .eigenes[hidden]{display:none}
+#schwerpunktWahl label:last-child{grid-column:1/-1}
 .eigenes textarea{field-sizing:content;min-height:78px}
 #fIndikatoren{min-height:128px}
 .eigenes .klein{margin-top:-8px}
@@ -210,16 +211,16 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
 <header class="kopf"><div class="breit"><b>SOL-Werkstatt</b><span class="entwurf">Entwurf</span><nav aria-label="Teile der Werkstatt"><a href="erleben.html">Erleben</a><a href="#umbauen">Umbauen</a><a href="#mitnehmen">Mitnehmen</a></nav></div></header>
 <section class="auftakt"><div class="breit">
 <h1><span>Diese Stunde gehört dir.</span> <span>Bau sie um.</span></h1>
-<p>Deine Schüler prüfen eine Behauptung aus ihrem Alltag. Du bestimmst Fach, Lebenswelt, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
+<p>Deine Schüler prüfen eine Behauptung aus Alltag oder Beruf. Du bestimmst Fach, Bezug, Hilfe und Zeit. Tippe etwas an und schau, was sich ändert.</p>
 <p class="zuerst"><a class="haupt" href="erleben.html">Erst als Schüler erleben</a> <span>Kurze Stunde, etwa 10 Minuten</span></p>
-<p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
+<p class="vorab">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach oder Beruf fehlt? Trage es hier ein.</button></p>
 </div></section>
 <main class="breit">
 <div class="bank" id="umbauen">
 <section class="pult" aria-label="Umbauen">
 <div class="satz" id="satz" aria-live="polite"></div>
 <div class="regler" id="regler"></div>
-<p class="ehrlich">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach fehlt? Trage es hier ein.</button></p>
+<p class="ehrlich">Die Beispiele sind vorbereitet. Auf dieser Seite arbeitet keine KI. <button class="verweis" data-zumfach>Dein Fach oder Beruf fehlt? Trage es hier ein.</button></p>
 </section>
 <section class="geraet" aria-label="Schülervorschau">
 <div class="leiste"><b id="gkopf"></b><span>Das sehen deine Schüler</span></div>
@@ -239,6 +240,12 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
 <fieldset><legend>Deine KI</legend><div class="paar"><label><input type="radio" name="ki" value="claude" checked><span>Claude</span></label><label><input type="radio" name="ki" value="chatgpt"><span>ChatGPT</span></label></div></fieldset>
 <label>Dein Fach<input id="fFach" type="text" autocomplete="off"></label>
 <label>Dein Thema<input id="fThema" type="text" autocomplete="off"></label>
+<fieldset><legend>Bezug</legend><div class="paar"><label><input type="radio" name="bezugAuftrag" value="alltag" checked><span>Alltag</span></label><label><input type="radio" name="bezugAuftrag" value="beruf"><span>Beruf</span></label></div></fieldset>
+<div class="eigenes">
+<fieldset id="schwerpunkte" hidden><legend>Schwerpunkt</legend><div class="paar" id="schwerpunktWahl"></div></fieldset>
+<label>Genauer, wenn du magst<input id="fGenauer" type="text" autocomplete="off" aria-describedby="genauerText"></label>
+<p class="klein" id="genauerText"></p>
+</div>
 <fieldset><legend>Ziel und Indikatoren</legend><div class="paar"><label><input type="radio" name="zielweg" value="ki" checked><span>KI schlägt vor</span></label><label><input type="radio" name="zielweg" value="ich"><span>Ich gebe ein</span></label></div><p class="klein" id="zielText"></p></fieldset>
 <div class="eigenes" id="eigenes" hidden>
 <label>Dein Ziel<textarea id="fZiel" rows="2" placeholder="Die Schüler beurteilen, ob …"></textarea></label>
@@ -251,7 +258,7 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
 <label>Typischer Denkfehler<textarea id="fFehler" rows="2" placeholder="zum Beispiel: Ein Zitat gilt schon als Beweis."></textarea></label>
 <label>Eigener Wunsch<textarea id="fWunsch" rows="3" placeholder="zum Beispiel: Zum Schluss gestaltet jeder ein Plakat."></textarea></label>
 </div></details>
-<p class="klein">Diese Angaben stehen nur im Auftrag. Die Vorschau zeigt sie nicht. Trage keine Namen und Noten von Schülern ein.</p>
+<p class="klein">Diese Angaben stehen nur im Auftrag. Allein der Bezug ändert auch die Vorschau. Trage keine Namen und Noten von Schülern ein.</p>
 </div>
 <div class="zettel"><pre id="prompt" tabindex="0" aria-label="Auftragstext"></pre><button class="haupt" id="kopieren">Auftrag kopieren</button><p class="klein" id="kopiert" role="status"></p></div>
 </div>
@@ -289,16 +296,23 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:14px;p
 
 const REGLER=[
  {id:'fach',name:'Fach',wahl:[['mathe','Mathe'],['wirtschaft','Wirtschaft']]},
- {id:'kontext',name:'Lebenswelt',wahl:null},
+ {id:'bezug',name:'Bezug',wahl:[['alltag','Alltag'],['beruf','Beruf']]},
  {id:'hilfe',name:'Hilfe',wahl:[['wenig','wenig'],['viel','viel']]},
  {id:'zeit',name:'Zeit',wahl:[['45','45 min'],['90','90 min']]}
 ];
 
-const KONTEXTE={mathe:[['spiel','Handyspiel'],['korb','Basketball']],wirtschaft:[['handy','Handy'],['sneaker','Sneaker']]};
+// Jedes Fach zeigt dieselbe Aufgabe einmal im Alltag und einmal im Beruf. Die Zahlen bleiben gleich.
+const AUSWAHL={mathe:{alltag:'spiel',beruf:'maschine'},wirtschaft:{alltag:'handy',beruf:'tablet'}};
+
+// Angaben für den Auftrag. Die Vorschau zeigt sie nicht.
+const SCHWERPUNKTE=['Wirtschaft','Technik','Gesundheit','Soziales'];
+const BEZUG={
+ alltag:{genauer:'zum Beispiel Basketball oder Musik',hinweis:'Leer lassen geht auch. Dann schlägt die KI etwas vor.'},
+ beruf:{genauer:'zum Beispiel Pflege, Blutdruck messen',hinweis:'Hier passt auch ein anderer Schwerpunkt, zum Beispiel Gestaltung. Die KI listet auf, was du fachlich prüfen sollst.'}
+};
 
 const SAETZE={
  fach:{mathe:'Baue dieselbe Stunde für Mathematik. Die Schüler prüfen weiter eine Behauptung.',wirtschaft:'Baue dieselbe Stunde für Wirtschaft. Die Schüler prüfen weiter eine Behauptung.'},
- kontext:{spiel:'Viele in der Klasse spielen am Handy. Nimm ein Event als Beispiel.',korb:'Viele in der Klasse spielen Basketball. Nimm Freiwürfe als Beispiel.',handy:'Viele in der Klasse wollen ein neues Handy. Nimm eine Vertragswerbung.',sneaker:'Viele in der Klasse kaufen Sneaker online. Nimm eine Ratenzahlung.'},
  hilfe:{wenig:'Diese Klasse ist sicher. Ein einziger Denkanstoß genügt.',viel:'Einige brauchen mehr Hilfe. Gib drei Hilfestufen, Worterklärungen und einen Satzanfang dazu.'},
  zeit:{45:'Kürze auf eine Einzelstunde. Der gemeinsame Abschluss bleibt.',90:'Mach daraus eine Doppelstunde mit Training, Teamauftrag und Gegenprobe.'}
 };
@@ -319,7 +333,8 @@ const DOPPEL=[
 
 const BEISPIELE={
  spiel:{
-  thema:'Binomialverteilung, mindestens k',einstieg:'die Statistik eines Handyspiels',
+  thema:'Binomialverteilung, mindestens k',einstieg:'die Statistik eines Handyspiels',probe:'Kostprobe aus dem Alltag',
+  satz:'Viele in der Klasse spielen am Handy. Nimm ein Event als Beispiel.',
   szene:'Lukas zeigt Mia in der Pause sein Handyspiel. Ein neues Event startet.',
   karte:{kopf:'📱 Event-Statistik',ziel:'Sammle mindestens 2 seltene Gegenstände in 20 Ziehungen.',werte:[['Drop-Rate je Ziehung','10 %'],['Deine Chance','$P(X = 2) ≈ 28,5 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
   tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
@@ -330,20 +345,22 @@ const BEISPIELE={
   woerter:[['Drop-Rate','Chance auf einen seltenen Gegenstand bei einer Ziehung'],['mindestens 2','2 oder mehr']],
   auftrag:'Schreibe Lukas eine Antwort in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Lukas, die Statistik zeigt nur …'
  },
- korb:{
-  thema:'Binomialverteilung, mindestens k',einstieg:'die Auswertung einer Trainings-App',
-  szene:'Jonas trifft beim Freiwurf mit 70 %. Er wirft 10 Freiwürfe.',
-  karte:{kopf:'🏀 Trainings-App',ziel:'Triff mindestens 7 von 10 Freiwürfen.',werte:[['Trefferquote','70 %'],['Deine Chance','$P(X = 7) ≈ 26,7 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
-  tabelle:['$k$','$P(X = k)$',[['7','0,2668'],['8','0,2335'],['9','0,1211'],['10','0,0282']]],
-  frage:'Wie groß ist die Chance auf mindestens 7 Treffer?',einheit:'%',wert:65,tol:0.15,
-  fehler:[[26.7,'Das ist die Chance auf genau 7. Welche Trefferzahlen gehören noch zu „mindestens 7“?'],[38.3,'Du hast erst ab 8 addiert. Erreicht Jonas mit genau 7 Treffern sein Ziel?'],[35,'Das ist die Chance auf höchstens 6 Treffer. Du suchst das Gegenteil.'],[62.1,'Hier fehlt eine Trefferzahl. Wie viele Freiwürfe kann Jonas höchstens treffen?']],
-  stufen:['Welche Trefferzahlen erfüllen das Ziel?','Das Ziel ist mit 7, 8, 9 oder 10 Treffern erreicht. Addiere diese Werte.','Ein ähnlicher Fall: Für mindestens 9 Treffer gilt $0,1211 + 0,0282 = 0,1493$. Das sind rund 14,9 %.'],
-  beleg:'$0,2668 + 0,2335 + 0,1211 + 0,0282 = 0,6496$. Das sind rund 65 %.',
-  woerter:[['Trefferquote','Anteil der Würfe, die in den Korb gehen'],['mindestens 7','7 oder mehr']],
-  auftrag:'Schreibe Jonas eine Antwort in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Jonas, die App zeigt nur …'
+ maschine:{
+  thema:'Binomialverteilung, mindestens k',einstieg:'der Prüfbericht einer Maschine',probe:'Kostprobe aus der Technik',
+  satz:'Meine Klasse lernt im Schwerpunkt Technik. Nimm einen Prüfbericht aus der Werkstatt.',
+  szene:'Mia macht eine Ausbildung in einer Metallwerkstatt. Sie prüft 20 Teile aus einer alten Maschine.',
+  karte:{kopf:'⚙️ Prüfbericht',ziel:'Prüfe 20 Teile. Stoppe die Maschine ab 2 fehlerhaften Teilen.',werte:[['Ausschuss je Teil','10 %'],['Maschine stoppt','$P(X = 2) ≈ 28,5 %$']],urteil:'Ein Stopp ist unwahrscheinlich.'},
+  tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
+  frage:'Wie wahrscheinlich sind mindestens 2 fehlerhafte Teile?',einheit:'%',wert:60.8,tol:0.15,
+  fehler:[[28.5,'Das gilt für genau 2 fehlerhafte Teile. Welche Anzahlen gehören noch zu „mindestens 2“?'],[39.2,'Du hast 0 und 1 addiert. Dann läuft die Maschine weiter. Was fehlt bis 100 %?'],[32.3,'Du hast auch die 2 abgezogen. Stoppt Mia die Maschine bei genau 2 fehlerhaften Teilen?'],[87.8,'Du hast nur die 0 abgezogen. Reicht ein einziges fehlerhaftes Teil für den Stopp?']],
+  stufen:['Bei welchen Anzahlen läuft die Maschine weiter?','Nur bei 0 und 1 läuft die Maschine weiter. Addiere ihre Wahrscheinlichkeiten.','Ein ähnlicher Fall: Das Gegenteil hat zusammen $0,3$. Dann hat das gesuchte Ereignis $1 − 0,3 = 0,7$. Das sind 70 %.'],
+  beleg:'$1 − (0,1216 + 0,2702) = 0,6082$. Das sind rund 60,8 %.',
+  woerter:[['Ausschuss','Anteil der Teile, die einen Fehler haben'],['mindestens 2','2 oder mehr']],
+  auftrag:'Schreibe der Meisterin eine Rückmeldung in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Der Prüfbericht zeigt nur …'
  },
  handy:{
-  thema:'Vertragskosten vergleichen',einstieg:'eine Werbung für einen Handyvertrag',
+  thema:'Vertragskosten vergleichen',einstieg:'eine Werbung für einen Handyvertrag',probe:'Kostprobe aus dem Alltag',
+  satz:'Viele in der Klasse wollen ein neues Handy. Nimm eine Vertragswerbung.',
   szene:'Mia braucht ein neues Handy. Lukas schickt ihr diese Werbung.',
   karte:{kopf:'📣 Vertragswerbung',ziel:'Das neue Handy für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommst du es nirgends.'},
   tabelle:['Mias Alternative','Preis',[['Handy kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
@@ -354,17 +371,18 @@ const BEISPIELE={
   woerter:[['Laufzeit','so lange zahlst du mindestens'],['einmalig','nur ein einziges Mal']],
   auftrag:'Schreibe Mia einen Rat in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Mia, vergleiche zuerst …'
  },
- sneaker:{
-  thema:'Kosten einer Ratenzahlung beurteilen',einstieg:'der Rat einer Freundin zur Ratenzahlung',
-  szene:'Jonas will neue Sneaker. Er fragt Mia, ob sich Raten lohnen.',
-  karte:{kopf:'👟 An der Kasse',ziel:'Zahle in 12 Monatsraten.',werte:[['Rate je Monat','15 €'],['Gebühr, einmalig','9 €']],urteil:'Mia: „Da zahlst du über ein Viertel drauf.“'},
-  tabelle:['Sofort zahlen','Preis',[['Sneaker','150 €']]],
-  frage:'Wie viel Euro zahlt Jonas mit Raten mehr?',einheit:'€',wert:39,tol:0.5,
-  fehler:[[30,'Die Raten stimmen. Lies die Karte noch einmal. Was kommt einmalig dazu?'],[189,'Das ist der Gesamtpreis mit Raten. Wie viel mehr ist das als beim Sofortkauf?'],[180,'Das ist die Summe der Raten. Was kommt dazu und womit vergleichst du?'],[135,'Du hast nur eine Rate abgezogen. Wie viele Raten zahlt Jonas?']],
-  stufen:['Was zahlt Jonas mit Raten insgesamt?','Rechne 12 Raten plus die Gebühr. Ziehe dann den Sofortpreis ab.','Ein ähnlicher Fall: 6 Raten zu 20 € und 5 € Gebühr. Das sind $6 * 20 + 5 = 125$ Euro. Sofort kostet es 110 €. Der Aufpreis ist 15 €.'],
-  beleg:'$12 * 15 + 9 = 189$ und $189 − 150 = 39$. Jonas zahlt 39 € mehr. Ein Viertel von 150 € sind 37,50 €.',
-  woerter:[['Rate','ein Teil des Preises, den du jeden Monat zahlst'],['Gebühr','Geld für einen Dienst']],
-  auftrag:'Schreibe Jonas einen Rat in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Jonas, mit Raten zahlst du …'
+ tablet:{
+  thema:'Vertragskosten vergleichen',einstieg:'eine Werbung an einen Pflegedienst',probe:'Kostprobe aus der Pflege',
+  satz:'Meine Klasse lernt im Schwerpunkt Gesundheit. Nimm eine Werbung an einen Pflegedienst.',
+  szene:'Jonas macht eine Ausbildung bei einem Pflegedienst. Das Team braucht ein Tablet für die Pflegeberichte.',
+  karte:{kopf:'📣 Werbung für Betriebe',ziel:'Das neue Tablet für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommen Sie es nirgends.'},
+  tabelle:['Alternative','Preis',[['Tablet kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
+  frage:'Wie viel Euro beträgt der Unterschied nach 24 Monaten?',einheit:'€',wert:220,tol:0.5,
+  fehler:[[180,'Fast. Lies die Werbung noch einmal. Welcher Preis fällt nur einmal an?'],[25,'Das ist der Unterschied für einen Monat. Der Vertrag läuft 24 Monate.'],[600,'Du hast nur die Monatspreise verglichen. Welche einmaligen Kosten gibt es auf beiden Seiten?'],[640,'Bei der Alternative fehlt noch ein Preis. Woher kommt das Tablet?'],[1000,'Das ist der Gesamtpreis der Werbung. Was kostet die Alternative?'],[780,'Das ist der Gesamtpreis der Alternative. Was kostet die Werbung?']],
+  stufen:['Welche Kosten fallen einmal an? Welche jeden Monat?','Berechne beide Gesamtpreise. Rechne jeweils 24 Monatspreise plus die einmaligen Kosten.','Ein ähnlicher Fall: 12 Monate zu 10 € und einmalig 30 €. Das sind $12 * 10 + 30 = 150$ Euro.'],
+  beleg:'Werbung: $24 * 40 + 40 = 1000$ Euro. Alternative: $24 * 15 + 420 = 780$ Euro. Der Unterschied beträgt 220 €.',
+  woerter:[['Laufzeit','so lange zahlt der Betrieb mindestens'],['einmalig','nur ein einziges Mal']],
+  auftrag:'Schreibe deinem Team einen Rat in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Vergleicht zuerst …'
  }
 };
 
@@ -413,19 +431,18 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const texCode=t=>t.replace(/≈/g,'\\approx ').replace(/\*/g,'\\cdot ').replace(/−/g,'-').replace(/(\d),(\d)/g,'$1{,}$2').replace(/ ?%/g,'\\,\\%');
 const tex=h=>String(h).replace(/\$([^$]+)\$/g,(m,f)=>katex.renderToString(texCode(f),{throwOnError:false,output:'html'})).replace(/(\d) ([%€])/g,'$1&nbsp;$2');
 
-const wahl={fach:'mathe',kontext:'spiel',hilfe:'wenig',zeit:'45'};
-let station=0,schueler,ki='claude',zielweg='ki';
+const wahl={fach:'mathe',bezug:'alltag',hilfe:'wenig',zeit:'45'};
+let station=0,schueler,ki='claude',zielweg='ki',schwerpunkt='';
 const neuerSchueler=()=>({tipp:'',zahl:'',stufe:0,meldung:'',gut:false,text:''});
 schueler=neuerSchueler();
 
-const beispiel=()=>BEISPIELE[wahl.kontext];
+const beispiel=()=>BEISPIELE[AUSWAHL[wahl.fach][wahl.bezug]];
 const phasen=()=>wahl.zeit==='90'?[...STUNDE,...DOPPEL]:STUNDE.map(q=>q.allein?{...q,text:q.allein}:q);
 const fachname=()=>wahl.fach==='mathe'?'Mathematik':'Wirtschaft';
 
 function zeigeRegler(){
  el('regler').innerHTML=REGLER.map(r=>{
-  const w=r.wahl||KONTEXTE[wahl.fach];
-  return '<fieldset><legend>'+r.name+'</legend><div class="paar">'+w.map(([v,t])=>'<label><input type="radio" name="'+r.id+'" value="'+v+'"'+(wahl[r.id]===v?' checked':'')+'><span>'+t+'</span></label>').join('')+'</div></fieldset>'
+  return '<fieldset><legend>'+r.name+'</legend><div class="paar">'+r.wahl.map(([v,t])=>'<label><input type="radio" name="'+r.id+'" value="'+v+'"'+(wahl[r.id]===v?' checked':'')+'><span>'+t+'</span></label>').join('')+'</div></fieldset>'
  }).join('')
 }
 function zeigeSatz(s){
@@ -454,7 +471,7 @@ function zeigeKarte(){
 function zeigeAufgabe(){
  const x=beispiel(),k=x.karte;
  el('gkopf').textContent=fachname();
- el('tAufgabe').innerHTML='<p class="probe">Kostprobe zum Ausprobieren</p><p>'+x.szene+'</p><div class="spalten eng"><div class="behauptung"><b class="kk">'+k.kopf+'</b><p class="ziel">'+k.ziel+'</p><div class="werte">'+k.werte.map(([a,b])=>'<div><small>'+a+'</small><b>'+tex(b)+'</b></div>').join('')+'</div><p class="urteil">'+k.urteil+'</p></div>'
+ el('tAufgabe').innerHTML='<p class="probe">'+x.probe+'</p><p>'+x.szene+'</p><div class="spalten eng"><div class="behauptung"><b class="kk">'+k.kopf+'</b><p class="ziel">'+k.ziel+'</p><div class="werte">'+k.werte.map(([a,b])=>'<div><small>'+a+'</small><b>'+tex(b)+'</b></div>').join('')+'</div><p class="urteil">'+k.urteil+'</p></div>'
   +'<table><tr><th>'+tex(x.tabelle[0])+'</th><th>'+tex(x.tabelle[1])+'</th></tr>'+x.tabelle[2].map(z=>'<tr>'+z.map(c=>'<td>'+tex(/^[\d,]+$/.test(c)?'$'+c+'$':c)+'</td>').join('')+'</tr>').join('')+'</table></div>'
   +'<fieldset class="abstimmung"><legend>Stimmt das? Was vermutest du?</legend>'+['Ja','Nein','Weiß nicht'].map(t=>'<label><input type="radio" name="tipp" value="'+t+'"'+(schueler.tipp===t?' checked':'')+'><span>'+t+'</span></label>').join('')+'</fieldset>'
 }
@@ -498,16 +515,26 @@ function zielTeil(ziel,indikatoren){
   ...(indikatoren.length?['- Meine Indikatoren:',...indikatoren.map((z,i)=>'  '+(i+1)+'. '+z)]:['- Meine Indikatoren: Schlage mir welche vor, die zu meinem Ziel passen.']),
   '- Prüfe, ob meine Angaben diese Form haben und beobachtbar sind. Schlage mir Änderungen vor. Ändere nichts ohne mein Ja.']
 }
+// Nennt die Lehrkraft einen eigenen Bereich, passt das Beispiel der Vorschau nicht mehr.
+function einstieg(eigen){
+ const x=beispiel(),beruf=wahl.bezug==='beruf',genauer=el('fGenauer').value.trim(),punkt=beruf?schwerpunkt:'';
+ const bereich=punkt&&genauer?punkt+', genauer: '+genauer:punkt||genauer;
+ return ['Bezug: '+(beruf?'Beruf':'Alltag'),
+  ...(bereich?[(beruf?'Schwerpunkt: ':'Lebenswelt: ')+bereich]:beruf&&eigen?['Schwerpunkt: Frage mich danach.']:[]),
+  'Einstieg: Die Schüler prüfen eine Behauptung aus '+(beruf?'dem Beruf':'ihrem Alltag')+'. '
+  +(eigen||bereich?'Schlage mir drei Behauptungen vor, die zu Fach, Thema und '+(beruf?'Schwerpunkt':bereich?'Lebenswelt':'Lerngruppe')+' passen.':'Mein Beispiel dafür ist '+x.einstieg+'.')
+  +' Der Aufgabentext verrät nicht, ob sie stimmt.']
+}
 function prompt(){
  const x=beispiel(),p=phasen(),v=id=>el(id).value.trim(),wunsch=v('fWunsch'),fremd=anderesFach(),eigenesZiel=zielweg==='ich',doppel=wahl.zeit==='90';
  // Das Beispiel der Vorschau passt nur zum Thema der Vorschau.
- const eigen=fremd||(v('fThema')&&v('fThema')!==x.thema),welt=KONTEXTE[wahl.fach].find(([k])=>k===wahl.kontext)[1];
+ const eigen=fremd||(v('fThema')&&v('fThema')!==x.thema),beruf=wahl.bezug==='beruf';
  return ['Baue mit mir eine Unterrichtsstunde zum selbstorganisierten Lernen als Web-App.','',
   'Fach: '+(fremd?v('fFach'):fachname()),
   'Thema: '+(v('fThema')||(fremd?'Frage mich danach.':x.thema)),
   'Lerngruppe: '+(v('fGruppe')||'Frage mich danach.'),
   'Zeit: '+(wahl.zeit==='90'?'Doppelstunde, 90 Minuten':'Einzelstunde, 45 Minuten'),
-  'Einstieg: Die Schüler prüfen eine Behauptung aus ihrem Alltag. '+(eigen?'Schlage mir drei Behauptungen vor, die zu Fach und Thema passen. Eine davon kommt aus der Lebenswelt „'+welt+'“.':'Mein Beispiel dafür ist '+x.einstieg+'.')+' Der Aufgabentext verrät nicht, ob sie stimmt.',
+  ...einstieg(eigen),
   'Hilfe: '+(wahl.hilfe==='viel'?'Drei Stufen je Aufgabe, dazu Worterklärungen und ein Satzanfang für freie Texte. Die letzte Stufe zeigt einen ähnlichen Fall, nicht die Lösung.':'Ein kurzer Denkanstoß je Aufgabe.'),
   'Typischer Denkfehler: '+(v('fFehler')||'Schlage mir einen vor, der zum Thema passt.'),
   ...(wunsch?['Mein Wunsch: '+wunsch]:[]),'',
@@ -515,6 +542,7 @@ function prompt(){
   'Ablauf:',...p.map((q,i)=>(i+1)+'. '+q.name+', '+q.min+' Minuten. '+q.text),'',
   'Das gilt für alle Aufgaben:',
   '- Jede Aufgabe gehört zu einem Indikator. Zu jedem Indikator gibt es mindestens eine Aufgabe.',
+  ...(beruf?['- Das Ziel kommt aus dem Fach. Der Beruf liefert die Situation. Erkläre Fachwörter aus dem Beruf kurz. Kennzeichne erfundene Werte.']:[]),
   '- Alle Lernwege führen zum selben Ziel. Sie unterscheiden sich in Hilfe und Anspruch.',
   '- Mindestens eine Aufgabe macht den typischen Denkfehler sichtbar. Der Hinweis in der App greift ihn auf.',
   '- Die letzte Aufgabe prüft das Ziel an einem neuen Beispiel. Jeder löst sie allein und ohne Hilfe. '+(doppel?'Sie ist die Gegenprobe.':'Sie gehört in die Sicherung und dauert höchstens 4 Minuten. Der Lernweg wird dafür nicht kürzer.'),'',
@@ -531,6 +559,7 @@ function prompt(){
   '   b) Verlaufsplan als Tabelle: Phase mit Zeit, Tun der Schüler, Tun der Lehrkraft, Material',
   '   c) Aufgaben als Tabelle: Indikator, Aufgabe, Lösung, woran ich den Indikator erkenne',
   '   d) Plan für Zeitnot: was zuerst wegfällt. Die letzte Aufgabe bleibt.',
+  ...(beruf?['   e) Berufliche Angaben, die ich fachlich prüfen soll. Sag dazu, wo du unsicher bist.']:[]),
   '3. Baue erst nach meinem Ja.',
   '4. Löse jede Aufgabe selbst nach. Öffne die App mit #pruefung und beseitige jeden Fehler. Teste sie am Handy und am Computer.',
   '5. '+KI[ki].schluss,
@@ -540,7 +569,12 @@ function zeigeZielweg(){
  const ich=zielweg==='ich';el('eigenes').hidden=!ich;
  el('zielText').textContent=ich?'Die KI prüft deine Angaben. Sie ändert nichts ohne dein Ja.':'Du bekommst zuerst Ziel, Indikatoren und Verlaufsplan. Gebaut wird nach deinem Ja.'
 }
-function zeigeAuftrag(){el('fFach').placeholder=fachname();el('fThema').placeholder=anderesFach()?'zum Beispiel das Thema deiner nächsten Stunde':beispiel().thema;el('prompt').textContent=prompt();el('kopiert').textContent=''}
+function zeigeBezug(){
+ const beruf=wahl.bezug==='beruf';
+ document.querySelector('input[name=bezugAuftrag][value='+wahl.bezug+']').checked=true;
+ el('schwerpunkte').hidden=!beruf;el('fGenauer').placeholder=BEZUG[wahl.bezug].genauer;el('genauerText').textContent=BEZUG[wahl.bezug].hinweis
+}
+function zeigeAuftrag(){zeigeBezug();el('fFach').placeholder=fachname();el('fThema').placeholder=anderesFach()?'zum Beispiel das Thema deiner nächsten Stunde':beispiel().thema;el('prompt').textContent=prompt();el('kopiert').textContent=''}
 
 // Mitnehmen: Die Schritte richten sich nach der gewählten KI.
 function zeigeSchritte(){
@@ -563,16 +597,14 @@ async function kopiere(text,quelle,meldung,ok){
 }
 
 function zeige(){zeigeKarte();zeigeAufgabe();zeigeHilfe();zeigeText();zeigeAuftrag()}
-const TEILE={fach:['tKarte','tAufgabe','tHilfe','tText'],kontext:['tAufgabe','tHilfe','tText'],hilfe:['tHilfe','tText'],zeit:['tKarte']};
+const TEILE={fach:['tKarte','tAufgabe','tHilfe','tText'],bezug:['tAufgabe','tHilfe','tText'],hilfe:['tHilfe','tText'],zeit:['tKarte']};
 function stelle(id,wert){
  if(wahl[id]===wert)return;
  wahl[id]=wert;
- if(id==='fach')wahl.kontext=KONTEXTE[wert][0][0];
- if(id==='fach'||id==='kontext')schueler=neuerSchueler();
+ if(id==='fach'||id==='bezug')schueler=neuerSchueler();
  if(id==='hilfe')schueler.stufe=0;
  if(id==='zeit')station=wert==='90'?STUNDE.length:0;
- if(id==='fach')zeigeRegler();
- zeige();zeigeSatz(SAETZE[id][wert]);
+ zeige();zeigeSatz(id==='bezug'?beispiel().satz:SAETZE[id][wert]);
  const f=document.querySelector('input[name="'+id+'"][value="'+wert+'"]');if(f)f.focus({preventScroll:true});
  const teile=TEILE[id].map(el);
  document.querySelectorAll('.neu').forEach(t=>t.classList.remove('neu'));
@@ -594,6 +626,9 @@ function zeigeStelle(teil,rand){
 document.addEventListener('change',e=>{
  const t=e.target;
  if(REGLER.some(r=>r.id===t.name))stelle(t.name,t.value);
+ // Unten beim Auftrag umgestellt: Die Vorschau zieht mit, die Seite bleibt stehen.
+ else if(t.name==='bezugAuftrag'){wahl.bezug=t.value;schueler=neuerSchueler();zeigeRegler();zeigeSatz(beispiel().satz);zeige()}
+ else if(t.name==='schwerpunkt'){schwerpunkt=t.value;zeigeAuftrag()}
  else if(t.name==='tipp')schueler.tipp=t.value;
  else if(t.name==='ki')waehleKi(t.value);
  else if(t.name==='zielweg'){zielweg=t.value;zeigeZielweg();zeigeAuftrag()}
@@ -602,7 +637,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
  if(e.target.id==='zahl')schueler.zahl=e.target.value;
  else if(e.target.id==='antwort')schueler.text=e.target.value;
- else if(/^f(Fach|Thema|Gruppe|Wunsch|Ziel|Indikatoren|Fehler)$/.test(e.target.id))zeigeAuftrag()
+ else if(/^f(Fach|Thema|Gruppe|Wunsch|Ziel|Indikatoren|Fehler|Genauer)$/.test(e.target.id))zeigeAuftrag()
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='zahl'){pruefe();if(innerWidth>=900)el('zahl').focus()}});
 document.addEventListener('click',e=>{
@@ -618,6 +653,7 @@ document.addEventListener('click',e=>{
 new IntersectionObserver(e=>document.querySelector('.pult').classList.toggle('weg',e[0].isIntersecting),{rootMargin:'0px 0px -45% 0px'}).observe(el('ende'));
 let breite=innerWidth;
 addEventListener('resize',()=>{if(innerWidth!==breite){breite=innerWidth;zeigeKarte()}});
+el('schwerpunktWahl').innerHTML=[...SCHWERPUNKTE.map(s=>[s,s]),['','Noch offen']].map(([v,t])=>'<label><input type="radio" name="schwerpunkt" value="'+v+'"'+(v?'':' checked')+'><span>'+t+'</span></label>').join('');
 zeigeRegler();zeigeSatz('');zeige();zeigeZielweg();zeigeSchritte();zeigeListe();
 el('wunsch').textContent='„'+WUNSCH+'“';
 el('wuensche').innerHTML=WUENSCHE.map((w,i)=>'<li><span>'+esc(w)+'</span><button class="neben" data-wunsch="'+i+'" aria-label="Satz '+(i+1)+' kopieren">Kopieren</button></li>').join('');

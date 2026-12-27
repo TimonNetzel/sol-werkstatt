@@ -4,16 +4,23 @@
 
 const REGLER=[
  {id:'fach',name:'Fach',wahl:[['mathe','Mathe'],['wirtschaft','Wirtschaft']]},
- {id:'kontext',name:'Lebenswelt',wahl:null},
+ {id:'bezug',name:'Bezug',wahl:[['alltag','Alltag'],['beruf','Beruf']]},
  {id:'hilfe',name:'Hilfe',wahl:[['wenig','wenig'],['viel','viel']]},
  {id:'zeit',name:'Zeit',wahl:[['45','45 min'],['90','90 min']]}
 ];
 
-const KONTEXTE={mathe:[['spiel','Handyspiel'],['korb','Basketball']],wirtschaft:[['handy','Handy'],['sneaker','Sneaker']]};
+// Jedes Fach zeigt dieselbe Aufgabe einmal im Alltag und einmal im Beruf. Die Zahlen bleiben gleich.
+const AUSWAHL={mathe:{alltag:'spiel',beruf:'maschine'},wirtschaft:{alltag:'handy',beruf:'tablet'}};
+
+// Angaben für den Auftrag. Die Vorschau zeigt sie nicht.
+const SCHWERPUNKTE=['Wirtschaft','Technik','Gesundheit','Soziales'];
+const BEZUG={
+ alltag:{genauer:'zum Beispiel Basketball oder Musik',hinweis:'Leer lassen geht auch. Dann schlägt die KI etwas vor.'},
+ beruf:{genauer:'zum Beispiel Pflege, Blutdruck messen',hinweis:'Hier passt auch ein anderer Schwerpunkt, zum Beispiel Gestaltung. Die KI listet auf, was du fachlich prüfen sollst.'}
+};
 
 const SAETZE={
  fach:{mathe:'Baue dieselbe Stunde für Mathematik. Die Schüler prüfen weiter eine Behauptung.',wirtschaft:'Baue dieselbe Stunde für Wirtschaft. Die Schüler prüfen weiter eine Behauptung.'},
- kontext:{spiel:'Viele in der Klasse spielen am Handy. Nimm ein Event als Beispiel.',korb:'Viele in der Klasse spielen Basketball. Nimm Freiwürfe als Beispiel.',handy:'Viele in der Klasse wollen ein neues Handy. Nimm eine Vertragswerbung.',sneaker:'Viele in der Klasse kaufen Sneaker online. Nimm eine Ratenzahlung.'},
  hilfe:{wenig:'Diese Klasse ist sicher. Ein einziger Denkanstoß genügt.',viel:'Einige brauchen mehr Hilfe. Gib drei Hilfestufen, Worterklärungen und einen Satzanfang dazu.'},
  zeit:{45:'Kürze auf eine Einzelstunde. Der gemeinsame Abschluss bleibt.',90:'Mach daraus eine Doppelstunde mit Training, Teamauftrag und Gegenprobe.'}
 };
@@ -34,7 +41,8 @@ const DOPPEL=[
 
 const BEISPIELE={
  spiel:{
-  thema:'Binomialverteilung, mindestens k',einstieg:'die Statistik eines Handyspiels',
+  thema:'Binomialverteilung, mindestens k',einstieg:'die Statistik eines Handyspiels',probe:'Kostprobe aus dem Alltag',
+  satz:'Viele in der Klasse spielen am Handy. Nimm ein Event als Beispiel.',
   szene:'Lukas zeigt Mia in der Pause sein Handyspiel. Ein neues Event startet.',
   karte:{kopf:'📱 Event-Statistik',ziel:'Sammle mindestens 2 seltene Gegenstände in 20 Ziehungen.',werte:[['Drop-Rate je Ziehung','10 %'],['Deine Chance','$P(X = 2) ≈ 28,5 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
   tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
@@ -45,20 +53,22 @@ const BEISPIELE={
   woerter:[['Drop-Rate','Chance auf einen seltenen Gegenstand bei einer Ziehung'],['mindestens 2','2 oder mehr']],
   auftrag:'Schreibe Lukas eine Antwort in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Lukas, die Statistik zeigt nur …'
  },
- korb:{
-  thema:'Binomialverteilung, mindestens k',einstieg:'die Auswertung einer Trainings-App',
-  szene:'Jonas trifft beim Freiwurf mit 70 %. Er wirft 10 Freiwürfe.',
-  karte:{kopf:'🏀 Trainings-App',ziel:'Triff mindestens 7 von 10 Freiwürfen.',werte:[['Trefferquote','70 %'],['Deine Chance','$P(X = 7) ≈ 26,7 %$']],urteil:'Das Ziel ist unwahrscheinlich.'},
-  tabelle:['$k$','$P(X = k)$',[['7','0,2668'],['8','0,2335'],['9','0,1211'],['10','0,0282']]],
-  frage:'Wie groß ist die Chance auf mindestens 7 Treffer?',einheit:'%',wert:65,tol:0.15,
-  fehler:[[26.7,'Das ist die Chance auf genau 7. Welche Trefferzahlen gehören noch zu „mindestens 7“?'],[38.3,'Du hast erst ab 8 addiert. Erreicht Jonas mit genau 7 Treffern sein Ziel?'],[35,'Das ist die Chance auf höchstens 6 Treffer. Du suchst das Gegenteil.'],[62.1,'Hier fehlt eine Trefferzahl. Wie viele Freiwürfe kann Jonas höchstens treffen?']],
-  stufen:['Welche Trefferzahlen erfüllen das Ziel?','Das Ziel ist mit 7, 8, 9 oder 10 Treffern erreicht. Addiere diese Werte.','Ein ähnlicher Fall: Für mindestens 9 Treffer gilt $0,1211 + 0,0282 = 0,1493$. Das sind rund 14,9 %.'],
-  beleg:'$0,2668 + 0,2335 + 0,1211 + 0,0282 = 0,6496$. Das sind rund 65 %.',
-  woerter:[['Trefferquote','Anteil der Würfe, die in den Korb gehen'],['mindestens 7','7 oder mehr']],
-  auftrag:'Schreibe Jonas eine Antwort in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Jonas, die App zeigt nur …'
+ maschine:{
+  thema:'Binomialverteilung, mindestens k',einstieg:'der Prüfbericht einer Maschine',probe:'Kostprobe aus der Technik',
+  satz:'Meine Klasse lernt im Schwerpunkt Technik. Nimm einen Prüfbericht aus der Werkstatt.',
+  szene:'Mia macht eine Ausbildung in einer Metallwerkstatt. Sie prüft 20 Teile aus einer alten Maschine.',
+  karte:{kopf:'⚙️ Prüfbericht',ziel:'Prüfe 20 Teile. Stoppe die Maschine ab 2 fehlerhaften Teilen.',werte:[['Ausschuss je Teil','10 %'],['Maschine stoppt','$P(X = 2) ≈ 28,5 %$']],urteil:'Ein Stopp ist unwahrscheinlich.'},
+  tabelle:['$k$','$P(X = k)$',[['0','0,1216'],['1','0,2702'],['2','0,2852'],['3','0,1901']]],
+  frage:'Wie wahrscheinlich sind mindestens 2 fehlerhafte Teile?',einheit:'%',wert:60.8,tol:0.15,
+  fehler:[[28.5,'Das gilt für genau 2 fehlerhafte Teile. Welche Anzahlen gehören noch zu „mindestens 2“?'],[39.2,'Du hast 0 und 1 addiert. Dann läuft die Maschine weiter. Was fehlt bis 100 %?'],[32.3,'Du hast auch die 2 abgezogen. Stoppt Mia die Maschine bei genau 2 fehlerhaften Teilen?'],[87.8,'Du hast nur die 0 abgezogen. Reicht ein einziges fehlerhaftes Teil für den Stopp?']],
+  stufen:['Bei welchen Anzahlen läuft die Maschine weiter?','Nur bei 0 und 1 läuft die Maschine weiter. Addiere ihre Wahrscheinlichkeiten.','Ein ähnlicher Fall: Das Gegenteil hat zusammen $0,3$. Dann hat das gesuchte Ereignis $1 − 0,3 = 0,7$. Das sind 70 %.'],
+  beleg:'$1 − (0,1216 + 0,2702) = 0,6082$. Das sind rund 60,8 %.',
+  woerter:[['Ausschuss','Anteil der Teile, die einen Fehler haben'],['mindestens 2','2 oder mehr']],
+  auftrag:'Schreibe der Meisterin eine Rückmeldung in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Der Prüfbericht zeigt nur …'
  },
  handy:{
-  thema:'Vertragskosten vergleichen',einstieg:'eine Werbung für einen Handyvertrag',
+  thema:'Vertragskosten vergleichen',einstieg:'eine Werbung für einen Handyvertrag',probe:'Kostprobe aus dem Alltag',
+  satz:'Viele in der Klasse wollen ein neues Handy. Nimm eine Vertragswerbung.',
   szene:'Mia braucht ein neues Handy. Lukas schickt ihr diese Werbung.',
   karte:{kopf:'📣 Vertragswerbung',ziel:'Das neue Handy für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommst du es nirgends.'},
   tabelle:['Mias Alternative','Preis',[['Handy kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
@@ -69,17 +79,18 @@ const BEISPIELE={
   woerter:[['Laufzeit','so lange zahlst du mindestens'],['einmalig','nur ein einziges Mal']],
   auftrag:'Schreibe Mia einen Rat in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Mia, vergleiche zuerst …'
  },
- sneaker:{
-  thema:'Kosten einer Ratenzahlung beurteilen',einstieg:'der Rat einer Freundin zur Ratenzahlung',
-  szene:'Jonas will neue Sneaker. Er fragt Mia, ob sich Raten lohnen.',
-  karte:{kopf:'👟 An der Kasse',ziel:'Zahle in 12 Monatsraten.',werte:[['Rate je Monat','15 €'],['Gebühr, einmalig','9 €']],urteil:'Mia: „Da zahlst du über ein Viertel drauf.“'},
-  tabelle:['Sofort zahlen','Preis',[['Sneaker','150 €']]],
-  frage:'Wie viel Euro zahlt Jonas mit Raten mehr?',einheit:'€',wert:39,tol:0.5,
-  fehler:[[30,'Die Raten stimmen. Lies die Karte noch einmal. Was kommt einmalig dazu?'],[189,'Das ist der Gesamtpreis mit Raten. Wie viel mehr ist das als beim Sofortkauf?'],[180,'Das ist die Summe der Raten. Was kommt dazu und womit vergleichst du?'],[135,'Du hast nur eine Rate abgezogen. Wie viele Raten zahlt Jonas?']],
-  stufen:['Was zahlt Jonas mit Raten insgesamt?','Rechne 12 Raten plus die Gebühr. Ziehe dann den Sofortpreis ab.','Ein ähnlicher Fall: 6 Raten zu 20 € und 5 € Gebühr. Das sind $6 * 20 + 5 = 125$ Euro. Sofort kostet es 110 €. Der Aufpreis ist 15 €.'],
-  beleg:'$12 * 15 + 9 = 189$ und $189 − 150 = 39$. Jonas zahlt 39 € mehr. Ein Viertel von 150 € sind 37,50 €.',
-  woerter:[['Rate','ein Teil des Preises, den du jeden Monat zahlst'],['Gebühr','Geld für einen Dienst']],
-  auftrag:'Schreibe Jonas einen Rat in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Jonas, mit Raten zahlst du …'
+ tablet:{
+  thema:'Vertragskosten vergleichen',einstieg:'eine Werbung an einen Pflegedienst',probe:'Kostprobe aus der Pflege',
+  satz:'Meine Klasse lernt im Schwerpunkt Gesundheit. Nimm eine Werbung an einen Pflegedienst.',
+  szene:'Jonas macht eine Ausbildung bei einem Pflegedienst. Das Team braucht ein Tablet für die Pflegeberichte.',
+  karte:{kopf:'📣 Werbung für Betriebe',ziel:'Das neue Tablet für 0 €. Laufzeit 24 Monate.',werte:[['Monatspreis','40 €'],['Anschluss, einmalig','40 €']],urteil:'Günstiger bekommen Sie es nirgends.'},
+  tabelle:['Alternative','Preis',[['Tablet kaufen, einmalig','420 €'],['Tarif je Monat','15 €']]],
+  frage:'Wie viel Euro beträgt der Unterschied nach 24 Monaten?',einheit:'€',wert:220,tol:0.5,
+  fehler:[[180,'Fast. Lies die Werbung noch einmal. Welcher Preis fällt nur einmal an?'],[25,'Das ist der Unterschied für einen Monat. Der Vertrag läuft 24 Monate.'],[600,'Du hast nur die Monatspreise verglichen. Welche einmaligen Kosten gibt es auf beiden Seiten?'],[640,'Bei der Alternative fehlt noch ein Preis. Woher kommt das Tablet?'],[1000,'Das ist der Gesamtpreis der Werbung. Was kostet die Alternative?'],[780,'Das ist der Gesamtpreis der Alternative. Was kostet die Werbung?']],
+  stufen:['Welche Kosten fallen einmal an? Welche jeden Monat?','Berechne beide Gesamtpreise. Rechne jeweils 24 Monatspreise plus die einmaligen Kosten.','Ein ähnlicher Fall: 12 Monate zu 10 € und einmalig 30 €. Das sind $12 * 10 + 30 = 150$ Euro.'],
+  beleg:'Werbung: $24 * 40 + 40 = 1000$ Euro. Alternative: $24 * 15 + 420 = 780$ Euro. Der Unterschied beträgt 220 €.',
+  woerter:[['Laufzeit','so lange zahlt der Betrieb mindestens'],['einmalig','nur ein einziges Mal']],
+  auftrag:'Schreibe deinem Team einen Rat in zwei Sätzen. Nenne eine Zahl als Beleg.',anfang:'Vergleicht zuerst …'
  }
 };
 

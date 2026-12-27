@@ -11,12 +11,15 @@ const bin=(n,p,k)=>nk(n,k)*p**k*(1-p)**(n-k);
 const summe=(n,p,a,b)=>{let s=0;for(let k=a;k<=b;k++)s+=bin(n,p,k);return s};
 // Eigene Rechnung, ohne die Werte aus inhalt.js.
 const proz=x=>Math.round(x*1000)/10;
-const SOLL={spiel:proz(summe(20,.1,2,20)),korb:proz(summe(10,.7,7,10)),handy:(24*40+40)-(420+24*15),sneaker:12*15+9-150};
+const SOLL={spiel:proz(summe(20,.1,2,20)),handy:(24*40+40)-(420+24*15)};
+// Die Berufsbeispiele rechnen mit denselben Zahlen.
+SOLL.maschine=SOLL.spiel;SOLL.tablet=SOLL.handy;
 const FEHLERWERTE={
  spiel:[proz(bin(20,.1,2)),proz(summe(20,.1,0,1)),proz(summe(20,.1,3,20)),proz(1-bin(20,.1,0))],
- korb:[proz(bin(10,.7,7)),proz(summe(10,.7,8,10)),proz(summe(10,.7,0,6)),proz(summe(10,.7,7,9))],
- handy:[960-780,40-15,24*(40-15),1000-24*15,1000,780],sneaker:[12*15-150,189,180,150-15]};
-const TAB={spiel:[0,1,2,3].map(k=>bin(20,.1,k)),korb:[7,8,9,10].map(k=>bin(10,.7,k))};
+ handy:[960-780,40-15,24*(40-15),1000-24*15,1000,780]};
+FEHLERWERTE.maschine=FEHLERWERTE.spiel;FEHLERWERTE.tablet=FEHLERWERTE.handy;
+const TAB={spiel:[0,1,2,3].map(k=>bin(20,.1,k))};
+TAB.maschine=TAB.spiel;
 const de=x=>String(x).replace('.',',');
 
 (async()=>{
@@ -27,10 +30,12 @@ const de=x=>String(x).replace('.',',');
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()!=='log')errs.push(m.text())});
   await p.goto('file://'+dir+'/index.html');
   const stelle=(id,v)=>p.locator('.paar label:has(input[name="'+id+'"][value="'+v+'"])').click();
-  for(const [fach,ks] of [['mathe',['spiel','korb']],['wirtschaft',['handy','sneaker']]]){
+  for(const [fach,ks] of [['mathe',['spiel','maschine']],['wirtschaft',['handy','tablet']]]){
    if(!await p.locator('input[name=fach][value='+fach+']').isChecked())await stelle('fach',fach);
    for(const k of ks){
-    if(!await p.locator('input[name=kontext][value='+k+']').isChecked())await stelle('kontext',k);
+    const bezug=k===ks[0]?'alltag':'beruf';
+    if(!await p.locator('input[name=bezug][value='+bezug+']').isChecked()){await stelle('bezug',bezug);ok((await p.locator('#satz q').textContent())===await p.evaluate(k=>BEISPIELE[k].satz,k),name+' '+k+' Satz zum Bezug')}
+    ok(await p.evaluate(k=>beispiel()===BEISPIELE[k],k)&&(await p.locator('.probe').textContent()).includes(bezug==='alltag'?'Alltag':k==='tablet'?'Pflege':'Technik'),name+' '+k+' Beispiel zum Bezug');
     if(TAB[k]){
      const d=await p.evaluate(k=>BEISPIELE[k].tabelle[2].map(z=>+z[1].replace(',','.')),k);
      ok(d.every((v,i)=>Math.abs(v-TAB[k][i])<=0.00005001),k+' Tabelle');
@@ -75,7 +80,7 @@ const de=x=>String(x).replace('.',',');
    await p.locator('#pruefen').click();await p.waitForTimeout(700);ok(!await frei()&&await p.locator('.meldung').count()===1,name+' Prüfen wirkt, Leiste kommt zurück');
    await p.locator('#kopieren').scrollIntoViewIfNeeded();await p.waitForTimeout(500);ok(await frei(),name+' Leiste weicht dem Auftrag');
   }
-  ok(!await p.locator('#fWunsch').isVisible()&&!await p.locator('#fGruppe').isVisible()&&await p.locator('#fThema').isVisible(),name+' nur Fach und Thema offen');
+  ok(!await p.locator('#fWunsch').isVisible()&&!await p.locator('#fGruppe').isVisible()&&await p.locator('#fThema').isVisible(),name+' nur Fach, Thema und Bezug offen');
   await p.locator('#mehr summary').click();
   await p.locator('#fThema').fill('Angebot und Nachfrage');await p.locator('#fWunsch').fill('Ein Plakat <b>');
   await p.locator('#kopieren').click();
@@ -100,6 +105,23 @@ const de=x=>String(x).replace('.',',');
   }
   await p.locator('input[name=fach][value=mathe]').evaluate(e=>e.click());await p.locator('#fFach').fill('Mathe');ok((await auftrag()).includes('Fach: Mathematik')&&(await auftrag()).includes('Binomial'),name+' Mathe ist Mathematik');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Auftrag ohne Überbreite');
+  // Bezug: unten umstellen, Vorschau zieht mit. Jeder Schwerpunkt, frei eingetragen oder offen.
+  const bezug=v=>p.locator('.paar label:has(input[name=bezugAuftrag][value="'+v+'"])').click(),punkt=v=>p.locator('.paar label:has(input[name=schwerpunkt][value="'+v+'"])').click();
+  const berufsregeln=a=>a.includes('Der Beruf liefert die Situation')&&a.includes('e) Berufliche Angaben, die ich fachlich prüfen soll');
+  if(await p.locator('input[name=bezugAuftrag][value=beruf]').isChecked())await bezug('alltag');
+  let q=await auftrag();
+  ok(q.includes('Bezug: Alltag\n')&&q.includes('aus ihrem Alltag. Mein Beispiel dafür ist die Statistik')&&!q.includes('Beruf')&&!await p.locator('#schwerpunkte').isVisible(),name+' Bezug Alltag');
+  await p.locator('#fGenauer').fill('Basketball');q=await auftrag();
+  ok(q.includes('Lebenswelt: Basketball\n')&&q.includes('Fach, Thema und Lebenswelt passen')&&!q.includes('Handyspiel'),name+' eigene Lebenswelt');
+  await p.locator('#fGenauer').fill('');await bezug('beruf');await p.waitForTimeout(400);q=await auftrag();
+  ok(q.includes('Bezug: Beruf\nEinstieg: Die Schüler prüfen eine Behauptung aus dem Beruf. Mein Beispiel dafür ist der Prüfbericht')&&berufsregeln(q)&&!q.includes('Alltag'),name+' Bezug Beruf');
+  ok(await p.locator('input[name=bezug][value=beruf]').isChecked()&&(await p.locator('.probe').textContent()).includes('Technik')&&await p.locator('input[name=bezugAuftrag][value=beruf]').evaluate(e=>{const r=e.closest('label').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),name+' Vorschau zieht mit, Seite bleibt stehen');
+  for(const s of ['Wirtschaft','Technik','Gesundheit','Soziales']){await punkt(s);q=await auftrag();ok(q.includes('Schwerpunkt: '+s+'\n')&&q.includes('Fach, Thema und Schwerpunkt passen')&&!q.includes('Prüfbericht'),name+' Schwerpunkt '+s)}
+  await p.locator('#fGenauer').fill('Kita');ok((await auftrag()).includes('Schwerpunkt: Soziales, genauer: Kita\n'),name+' Schwerpunkt genauer');
+  await punkt('');ok((await auftrag()).includes('Schwerpunkt: Kita\n'),name+' freier Schwerpunkt');
+  await p.locator('#fGenauer').fill('');await p.locator('#fFach').fill('Deutsch');q=await auftrag();ok(q.includes('Schwerpunkt: Frage mich danach.')&&!q.includes('Prüfbericht'),name+' Schwerpunkt offen');
+  ok(await p.evaluate(()=>![...document.querySelectorAll('.felder .paar span')].some(e=>e.scrollWidth>e.clientWidth)),name+' Schwerpunkte haben Platz');
+  await p.locator('#fFach').fill('Mathe');await bezug('alltag');
   // Ziel, Indikatoren und Verlaufsplan. Beide Wege, leere und eingefügte Angaben, beide Zeiten.
   const knopf=(n,v)=>p.locator('.paar label:has(input[name='+n+'][value="'+v+'"])').click();
   let z=await auftrag();
@@ -181,11 +203,12 @@ const de=x=>String(x).replace('.',',');
   fotos.push(foto('02-wirtschaft-mehr-hilfe.png',D,async(p,s)=>{await s('fach','wirtschaft');await s('zeit','90');await s('hilfe','viel');await p.locator('#zahl').fill('180');await p.locator('#pruefen').click();await p.locator('#mehrHilfe').click()},true));
   fotos.push(foto('03-handy.png',H));
   fotos.push(foto('04-handy-doppelstunde.png',H,async(p,s)=>{await s('zeit','90')}));
-  fotos.push(foto('05-handy-aufgabe.png',H,async(p,s)=>{await s('kontext','korb')}));
+  fotos.push(foto('05-handy-aufgabe.png',H,async(p,s)=>{await s('bezug','beruf')}));
   const teil=(datei,groesse,ki)=>(async()=>{const p=await b.newPage({viewport:groesse,deviceScaleFactor:2});await p.goto('file://'+dir+'/index.html');await p.locator('input[name=ki][value='+ki+']').evaluate(e=>e.click());await p.waitForTimeout(500);await p.addStyleTag({content:'.pult{display:none}'});await p.locator('#mitnehmen').screenshot({path:dir+'/ansichten/'+datei});await p.close()})();
   fotos.push(teil('06-mitnehmen-claude.png',D,'claude'),teil('07-mitnehmen-handy-chatgpt.png',H,'chatgpt'));
   const ziel=(datei,groesse,ich)=>(async()=>{const p=await b.newPage({viewport:groesse,deviceScaleFactor:2});await p.goto('file://'+dir+'/index.html');await p.addStyleTag({content:'.pult{display:none}.zettel pre{max-height:none!important}'});
    await p.locator('#fFach').fill('Deutsch');await p.locator('#fThema').fill('Belege in einem Kommentar prüfen');
+   if(!ich){await p.locator('input[name=bezugAuftrag][value=beruf]').evaluate(e=>e.click());await p.locator('input[name=schwerpunkt][value=Gesundheit]').evaluate(e=>e.click());await p.locator('#fGenauer').fill('Pflege, Umgang mit Medikamenten')}
    if(ich){await p.locator('input[name=zielweg][value=ich]').evaluate(e=>e.click());await p.locator('#fZiel').fill('Die Schüler beurteilen, ob ein Beleg die These eines Kommentars trägt.');await p.locator('#fIndikatoren').fill('Die Schüler unterscheiden These und Beleg im Text.\nSie vergleichen ein gekürztes Zitat mit dem Original.\nSie begründen ihr Urteil mit einer Textstelle.')}
    await p.evaluate(()=>document.activeElement.blur());
    await p.locator('#auftrag').screenshot({path:dir+'/ansichten/'+datei});await p.close()})();

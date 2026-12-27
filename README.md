@@ -2,14 +2,14 @@
 
 SOL steht für selbstorganisiertes Lernen. Die Werkstatt ist kostenlos und braucht keine Anmeldung.
 
-Die [Werkstatt](index.html) zeigt anderen Lehrkräften, wie sich eine SOL-Stunde mit einem Satz an die KI ändern lässt. Sie stellen Fach, Lebenswelt, Hilfe und Zeit um. Die Schülervorschau ändert sich sofort und lässt sich lösen. Am Ende steht ein Auftrag für Claude oder ChatGPT zum Kopieren. Dort lässt sich jedes Fach eintragen.
+Die [Werkstatt](index.html) zeigt anderen Lehrkräften, wie sich eine SOL-Stunde mit einem Satz an die KI ändern lässt. Sie stellen Fach, Bezug, Hilfe und Zeit um. Die Schülervorschau ändert sich sofort und lässt sich lösen. Am Ende steht ein Auftrag für Claude oder ChatGPT zum Kopieren. Dort lässt sich jedes Fach eintragen.
 
 | Beispiel | Behauptung | Ergebnis |
 | --- | --- | --- |
-| Mathematik, Handyspiel | „Das Ziel ist unwahrscheinlich.“ | stimmt nicht, rund 60,8 % |
-| Mathematik, Basketball | „Das Ziel ist unwahrscheinlich.“ | stimmt nicht, rund 65 % |
-| Wirtschaft, Handy | „Günstiger bekommst du es nirgends.“ | stimmt nicht, die Alternative ist 220 € günstiger |
-| Wirtschaft, Sneaker | „Da zahlst du über ein Viertel drauf.“ | stimmt, 39 € von 150 € |
+| Mathematik, Alltag, Handyspiel | „Das Ziel ist unwahrscheinlich.“ | stimmt nicht, rund 60,8 % |
+| Mathematik, Beruf, Prüfbericht einer Maschine | „Ein Stopp ist unwahrscheinlich.“ | stimmt nicht, rund 60,8 % |
+| Wirtschaft, Alltag, Handyvertrag | „Günstiger bekommst du es nirgends.“ | stimmt nicht, die Alternative ist 220 € günstiger |
+| Wirtschaft, Beruf, Werbung an einen Pflegedienst | „Günstiger bekommen Sie es nirgends.“ | stimmt nicht, die Alternative ist 220 € günstiger |
 
 [Desktop](ansichten/01-start.png) / [Mehr Hilfe und Doppelstunde](ansichten/02-wirtschaft-mehr-hilfe.png) / [Handy](ansichten/03-handy.png) / [Doppelstunde am Handy](ansichten/04-handy-doppelstunde.png) / [Aufgabe am Handy](ansichten/05-handy-aufgabe.png) / [Mitnehmen mit Claude](ansichten/06-mitnehmen-claude.png) / [Mitnehmen mit ChatGPT am Handy](ansichten/07-mitnehmen-handy-chatgpt.png) / [Auftrag, KI schlägt vor](ansichten/08-auftrag-ki-schlaegt-vor.png) / [Auftrag, eigenes Ziel](ansichten/09-auftrag-ich-gebe-ein.png) / [Auftrag am Handy](ansichten/10-auftrag-handy.png)
 
@@ -24,6 +24,12 @@ Die Stunde füllt die unveränderte [Vorlage](vorlage/README.md). Der gelbe Balk
 [Start](ansichten/11-erleben-start.png) / [Hinweis zum Fehler](ansichten/12-erleben-hinweis.png) / [Blick dahinter](ansichten/13-erleben-dahinter.png) / [Handy](ansichten/14-erleben-handy.png) / [Blick dahinter am Handy](ansichten/15-erleben-dahinter-handy.png)
 
 Quelle der Zahlen: Roediger und Karpicke, 2006, Experiment 1, [Psychological Science 17, Seite 249 bis 255](https://doi.org/10.1111/j.1467-9280.2006.01693.x). Die Zahlen im Selbstcheck und im Abschluss sind erfunden und so gekennzeichnet.
+
+## Bezug: Alltag oder Beruf
+
+Beide Beispiele eines Fachs rechnen mit denselben Zahlen. So ändert sich nur die Situation, nicht das Ziel. Beim Auftrag kommt bei „Beruf“ ein Schwerpunkt dazu: Wirtschaft, Technik, Gesundheit oder Soziales. Das freie Feld „Genauer“ nimmt auch andere Schwerpunkte oder eine Lebenswelt wie Basketball auf. Schwerpunkt und freies Feld ändern nur den Auftrag, nicht die Vorschau.
+
+Bei „Beruf“ verlangt der Auftrag eine Liste der beruflichen Angaben, die die Lehrkraft fachlich prüfen soll. Erfundene Werte kennzeichnet die KI.
 
 ## Ziel, Indikatoren und Verlaufsplan
 
@@ -58,11 +64,12 @@ Preise und Knopfnamen stammen vom 27.12.2026:
 
 ## Prüfstand
 
-[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren und beide Wege durch „Erleben“. Alle 899 Prüfungen waren am 27.12.2026 fehlerfrei.
+[pruefen.js](pruefen.js) testet alle 16 Einstellungen bei 1366, 390 und 340 Pixel Breite in Chromium. Es rechnet die Ergebnisse, die Tabellenwerte und jede typische Fehleingabe unabhängig nach. Dazu kommen beide Wege zu Ziel und Indikatoren und beide Wege durch „Erleben“. Dazu kommen Bezug und Schwerpunkt im Auftrag. Alle 968 Prüfungen waren am 27.12.2026 fehlerfrei.
 
 Offen bleiben:
 
 - Der Auftrag lief mit Verlaufsplan und Vorlage zweimal erfolgreich in Claude, mit einem Thema aus Deutsch. ChatGPT steht aus.
+- Der Auftrag mit beruflichem Bezug lief noch in keiner KI. Die beiden Berufsbeispiele hat noch keine Lehrkraft aus Technik oder Pflege geprüft.
 - „Erleben“ hat noch keine Lehrkraft durchgespielt. Die 10 Minuten sind geplant, nicht gemessen.
 - Die Zahlen der Studie sind mit Auszügen aus der Websuche abgeglichen. Den vollständigen Aufsatz haben wir nicht geöffnet.
 - Ob Vergleich, Merkkasten und Aufgabe zum Abschluss in 10 Minuten passen, zeigt erst der Unterricht.
@@ -94,7 +101,7 @@ node vorlage/pruefen.js --datei erleben.html
 | [vorlage/quelle](vorlage/quelle) | Steuerung, Prüfung und Beispielstunden der Vorlage |
 | [pruefen.js](pruefen.js) | rechnet alle Aufgaben selbst nach und testet jede Einstellung |
 
-Für ein neues Fach: Beispiele in `BEISPIELE`, Auswahl in `REGLER` und `KONTEXTE`, Sätze in `SAETZE` ergänzen. Den Fachnamen setzt `fachname()` in app.js.
+Für ein neues Fach: Beispiele in `BEISPIELE`, Auswahl in `REGLER` und `AUSWAHL`, Sätze in `SAETZE` ergänzen. Den Fachnamen setzt `fachname()` in app.js.
 
 ## Lizenz
 

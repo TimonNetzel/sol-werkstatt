@@ -392,7 +392,8 @@ try{S=gueltig(JSON.parse(localStorage.getItem(SCHLUESSEL)))||S;localStorage.setI
 const dbBereit=new Promise(ok=>{
  try{const q=indexedDB.open('sol',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(db=q.result);q.onerror=q.onblocked=()=>ok(null);setTimeout(()=>ok(db),1500)}catch{ok(null)}
 });
-function schreibDb(){try{db?.transaction('s','readwrite').objectStore('s').put(JSON.stringify(S),SCHLUESSEL)}catch{db=null}}
+// commit schließt sofort ab. Sonst fehlt der letzte Schritt, wenn jemand direkt danach neu lädt.
+function schreibDb(){try{const t=db?.transaction('s','readwrite');t?.objectStore('s').put(JSON.stringify(S),SCHLUESSEL);t?.commit?.()}catch{db=null}}
 function sichere(){
  beruehrt=true;S.t=Date.now();
  try{localStorage.setItem(SCHLUESSEL,JSON.stringify(S));lokal=true}catch{lokal=false}
