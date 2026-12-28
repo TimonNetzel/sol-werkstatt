@@ -104,6 +104,7 @@ const KI={
  claude:{
   name:'Claude',schluss:'Veröffentliche die fertige App als Artefakt, damit ich sie als Link teilen kann. Gib mir die HTML-Datei zusätzlich zum Drucken.',
   vorlage:['Lade '+VORLAGE+'vorlage.html und lies darin die Anleitung.','Braucht das Thema Formeln, lade stattdessen '+VORLAGE+'vorlage-formeln.html','Klappt das Laden nicht, baue nichts Eigenes. Sag es mir, dann gebe ich dir die Datei.'],
+  einfuegen:'Füge den Auftrag ein und schicke ihn ab.',
   vorlageHinweis:'Claude lädt die geprüfte Vorlage selbst. Scheitert das, lade sie hier herunter und gib sie Claude: '+DATEIEN,
   oeffnen:'Öffne <a href="https://claude.ai/code">claude.ai/code</a> und melde dich an. Klicke unter dem Eingabefeld auf das Menü für Repositories. Wähle dort „No repository“.',
   oeffnenHinweis:'Ein Repository ist eine Ablage für Programmierer. Du brauchst hier keine.',
@@ -118,7 +119,8 @@ const KI={
  chatgpt:{
   name:'ChatGPT',schluss:'Mache aus der fertigen App mit @Sites eine Website, ohne Datenbank und ohne Anmeldung. Übernimm die HTML-Datei unverändert. Veröffentliche sie erst nach meinem Ja. Gib mir die HTML-Datei zusätzlich zum Drucken.',
   vorlage:['Ich habe dir die Vorlage als HTML-Datei angehängt. Lies darin zuerst die Anleitung.','Fehlt die Datei, baue nichts Eigenes. Bitte mich darum.'],
-  vorlageHinweis:'Lade zuerst die geprüfte Vorlage herunter und hänge sie an den Auftrag an: '+DATEIEN,
+  einfuegen:'Lade zuerst die Vorlage herunter: <a href="vorlage/vorlage.html" download>ohne Formeln</a> oder <a href="vorlage/vorlage-formeln.html" download>mit Formeln</a>. Lade die Datei im Chat hoch. Füge dann den Auftrag ein und schicke beides zusammen ab.',
+  vorlageHinweis:'',
   oeffnen:'Öffne <a href="https://chatgpt.com">chatgpt.com</a> im Browser und melde dich an. Starte einen neuen Chat.',
   oeffnenHinweis:'Im Auftrag steht das Wort „Website“. Daran erkennt ChatGPT, dass es eine Seite bauen soll.',
   adresse:'chatgpt.com',menue:['Neuer Chat',['Baue mit mir eine Unterrichtsstunde …']],

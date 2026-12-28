@@ -193,6 +193,7 @@ blockquote{margin:12px 0 0;background:var(--nav);color:#fff;border-radius:8px;pa
 .fenster .wahl{border-color:var(--akzent);background:#fff1ea;font-weight:750;color:#7a2a08}
 .fenster em{font-style:normal;justify-self:end;background:var(--nav);border-color:var(--nav);color:#fff;font-weight:700}
 .chat p{background:var(--grund);border-radius:8px;padding:7px 12px;justify-self:start;max-width:86%}
+.chat [hidden]{display:none}#einfuegen{margin-bottom:8px}
 .chat .du{background:#dcebf5;justify-self:end}
 .bilder{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .bilder img{display:block;width:100%;height:auto;border-radius:8px;border:4px solid var(--nav)}

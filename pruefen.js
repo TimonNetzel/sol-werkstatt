@@ -151,7 +151,7 @@ const de=x=>String(x).replace('.',',');
    ok(a.includes(wort)&&!a.includes(ki==='Claude'?'@Sites':'Artefakt'),name+' Auftrag für '+ki);
    const url='https://raw.githubusercontent.com/TimonNetzel/sol-werkstatt/main/vorlage/vorlage.html';
    ok(ki==='Claude'?a.includes('Lade '+url+' ')&&!a.includes('angehängt'):a.includes('als HTML-Datei angehängt')&&!a.includes(url),name+' Vorlage für '+ki);
-   ok(a.includes('nur den Block INHALT')&&a.includes('#pruefung')&&await p.locator('#vorlageHinweis a[download]').count()===2,name+' Vorlage laden '+ki);
+   ok(a.includes('nur den Block INHALT')&&a.includes('#pruefung')&&await p.locator((ki==='Claude'?'#vorlageHinweis':'#einfuegen')+' a[download]').count()===2&&await p.locator('#bildDatei').isVisible()===(ki!=='Claude')&&await p.locator('#vorlageHinweis').isVisible()===(ki==='Claude'),name+' Vorlage laden '+ki);
    ok(s.includes('Du nutzt '+ki)&&s.includes('Lieber '+andere+'?')&&s.includes(ki==='Claude'?'Claude Pro kostet':'ChatGPT Plus kostet'),name+' Schritte für '+ki);
    ok(await p.locator('input[name=ki][value='+ki.toLowerCase()+']').isChecked(),name+' Schalter '+ki);
    ok(await p.locator('#bildOeffnen .wahl').count()===1&&await p.locator('#bildTeilen .wahl').count()===1,name+' Bilder '+ki);

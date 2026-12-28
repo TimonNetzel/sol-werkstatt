@@ -152,7 +152,8 @@ function zeigeAuftrag(){zeigeBezug();el('fFach').placeholder=fachname();el('fThe
 // Mitnehmen: Die Schritte richten sich nach der gewählten KI.
 function zeigeSchritte(){
  const k=KI[ki],a=KI[ki==='claude'?'chatgpt':'claude'];
- for(const id of ['oeffnen','oeffnenHinweis','vorlageHinweis','einfuegenHinweis','teilen','teilenHinweis','kosten'])el(id).innerHTML=k[id];
+ for(const id of ['oeffnen','oeffnenHinweis','einfuegen','vorlageHinweis','einfuegenHinweis','teilen','teilenHinweis','kosten'])el(id).innerHTML=k[id];
+ el('vorlageHinweis').hidden=!k.vorlageHinweis;el('bildDatei').hidden=ki==='claude';
  el('weg').textContent='Du nutzt '+k.name+'.';el('kiWechsel').textContent='Lieber '+a.name+'?';
  const liste=([kopf,zeilen])=>'<b>'+kopf+'</b>'+zeilen.map((z,i)=>'<span'+(i===zeilen.length-1?' class="wahl"':'')+'>'+z+'</span>').join('');
  el('bildOeffnen').innerHTML='<i>'+k.adresse+'</i>'+liste(k.menue);
